@@ -90,15 +90,13 @@ jobs:
             sgps-${{ runner.os }}-${{ hashFiles('archive/photocraft/*.tar.gz') }}-
 
       - name: Build
-        env:
-          # Optional: n8n webhook that alerts the team on Telegram for each waitlist lead.
-          SGPS_LEAD_WEBHOOK: ${{ secrets.SGPS_LEAD_WEBHOOK }}
         run: apps/sg-ps/build.sh
 
       - name: Deploy to Hostinger
         if: github.ref_name == github.event.repository.default_branch
         env:
           HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
+          SGPS_LEAD_WEBHOOK: ${{ secrets.SGPS_LEAD_WEBHOOK }}
         run: apps/sg-ps/deploy.sh
 
       - name: Keep the package

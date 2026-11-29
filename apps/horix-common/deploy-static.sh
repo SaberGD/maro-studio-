@@ -27,6 +27,10 @@ SITE="$(mktemp -d)"
 trap 'rm -rf "$SITE"' EXIT
 unzip -q "$ZIP" -d "$SITE"
 [ -f "$SITE/$FOLDER/index.html" ] || { echo "error: $ZIP has no $FOLDER/index.html" >&2; exit 1; }
+if [ "$FOLDER" = horix-one ]; then
+  HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  python3 -I "$HERE/../sg-ps/tools/write_lead_config.py" "$SITE/$FOLDER/pixel"
+fi
 BUILD="$(grep -o 'name="horix-build" content="[^"]*"' "$SITE/$FOLDER/index.html" | sed 's/.*content="\([^"]*\)"/\1/')"
 [ -n "$BUILD" ] || { echo "error: $FOLDER/index.html has no horix-build id" >&2; exit 1; }
 echo "deploying build $BUILD to https://$DOMAIN/ (files: $UPLOAD_DOMAIN/public_html/$UPLOAD_DIR)"
