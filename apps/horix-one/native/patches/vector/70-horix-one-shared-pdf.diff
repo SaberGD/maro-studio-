@@ -1,0 +1,9 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index b733a0f..62f5532 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -13,3 +13,3 @@ repository = "https://github.com/storytold/vectorcraft"
+ [workspace.dependencies]
+-craft-pdf = { git = "https://github.com/storytold/craft-libs", rev = "9be9a63782298ab59cd9b7a42ee9cba4f42a5ccb", default-features = false, features = ["interpret", "write"] }
++craft-pdf = { git = "https://github.com/storytold/craft-libs", rev = "33be35625e252cc4f06aa375b3b428521faea37d", default-features = false, features = ["interpret", "write"] }
+ craft-print = { git = "https://github.com/storytold/craft-libs", rev = "9be9a63782298ab59cd9b7a42ee9cba4f42a5ccb" }

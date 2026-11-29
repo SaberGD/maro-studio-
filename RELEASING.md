@@ -16,7 +16,10 @@ Launcher, horix.si) ship together once a week, on Tuesday evening (Cairo), as Sa
 
 1. Bump the VERSION of every app the week changed (HORIX One whenever HORIX, Vectors or Layout
    changed; the Launcher when its catalog changed).
-2. Wait for CI to be green, then merge. That one merge publishes everything:
+2. Build the candidate web and desktop packages on the PR branch before merging. Use the manual
+   workflows for Desktop HORIX, Deploy HORIX, Desktop Horix Vectors, Light and Layout, and HORIX
+   One (`release: false`). On the PR branch these runs retain artifacts for smoke tests.
+3. Once the builds and smoke tests pass, merge. That one merge publishes everything:
    - the web apps: vectors / light / layout / one.horix.live (horix.live and horix.si by
      running "Deploy HORIX" (deploy-sg-ps.yml) from the Actions tab: it no longer runs on every
      push, to save Actions minutes);
@@ -26,12 +29,12 @@ Launcher, horix.si) ship together once a week, on Tuesday evening (Cairo), as Sa
    - the Mac downloads on horix.si/mac and the Launcher feed, after the releases.
    Merge with a commit message of your own (the PR title): a squash merge otherwise lists every
    commit's message, and a "[skip ci]" in any of them stops every workflow the merge should run.
-3. Don't merge anything else while HORIX One's release run is going: a newer push to the branch
+4. Don't merge anything else while HORIX One's release run is going: a newer push to the branch
    cancels it (its concurrency group), and the new run would not release.
-4. GitHub runs only two macOS jobs at a time for this account, and a job that waits about 15
+5. GitHub runs only two macOS jobs at a time for this account, and a job that waits about 15
    minutes for a Mac is cancelled. If one is, re-run its failed jobs once a Mac is free (a re-run
    adds its files to the release it already made).
-5. Check every site and download live, then send the week's summary.
+6. Check every site and download live, then send the week's summary.
 
 ## Urgent fixes
 
@@ -53,7 +56,8 @@ a new upstream (ArtCraft) version:
 - Port each app in its own scratch repo (apps/*/patches/README.md says how), then rebuild HORIX One
   last: it needs all three trees to agree (apps/horix-one/README.md).
 - HORIX One's `[patch.crates-io]` points every PDF crate (krilla, hayro-*, linesweeper) at the newest
-  craft-libs revision any of the three apps uses; the older `craft-pdf` copies still compile.
+  craft-libs revision any of the three apps uses. If the vendored APIs change, pin `craft-pdf`
+  to that revision in each persona too, then regenerate One's lockfile and check the native build.
 - PhotoCraft keeps its translations in the separate `craft-i18n` repo. HORIX embeds only Arabic from
   `archive/photocraft/craft-i18n-<rev>-ar.tar.gz`; when upstream moves `craft-i18n.rev`, run
   `apps/sg-ps/tools/pack_i18n.sh <rev>` (the build says so).

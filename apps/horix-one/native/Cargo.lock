@@ -1952,29 +1952,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "craft-pdf"
-version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=6e03f65bf45181db77ba6229716e6624db9eb25b#6e03f65bf45181db77ba6229716e6624db9eb25b"
-dependencies = [
- "bytemuck",
- "hayro",
- "hayro-interpret",
- "hayro-syntax",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "craft-pdf"
-version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=9be9a63782298ab59cd9b7a42ee9cba4f42a5ccb#9be9a63782298ab59cd9b7a42ee9cba4f42a5ccb"
-dependencies = [
- "hayro-interpret",
- "hayro-syntax",
- "krilla",
- "thiserror 2.0.21",
-]
-
-[[package]]
 name = "craft-pptx"
 version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=33be35625e252cc4f06aa375b3b428521faea37d#33be35625e252cc4f06aa375b3b428521faea37d"
@@ -1995,7 +1972,7 @@ version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=33be35625e252cc4f06aa375b3b428521faea37d#33be35625e252cc4f06aa375b3b428521faea37d"
 dependencies = [
  "craft-cms",
- "craft-pdf 0.1.0 (git+https://github.com/storytold/craft-libs?rev=33be35625e252cc4f06aa375b3b428521faea37d)",
+ "craft-pdf",
  "kurbo 0.13.1",
  "linesweeper",
  "thiserror 2.0.21",
@@ -2735,7 +2712,7 @@ dependencies = [
  "chrono",
  "craft-cms",
  "craft-image-codecs",
- "craft-pdf 0.1.0 (git+https://github.com/storytold/craft-libs?rev=33be35625e252cc4f06aa375b3b428521faea37d)",
+ "craft-pdf",
  "craft-prepress",
  "designcraft-color",
  "designcraft-compose",
@@ -2774,7 +2751,7 @@ version = "0.22.0"
 dependencies = [
  "bytemuck",
  "craft-image-codecs",
- "craft-pdf 0.1.0 (git+https://github.com/storytold/craft-libs?rev=33be35625e252cc4f06aa375b3b428521faea37d)",
+ "craft-pdf",
  "designcraft-color",
  "designcraft-compose",
  "designcraft-doc",
@@ -7038,7 +7015,7 @@ version = "0.23.1"
 dependencies = [
  "blake3",
  "craft-docpath 0.1.0 (git+https://github.com/storytold/craft-libs?rev=6e03f65bf45181db77ba6229716e6624db9eb25b)",
- "craft-pdf 0.1.0 (git+https://github.com/storytold/craft-libs?rev=6e03f65bf45181db77ba6229716e6624db9eb25b)",
+ "craft-pdf",
  "crc32fast",
  "flate2",
  "imagesize 0.13.0",
@@ -10332,7 +10309,7 @@ dependencies = [
 name = "vectorcraft-eps"
 version = "0.24.1"
 dependencies = [
- "craft-pdf 0.1.0 (git+https://github.com/storytold/craft-libs?rev=9be9a63782298ab59cd9b7a42ee9cba4f42a5ccb)",
+ "craft-pdf",
  "encoding_rs",
  "flate2",
  "hayro-ccitt",
@@ -10436,7 +10413,7 @@ version = "0.24.1"
 dependencies = [
  "aes 0.8.4",
  "chrono",
- "craft-pdf 0.1.0 (git+https://github.com/storytold/craft-libs?rev=9be9a63782298ab59cd9b7a42ee9cba4f42a5ccb)",
+ "craft-pdf",
  "flate2",
  "getrandom 0.4.3",
  "image",
