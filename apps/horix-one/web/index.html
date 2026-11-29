@@ -107,6 +107,7 @@
     //    caught by window.horixOneCapture instead of downloading), opened in Vector.
     (function () {
       var PERSONAS = { vector: 'vector/', pixel: 'pixel/', layout: 'layout/' };
+      var renderOptions = new URLSearchParams(location.search).has('webgl') ? '?webgl' : '';
       var COPY = {
         ar: {
           tabs: 'مساحات العمل', desktop: 'نسخة الديسكتوب', language: 'EN', languageLabel: 'Switch to English',
@@ -174,7 +175,7 @@
       function frame(name) {
         if (!frames[name]) {
           var f = document.createElement('iframe');
-          f.src = PERSONAS[name];
+          f.src = PERSONAS[name] + renderOptions;
           f.title = 'HORIX One ' + name.charAt(0).toUpperCase() + name.slice(1);
           f.allow = 'clipboard-read; clipboard-write; fullscreen; local-fonts';
           workspace.appendChild(f);

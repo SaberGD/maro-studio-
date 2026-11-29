@@ -36,6 +36,7 @@ HORIX One مش نسخة تانية: بيتبني من نفس سورس ونفس p
   - `web/index.html` فيها الشريط، والـpersonas، والنقل بينهم. الشريط وشاشة التحميل بالعربي افتراضيًا، وزر اللغة بيبدّل الواجهة دي للإنجليزي ويحفظ اختيارك.
   - كل persona برنامج كامل في `iframe` على نفس الدومين: `vector/` نسخة Horix Vectors، و`pixel/` نسخة HORIX متبنية على المسار `/pixel/` (`HORIX_PUBLIC_URL`)، و`layout/` نسخة Horix Layout.
   - كل persona بتتحمّل أول مرة تفتحها بس.
+  - لتشغيل المساحات التلاتة بمحرك WebGL افتح `https://one.horix.live/?webgl`.
   - Vector فيه API جاهز (`window.vectorcraft`).
   - Pixel اتضاف له API في `apps/sg-ps/patches/70-horix-one.diff`:
     - `wasmBindings.horix_command(id, params)` بيشغّل أي أمر زي القوايم.
