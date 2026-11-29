@@ -53,7 +53,7 @@ HORIX One مش نسخة تانية: بيتبني من نفس سورس ونفس p
     - `native/prepare.sh` بيجهّز سورس HORIX في `pixel/` وHorix Vectors في `vector/` وHorix Layout في `layout/`، كل واحد زي ما بيتبني لوحده (rebrand.py وpatches بتاعته).
     - بعدها بيطبّق patches HORIX One: `patches/vector` و`patches/layout` بيخلّوا Horix Vectors وHorix Layout مكتبات (`horix_one_persona`)، و`patches/pixel` بيخلّي نافذة HORIX تشيلهم، بأسماء HORIX One.
     - و`native/Cargo.lock` فيه dependencies التلاتة مع بعض (egui وwinit نفس النسخة في التلاتة).
-    - مكتبات الـPDF (`krilla` وكل `hayro-*`) نسخة واحدة في `[patch.crates-io]` بتاع `patches/pixel`، على أحدث craft-libs من التلاتة (`6e03f65`، بتاع PhotoCraft). تاريخ craft-libs خط واحد (Layout `92d392c` ← Vectors `9be9a63` ← `6e03f65`) والتغييرات في المكتبات دي إضافات بس، فكل `craft-pdf` بنسخته القديمة بيتبني عليها. لو نزلت نسخة جديدة من واحد من التلاتة، افحص إن `rev` ده لسه أحدث واحد.
+    - مكتبات الـPDF والرسم البرمجي مشتركة في `[patch.crates-io]` بتاع `patches/pixel`، على أحدث craft-libs من التلاتة (`33be3562` من DesignCraft 0.22.0). افحص الـrev والـCargo.lock بعد تحديث أي مساحة.
 
 ## البناء
 
