@@ -33,8 +33,8 @@ HORIX One مش نسخة تانية: بيتبني من نفس سورس ونفس p
 ## إزاي مبني
 
 - **الويب:**
-  - `web/index.html` هي الصفحة: فيها الشريط، والـpersonas، والنقل بينهم.
-  - كل persona برنامج كامل في `iframe` على نفس الدومين: `vector/` نسخة Horix Vectors زي ما هي، و`pixel/` نسخة HORIX متبنية على المسار `/pixel/` (`HORIX_PUBLIC_URL`).
+  - `web/index.html` فيها الشريط، والـpersonas، والنقل بينهم. الشريط وشاشة التحميل بالعربي افتراضيًا، وزر اللغة بيبدّل الواجهة دي للإنجليزي ويحفظ اختيارك.
+  - كل persona برنامج كامل في `iframe` على نفس الدومين: `vector/` نسخة Horix Vectors، و`pixel/` نسخة HORIX متبنية على المسار `/pixel/` (`HORIX_PUBLIC_URL`)، و`layout/` نسخة Horix Layout.
   - كل persona بتتحمّل أول مرة تفتحها بس.
   - Vector فيه API جاهز (`window.vectorcraft`).
   - Pixel اتضاف له API في `apps/sg-ps/patches/70-horix-one.diff`:
@@ -64,7 +64,7 @@ apps/horix-one/native/package.sh macos     # على ماك: horix-one-<v>-macos-
 apps/horix-one/native/prepare.sh /tmp/one  # السورس بس (تجربة على لينكس: cd /tmp/one/pixel && cargo run -p photocraft)
 ```
 
-`build.sh` بيبني HORIX وHorix Vectors بالسكريبتات بتاعتهم. ولو عندك نسخ متبنية خلاص، استخدمها بـ`HORIX_ONE_PIXEL` و`HORIX_ONE_VECTOR`.
+`build.sh` بيبني HORIX وHorix Vectors وHorix Layout بالسكريبتات بتاعتهم. لو عندك نسخ متبنية، استخدمها بـ`HORIX_ONE_PIXEL` و`HORIX_ONE_VECTOR` و`HORIX_ONE_LAYOUT`.
 
 `.github/workflows/horix-one.yml` بيعمل التالي:
 - **مع أي تعديل:** يبني الويب.
