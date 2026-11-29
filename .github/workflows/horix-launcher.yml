@@ -64,26 +64,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      CARGO_TARGET_DIR: ${{ github.workspace }}/.horix-target-launcher-web
       HORIX_BUILD_ID: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
-      - name: Rust with the WebAssembly target
-        run: |
-          rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
-          rustup default stable
-      - name: trunk and brotli
-        run: |
-          curl -fsSL https://github.com/trunk-rs/trunk/releases/download/v0.21.14/trunk-x86_64-unknown-linux-gnu.tar.gz | sudo tar -xz -C /usr/local/bin trunk
-          command -v brotli >/dev/null || sudo apt-get install -y --no-install-recommends brotli
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            .horix-target-launcher-web
-          key: horix-launcher-web-${{ hashFiles('archive/craft-launcher/*.tar.gz') }}-${{ hashFiles('apps/horix-launcher/**', 'apps/horix-common/**') }}
-          restore-keys: horix-launcher-web-${{ hashFiles('archive/craft-launcher/*.tar.gz') }}-
       - name: Build
         run: apps/horix-launcher/build.sh
       - uses: actions/upload-artifact@v4

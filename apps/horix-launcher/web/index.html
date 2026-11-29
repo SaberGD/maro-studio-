@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="نزّل HORIX Launcher واعثر على إصدارات برامج HORIX لويندوز وماك.">
+  <meta name="theme-color" content="#141314">
+  <title>HORIX Launcher</title>
+  <link rel="canonical" href="https://horix.si/launcher/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="launcher.js"></script>
+</head>
+<body>
+  <header class="top">
+    <nav class="wrap" aria-label="HORIX">
+      <a href="../" class="wordmark"><img src="horix.svg" alt="" width="32" height="24"><b>HORIX</b></a>
+      <button type="button" id="language" lang="en" hidden>English</button>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <h1 id="title" dir="ltr">HORIX <span>Launcher</span></h1>
+        <p data-en="Install and update the HORIX apps from one place. On Mac, use the direct downloads below.">ثبّت وحدّث برامج HORIX من مكان واحد. لو على ماك، استخدم روابط التحميل المباشر تحت.</p>
+      </div>
+      <div class="primary-action">
+        <a class="button primary" id="launcher-download" href="https://github.com/SaberGD/maro-studio-/releases/download/horix-launcher-v1.0.7/horix-launcher-1.0.7-windows-x64-portable.zip" data-en="Download for Windows">حمّل لويندوز</a>
+        <small dir="ltr" id="launcher-version">Windows 10 / 11 · x64 · ZIP</small>
+      </div>
+    </section>
+    <section aria-labelledby="apps-title">
+      <div class="section-head">
+        <h2 id="apps-title" data-en="HORIX apps">برامج HORIX</h2>
+        <label hidden data-en="Search the apps" for="search">دوّر على برنامج</label>
+        <input hidden type="search" id="search">
+        <select hidden id="sort" aria-label="ترتيب البرامج"><option value="suite" data-en="Suite order">ترتيب العائلة</option><option value="name" data-en="By name">الاسم</option></select>
+      </div>
+      <div class="catalog">
+        <article class="app featured" data-app="horix-one">
+          <img src="icons/horix-one.png" width="56" height="56" alt="">
+          <div class="app-copy">
+            <h3 dir="ltr">HORIX One</h3>
+            <p data-en="Vector illustration, image editing and page layout in one workspace.">فيكتور وتعديل صور وتنسيق صفحات في مساحة واحدة.</p>
+            <p class="version" dir="ltr" data-version></p>
+          </div>
+          <div class="links">
+            <a class="button primary" href="https://one.horix.live/" data-en="Open in browser">افتح في المتصفح</a>
+            <a class="button" data-windows hidden>Windows</a>
+            <a class="button" data-mac href="../mac/HORIX-One.dmg">macOS</a>
+          </div>
+          <details class="app-details">
+            <summary data-en="Preview workspace">معاينة مساحة العمل</summary>
+            <img hidden data-preview="screenshots/v1/horix-one/pixel.jpg" width="1200" height="750" alt="" decoding="async" loading="lazy">
+          </details>
+        </article>
+        <article class="app" data-app="horix">
+          <img src="icons/horix.png" width="56" height="56" alt="" loading="lazy">
+          <div class="app-copy"><h3 dir="ltr">HORIX</h3><p data-en="Edit images, layers and masks.">تعديل الصور والطبقات والماسكات.</p><p class="version" dir="ltr" data-version></p></div>
+          <div class="links"><a class="button" href="https://horix.live/" data-en="Open in browser">افتح في المتصفح</a><a class="button" data-windows hidden>Windows</a><a class="button" data-mac href="../mac/HORIX.dmg">macOS</a></div>
+          <details class="app-details">
+            <summary data-en="Preview workspace">معاينة مساحة العمل</summary>
+            <img hidden data-preview="screenshots/v1/horix/editing.jpg" width="1200" height="750" alt="" decoding="async" loading="lazy">
+          </details>
+        </article>
+        <article class="app" data-app="horix-vectors">
+          <img src="icons/horix-vectors.png" width="56" height="56" alt="" loading="lazy">
+          <div class="app-copy"><h3 dir="ltr">Horix Vectors</h3><p data-en="Draw logos, shapes and editable paths.">ارسم لوجوهات وأشكال ومسارات قابلة للتعديل.</p><p class="version" dir="ltr" data-version></p></div>
+          <div class="links"><a class="button" href="https://vectors.horix.live/" data-en="Open in browser">افتح في المتصفح</a><a class="button" data-windows hidden>Windows</a><a class="button" data-mac href="../mac/Horix-Vectors.dmg">macOS</a></div>
+          <details class="app-details">
+            <summary data-en="Preview workspace">معاينة مساحة العمل</summary>
+            <img hidden data-preview="screenshots/v1/horix-vectors/drawing.jpg" width="1200" height="750" alt="" decoding="async" loading="lazy">
+          </details>
+        </article>
+        <article class="app" data-app="horix-light">
+          <img src="icons/horix-light.png" width="56" height="56" alt="" loading="lazy">
+          <div class="app-copy"><h3 dir="ltr">Horix Light</h3><p data-en="Organize photos and develop RAW files.">رتّب مكتبة الصور وطوّر ملفات RAW.</p><p class="version" dir="ltr" data-version></p></div>
+          <div class="links"><a class="button" href="https://light.horix.live/" data-en="Open in browser">افتح في المتصفح</a><a class="button" data-windows hidden>Windows</a><a class="button" data-mac href="../mac/Horix-Light.dmg">macOS</a></div>
+          <details class="app-details">
+            <summary data-en="Preview workspace">معاينة مساحة العمل</summary>
+            <img hidden data-preview="screenshots/v1/horix-light/develop.jpg" width="1200" height="750" alt="" decoding="async" loading="lazy">
+          </details>
+        </article>
+        <article class="app" data-app="horix-layout">
+          <img src="icons/horix-layout.png" width="56" height="56" alt="" loading="lazy">
+          <div class="app-copy"><h3 dir="ltr">Horix Layout</h3><p data-en="Lay out magazines, books and print documents.">نسّق المجلات والكتب والمستندات المطبوعة.</p><p class="version" dir="ltr" data-version></p></div>
+          <div class="links"><a class="button" href="https://layout.horix.live/" data-en="Open in browser">افتح في المتصفح</a><a class="button" data-windows hidden>Windows</a><a class="button" data-mac href="../mac/Horix-Layout.dmg">macOS</a></div>
+          <details class="app-details">
+            <summary data-en="Preview workspace">معاينة مساحة العمل</summary>
+            <img hidden data-preview="screenshots/v1/horix-layout/spread.jpg" width="1200" height="750" alt="" decoding="async" loading="lazy">
+          </details>
+        </article>
+      </div>
+      <p id="empty" hidden role="status" data-en="No apps match this search.">مفيش برنامج مطابق للبحث.</p>
+      <p id="offline" hidden role="status" data-en="The release feed is unavailable. Check GitHub for the latest releases.">قائمة الإصدارات مش متاحة دلوقتي. أحدث الإصدارات موجودة على GitHub.</p>
+      <p><a class="all-releases" href="https://github.com/SaberGD/maro-studio-/releases" data-en="View all releases">شوف كل الإصدارات</a></p>
+    </section>
+  </main>
+</body>
+</html>
