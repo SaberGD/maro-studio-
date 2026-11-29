@@ -16,8 +16,7 @@ concurrency:
 
 jobs:
   deploy:
-    # Only the default branch goes live; pushes to other branches don't deploy.
-    if: github.ref_name == github.event.repository.default_branch
+    # Manual runs on a working branch build the candidate and keep its artifact.
     # GitHub's hosted runner builds by default (free for a public repository). Set the repository
     # variable HORIX_RUNNER=mac to build on the team's Mac (self-hosted runner labelled horix-mac).
     runs-on: ${{ vars.HORIX_RUNNER == 'mac' && fromJSON('["self-hosted", "horix-mac"]') || 'ubuntu-latest' }}
@@ -45,6 +44,7 @@ jobs:
           true
 
       - name: Check the deploy secret
+        if: github.ref_name == github.event.repository.default_branch
         env:
           HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
         run: |
@@ -96,6 +96,7 @@ jobs:
         run: apps/sg-ps/build.sh
 
       - name: Deploy to Hostinger
+        if: github.ref_name == github.event.repository.default_branch
         env:
           HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
         run: apps/sg-ps/deploy.sh

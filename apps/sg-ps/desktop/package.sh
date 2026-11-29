@@ -91,6 +91,8 @@ case "$OS" in
     PKG="$WORK/pkg/HORIX"
     mkdir -p "$PKG"
     cp "$TARGET_DIR/$T/release/photocraft.exe" "$PKG/HORIX.exe"
+    actual="$(HORIX_EXE_PATH="$(cygpath -w "$PKG/HORIX.exe")" powershell -NoProfile -Command '(Get-Item -LiteralPath $env:HORIX_EXE_PATH).VersionInfo.ProductVersion' | tr -d '\r')"
+    [ "$actual" = "$VERSION" ] || { echo "HORIX.exe reports '$actual', expected '$VERSION'" >&2; exit 1; }
     windows_readme "$PKG"
     # HORIX AI selection: the runtime beside the exe, the models (MobileSAM, IS-Net) in models/.
     "$PY" -I "$HERE/../ai/fetch.py" "$PKG" windows
