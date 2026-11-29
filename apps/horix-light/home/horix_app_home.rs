@@ -51,7 +51,7 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
         kicker: "THE PHOTO DEVELOPER",
         drop_title: "Drop photos or folders to start editing",
         drop_icon: home::Icon::Camera,
-        formats: "RAW / JPEG / PNG / TIFF",
+        formats: "RAW / JPEG / PNG / TIFF / AVIF",
         new_label: "Import photos",
         open_label: if desktop { "Open library" } else { "Add photos" },
         new_shortcut: "",

@@ -52,7 +52,7 @@ const AMBER: Color32 = Color32::from_rgb(0xea, 0x99, 0x3f);
 const THUMB: Color32 = Color32::from_rgb(0x23, 0x23, 0x26);
 const SIDEBAR_W: f32 = 232.0;
 /// Sharp corners, as HORIX's.
-const RADIUS: u8 = 4;
+const RADIUS: u8 = 8;
 
 /// The kit's icons, in assets/icons.a8's order (make_assets.py's ICONS).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -180,16 +180,25 @@ pub fn show(ui: &mut Ui, home: &Home<'_>) -> Option<Action> {
     let k = Kit::get(&ctx);
     let full = ui.max_rect();
     ui.painter().rect_filled(full, 0.0, INK);
-    let side = Rect::from_min_max(full.min, pos2(full.left() + SIDEBAR_W, full.bottom()));
-    let main = Rect::from_min_max(pos2(side.right(), full.top()), full.max);
+    let compact = full.width() < 720.0;
+    let main = if compact {
+        full
+    } else {
+        let side = Rect::from_min_max(full.min, pos2(full.left() + SIDEBAR_W, full.bottom()));
+        ui.scope_builder(UiBuilder::new().max_rect(side), |ui| sidebar(ui, &k, home, &mut action));
+        Rect::from_min_max(pos2(side.right(), full.top()), full.max)
+    };
     grid_lines(ui.painter(), main);
-    ui.scope_builder(UiBuilder::new().max_rect(side), |ui| sidebar(ui, &k, home, &mut action));
+    let margin = if compact { 16 } else { 36 };
     ui.scope_builder(UiBuilder::new().max_rect(main), |ui| {
         egui::ScrollArea::vertical().id_salt("horix-home-main").auto_shrink([false, false]).show(ui, |ui| {
-            egui::Frame::NONE.inner_margin(egui::Margin { left: 36, right: 36, top: 28, bottom: 0 }).show(ui, |ui| {
+            egui::Frame::NONE.inner_margin(egui::Margin { left: margin, right: margin, top: 24, bottom: 0 }).show(ui, |ui| {
                 ui.set_max_width(ui.available_width().min(1480.0));
                 ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
                 page(ui, &k, home, &mut action);
+                if compact && ui.button("HORIX apps").clicked() {
+                    action = Some(Action::Url(DOWNLOADS.into()));
+                }
             });
         });
     });
@@ -403,7 +412,7 @@ fn secondary_button(ui: &Ui, k: &Kit, rect: Rect, icon: Icon, label: &str, size:
     let hovered = ui.rect_contains_pointer(rect);
     p.rect_filled(rect, RADIUS, if hovered { Color32::from_rgb(0x23, 0x23, 0x26) } else { SECONDARY });
     p.rect_stroke(rect, RADIUS, Stroke::new(1.0, if hovered { Color32::from_rgb(0x68, 0x68, 0x6f) } else { BORDER_STRONG }), StrokeKind::Inside);
-    centered_label(ui, k, rect, Some(icon), label, size, TEXT);
+    centered_label(ui, k, rect, (rect.width() > 125.0).then_some(icon), label, size, TEXT);
 }
 
 /// An icon and a label, centred together in `rect`.
@@ -446,6 +455,7 @@ fn heading(ui: &mut Ui, k: &Kit, home: &Home<'_>, action: &mut Option<Action>) {
     let headline_w = ui.painter().layout_no_wrap(home.headline.to_owned(), k.font(600, 30.0), TEXT).size().x;
     let actions_w = text_action_width(ui, k, "Open workspace") + 22.0 + telegram_pill_width(ui, k);
     let stacked = headline_w + 32.0 + actions_w > w;
+    let show_telegram = actions_w <= w;
     let (r, _) = ui.allocate_exact_size(vec2(w, if stacked { 104.0 } else { 62.0 }), Sense::hover());
     let p = ui.painter();
     // HOME / HORIX VECTORS
@@ -454,7 +464,9 @@ fn heading(ui: &mut Ui, k: &Kit, home: &Home<'_>, action: &mut Option<Action>) {
     p.galley(r.min, crumb, AMBER);
     p.text(pos2(r.left() + cw + 7.0, r.top()), Align2::LEFT_TOP, "/", k.font(400, 10.0), Color32::from_rgb(0x68, 0x68, 0x72));
     p.text(pos2(r.left() + cw + 19.0, r.top()), Align2::LEFT_TOP, home.name.to_uppercase(), k.font(600, 10.0), AMBER);
-    p.text(pos2(r.left(), r.top() + 20.0), Align2::LEFT_TOP, home.headline, k.font(600, 30.0), TEXT);
+    let title_font = k.font(600, if w < 360.0 { 23.0 } else { 30.0 });
+    let headline = elide(ui, home.headline, title_font.clone(), w);
+    p.text(pos2(r.left(), r.top() + 20.0), Align2::LEFT_TOP, headline, title_font, TEXT);
     // Open workspace →, and Telegram before it.
     let row_y = if stacked { r.top() + 84.0 } else { r.top() + 34.0 };
     let open = text_action(ui, k, pos2(r.right(), row_y), "Open workspace", Icon::Arrow, "open-workspace");
@@ -462,7 +474,7 @@ fn heading(ui: &mut Ui, k: &Kit, home: &Home<'_>, action: &mut Option<Action>) {
         *action = Some(Action::Workspace);
     }
     let left = r.right() - text_action_width(ui, k, "Open workspace") - 22.0;
-    if telegram_pill(ui, k, pos2(left, row_y)).on_hover_text(TELEGRAM).clicked() {
+    if show_telegram && telegram_pill(ui, k, pos2(left, row_y)).on_hover_text(TELEGRAM).clicked() {
         *action = Some(Action::Url(TELEGRAM.into()));
     }
 }
@@ -508,14 +520,8 @@ fn drop_area(ui: &mut Ui, k: &Kit, home: &Home<'_>, action: &mut Option<Action>)
     let (r, _) = ui.allocate_exact_size(vec2(w, 212.0), Sense::hover());
     let dragging = ui.ctx().input(|i| !i.raw.hovered_files.is_empty());
     let p = ui.painter().clone();
-    p.rect_filled(r, 3.0, if dragging { Color32::from_rgba_unmultiplied(0xea, 0x99, 0x3f, 0x12) } else { Color32::from_rgba_unmultiplied(0x17, 0x17, 0x19, 0x4d) });
+    p.rect_filled(r, RADIUS, if dragging { Color32::from_rgba_unmultiplied(0xea, 0x99, 0x3f, 0x12) } else { Color32::from_rgba_unmultiplied(0x17, 0x17, 0x19, 0x4d) });
     dashed_rect(&p, r, if dragging { AMBER } else { Color32::from_rgb(0x4b, 0x4b, 0x53) });
-    // Registration marks at the corners.
-    for c in [r.left_top(), r.right_top(), r.left_bottom(), r.right_bottom()] {
-        let s = Stroke::new(1.0, Color32::from_rgba_unmultiplied(0x67, 0x67, 0x70, 128));
-        p.hline((c.x - 5.5)..=(c.x + 5.5), c.y, s);
-        p.vline(c.x, (c.y - 5.5)..=(c.y + 5.5), s);
-    }
     let cx = r.center().x;
     let mut y = r.top() + 30.0;
     // The app's icon with a red plus.
@@ -529,18 +535,22 @@ fn drop_area(ui: &mut Ui, k: &Kit, home: &Home<'_>, action: &mut Option<Action>)
     p.text(pos2(cx, y), Align2::CENTER_TOP, home.kicker, k.font(400, 9.5), FAINT);
     y += 18.0;
     let title = if dragging { "Drop to open" } else { home.drop_title };
+    let title = elide(ui, title, k.font(500, 17.0), w - 24.0);
     p.text(pos2(cx, y), Align2::CENTER_TOP, title, k.font(500, 17.0), TEXT);
     y += 24.0 + 15.0;
-    let bw = 160.0;
+    let bw = 160.0_f32.min((w - 26.0) / 2.0).max(0.0);
     let new = Rect::from_min_size(pos2(cx - 5.0 - bw, y), vec2(bw, 37.0));
     let open = Rect::from_min_size(pos2(cx + 5.0, y), vec2(bw, 37.0));
     let new_resp = hand(ui.interact(new, ui.id().with("drop-new"), Sense::click()));
     p.rect_filled(new, RADIUS, if new_resp.hovered() { AMBER } else { PRIMARY });
-    centered_label(ui, k, new, Some(Icon::Plus), home.new_label, 12.5, ON_PRIMARY);
+    new_resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), home.new_label));
+    centered_label(ui, k, new, (bw > 125.0).then_some(Icon::Plus), home.new_label, 12.5, ON_PRIMARY);
     if new_resp.clicked() {
         *action = Some(Action::New);
     }
-    if hand(ui.interact(open, ui.id().with("drop-open"), Sense::click())).clicked() {
+    let open_resp = hand(ui.interact(open, ui.id().with("drop-open"), Sense::click()));
+    open_resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), home.open_label));
+    if open_resp.clicked() {
         *action = Some(Action::Open);
     }
     secondary_button(ui, k, open, Icon::Folder, home.open_label, 12.5);
@@ -723,7 +733,6 @@ fn tools(ui: &mut Ui, k: &Kit, home: &Home<'_>, action: &mut Option<Action>) {
     let p = ui.painter().clone();
     p.hline(h.x_range(), h.top(), Stroke::new(1.0, BORDER));
     p.text(pos2(h.left(), h.top() + 29.0), Align2::LEFT_CENTER, "Start with a tool", k.font(500, 16.0), TEXT);
-    p.text(pos2(h.right(), h.top() + 29.0), Align2::RIGHT_CENTER, "Built for your next idea.", k.font(400, 10.5), MUTED);
     ui.add_space(10.0);
     let cols = columns(w).min(home.tools.len());
     let gap = 14.0;
@@ -737,9 +746,10 @@ fn tools(ui: &mut Ui, k: &Kit, home: &Home<'_>, action: &mut Option<Action>) {
             let i = row * cols + c;
             let card = Rect::from_min_size(pos2(rr.left() + c as f32 * (cw + gap), rr.top()), vec2(cw, 74.0));
             let resp = hand(ui.interact(card, ui.id().with(("tool", i)), Sense::click()));
+            resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), tool.title));
             let hovered = resp.hovered();
             p.rect_filled(card, RADIUS, if hovered { RAISED } else { CARD });
-            p.rect_stroke(card, RADIUS, Stroke::new(1.0, if hovered { BORDER_HOVER } else { BORDER }), StrokeKind::Inside);
+            p.rect_stroke(card, RADIUS, Stroke::new(1.0, if resp.has_focus() { AMBER } else if hovered { BORDER_HOVER } else { BORDER }), StrokeKind::Inside);
             k.icon(&p, pos2(card.left() + 14.0 + 13.5, card.center().y), 27.0, tool.icon, TEXT.gamma_multiply(0.85));
             let x = card.left() + 14.0 + 27.0 + 13.0;
             let text_w = card.right() - x - 40.0;

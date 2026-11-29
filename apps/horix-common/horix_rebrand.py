@@ -126,7 +126,9 @@ def rename(root: Path, globs: list[str], old: str, new: str) -> int:
     """The product name as a standalone word (VectorCraft -> Horix Vectors). Identifiers such as
     VectorcraftApp or vectorcraft_engine are untouched: they never reach the UI, and keeping them
     keeps upstream updates a re-run of this script."""
-    name_re = re.compile(rf"(?<![A-Za-z0-9_]){re.escape(old)}(?![A-Za-z0-9_])")
+    # Shared format enums (Format::DesignCraft) and case-insensitive file extensions
+    # (.DesignCraft) keep their upstream spelling for compatibility.
+    name_re = re.compile(rf"(?<!::)(?<![.A-Za-z0-9_]){re.escape(old)}(?![A-Za-z0-9_])")
     count = 0
     for path in files(root, globs):
         text = path.read_text(encoding="utf-8")
@@ -275,7 +277,7 @@ LOADER_FULL_CSS = """
     @font-face { font-family: HorixInter; font-weight: 500; font-display: swap; src: url(fonts/inter-latin-500-normal.woff2) format('woff2'); }
     @font-face { font-family: HorixCairo; font-weight: 700; font-display: swap; src: url(fonts/cairo-arabic-700-normal.woff2) format('woff2'); }
     #@BOX@ { font-family: HorixCairo, Cairo, 'Segoe UI', Tahoma, system-ui, sans-serif; transition: opacity .45s ease;
-      background-image: radial-gradient(circle, #1C1C1F 1.3px, transparent 1.8px); background-size: 22px 22px; background-position: 11px 11px; }
+      background-image: radial-gradient(ellipse at 50% 42%, #22201f, #0E0E0F 62%); }
     #@BOX@.hx-out { opacity: 0; }
     .hx-mark { display: block; width: 190px; height: auto; overflow: visible; }
     .hx-dim path, .hx-dim polygon, .hx-dim rect { fill: rgba(242, 239, 233, .07); }
@@ -291,13 +293,13 @@ LOADER_FULL_CSS = """
     .hx-ready .hx-badge { opacity: 1; transform: none; }
     .hx-desc { margin-top: 12px; color: #F2EFE9; font: 500 12px/1.2 HorixInter, Inter, 'Segoe UI', system-ui, sans-serif; letter-spacing: 0; direction: ltr; }
     .hx-rule { width: 28px; height: 2px; margin: 7px 0 6px; background: #D63C32; }
-    .hx-by { color: #606067; font: 500 10.5px/1.2 HorixInter, Inter, 'Segoe UI', system-ui, sans-serif; direction: ltr; }
-    .hx-track { position: relative; width: 160px; height: 2px; margin: 22px 0 14px; border-radius: 1px; overflow: hidden; background: #232326; }
-    .hx-bar { position: absolute; inset: 0 auto 0 0; width: 0; background: #D63C32; transition: width .35s cubic-bezier(.2, .8, .2, 1); }
+    .hx-by { color: #96969E; font: 500 10.5px/1.2 HorixInter, Inter, 'Segoe UI', system-ui, sans-serif; direction: ltr; }
+    .hx-track { position: relative; width: min(220px, 65vw); height: 4px; margin: 24px 0 12px; border-radius: 2px; overflow: hidden; background: #232326; }
+    .hx-bar { position: absolute; inset: 0 0 0 auto; width: 0; background: #EA993F; transition: width .35s cubic-bezier(.2, .8, .2, 1); }
     .hx-busy .hx-bar { width: 100% !important; animation: hx-breathe 1.1s ease-in-out infinite; }
     @keyframes hx-breathe { 50% { opacity: .45; } }
     .hx-status { min-height: 1.6em; margin: 0 0 8px; font-size: 13px; line-height: 1.5; direction: rtl; }
-    .hx-status bdi { unicode-bidi: isolate; direction: ltr; color: #606067; font: 12px HorixInter, Inter, system-ui, sans-serif; }
+    .hx-status bdi { unicode-bidi: isolate; direction: ltr; color: #b1adb2; font: 12px HorixInter, Inter, system-ui, sans-serif; }
     /* While bytes keep arriving the "taking long" hint stays hidden; the script shows it after 15 s without progress. */
     #@BOX@.hx-flowing #@STALLED@ { visibility: hidden; animation: none; }
     #@BOX@.hx-stuck #@STALLED@ { visibility: visible; animation: none; }
@@ -366,12 +368,12 @@ LOADER_FULL_SCRIPT = """  <script>
       new MutationObserver(function (_, obs) {
         if (document.body.contains(box)) return;
         obs.disconnect(); window.fetch = realFetch;
-        if (box.querySelector('.hx-mark') === null) return;
+        if (!box.querySelector('.hx-mark') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         var out = box.cloneNode(true);
         out.removeAttribute('id'); out.id = 'hx_loading_out';
         out.className = 'hx-flowing hx-busy';
         out.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;' +
-          'background:#0E0E0F radial-gradient(circle, #1C1C1F 1.3px, transparent 1.8px) 11px 11px / 22px 22px;color:#96969E;' +
+          'background:radial-gradient(ellipse at 50% 42%, #22201f, #0E0E0F 62%);color:#96969E;' +
           'font:14px HorixCairo,Cairo,system-ui,sans-serif;pointer-events:none;z-index:5;transition:opacity .45s ease';
         var st = out.querySelector('.hx-status'); if (st) st.textContent = 'جاهز';
         var stalled = out.querySelector('#@STALLED_JS@'); if (stalled) { stalled.removeAttribute('id'); stalled.style.visibility = 'hidden'; }

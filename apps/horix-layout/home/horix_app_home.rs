@@ -46,7 +46,7 @@ fn leave(n: usize) {
 
 const TOOLS: &[home::Tool<'static>] = &[
     home::Tool { icon: home::Icon::Book, title: "Sample magazine", text: "Explore an editable four-page spread." },
-    home::Tool { icon: home::Icon::Columns, title: "Beautiful type", text: "Text frames, columns and paragraph styles." },
+    home::Tool { icon: home::Icon::Columns, title: "Typography", text: "Text frames, styles and right-to-left paragraphs." },
     home::Tool { icon: home::Icon::Print, title: "Print & share", text: "Prepare publications for print or screen." },
 ];
 
