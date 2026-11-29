@@ -11,7 +11,7 @@
 |---|---|---|
 | Vector | Horix Vectors (VectorCraft 0.24.1) | فيكتور، ولوجوهات، ونص عربي |
 | Pixel | HORIX (PhotoCraft 0.23.1) | تعديل صور، وتحديد بالـAI (MobileSAM وIS-Net) |
-| Layout | Horix Layout (DesignCraft 0.20.1) | صفحات وكتب ومجلات |
+| Layout | Horix Layout (DesignCraft 0.22.0) | صفحات وكتب ومجلات |
 
 ## مصدر واحد للبرامج
 

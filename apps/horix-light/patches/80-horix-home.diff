@@ -1,8 +1,8 @@
 diff --git a/crates/ui-egui/src/app/frame.rs b/crates/ui-egui/src/app/frame.rs
-index b0bf77d..e198c54 100644
+index 203df94..c88db04 100644
 --- a/crates/ui-egui/src/app/frame.rs
 +++ b/crates/ui-egui/src/app/frame.rs
-@@ -471,11 +471,16 @@ impl LightcraftApp {
+@@ -478,11 +478,16 @@ impl LightcraftApp {
          // Order matters: earlier panels take the full edge (top bar spans the window; the tool strip,
          // right panels and left panel run to the bottom; the bottom bar sits between them).
          panels::topbar::show(self, ui);
@@ -24,7 +24,7 @@ index b0bf77d..e198c54 100644
          panels::second::show(self, &ctx);
          if notice_blocks {
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 6772a41..f69209f 100644
+index fbe0c03..36adedb 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -15,6 +15,9 @@ pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
@@ -36,9 +36,9 @@ index 6772a41..f69209f 100644
 +pub mod horix_home;
  pub mod brush_live;
  pub mod canvas_keys;
- mod command_error;
+ pub mod channel;
 diff --git a/crates/ui-egui/src/panels/topbar.rs b/crates/ui-egui/src/panels/topbar.rs
-index 60536d8..2d80f3e 100644
+index 8c0bc99..a19bd1a 100644
 --- a/crates/ui-egui/src/panels/topbar.rs
 +++ b/crates/ui-egui/src/panels/topbar.rs
 @@ -73,6 +73,11 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {

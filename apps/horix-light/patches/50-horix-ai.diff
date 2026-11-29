@@ -152,10 +152,10 @@ index f5ff4d8..cd3494b 100644
  </body>
  </html>
 diff --git a/apps/lightcraft-web/src/web.rs b/apps/lightcraft-web/src/web.rs
-index f2627c0..81bc2be 100644
+index 006a6da..4cdc0c6 100644
 --- a/apps/lightcraft-web/src/web.rs
 +++ b/apps/lightcraft-web/src/web.rs
-@@ -504,6 +504,12 @@ struct WebApp {
+@@ -505,6 +505,12 @@ struct WebApp {
      last_save: f64,
      ui_written: Vec<u8>,
      bridge: Option<crate::host::Bridge>,
@@ -168,7 +168,7 @@ index f2627c0..81bc2be 100644
  }
  
  /// The browser host's drop queues, taken only through the shared gate: a prompt or blocking
-@@ -654,6 +660,9 @@ impl WebApp {
+@@ -655,6 +661,9 @@ impl WebApp {
              last_save: 0.0,
              ui_written,
              bridge,
@@ -178,7 +178,7 @@ index f2627c0..81bc2be 100644
          }
      }
  
-@@ -847,6 +856,92 @@ impl WebApp {
+@@ -848,6 +857,92 @@ impl WebApp {
          })
      }
  
@@ -271,7 +271,7 @@ index f2627c0..81bc2be 100644
      fn run_inbox(&mut self) {
          let inbox = INBOX.with(|q| std::mem::take(&mut *q.borrow_mut()));
          for (id, params, (resolve, reject)) in inbox {
-@@ -873,6 +968,7 @@ impl eframe::App for WebApp {
+@@ -874,6 +969,7 @@ impl eframe::App for WebApp {
          }
          self.run_inbox();
          self.run_host(ctx);
@@ -279,7 +279,7 @@ index f2627c0..81bc2be 100644
          self.load_originals(ctx);
          if let Some(w) = &self.workers {
              // `library.preferences ▸ cacheMb` is read by the session; the worker index prunes on
-@@ -932,6 +1028,17 @@ impl eframe::App for WebApp {
+@@ -933,6 +1029,17 @@ impl eframe::App for WebApp {
      }
  }
  
@@ -298,7 +298,7 @@ index f2627c0..81bc2be 100644
  /// `navigator.language`) that Horix Light ships becomes the UI's default. Every step is fallible
  /// (as in [`crate::safety::acquire_tab_lock`]): without a usable navigator Auto stays English,
 diff --git a/crates/engine/src/cmd/masks.rs b/crates/engine/src/cmd/masks.rs
-index 68c6e60..e095b1b 100644
+index f5f243e..7fe1b02 100644
 --- a/crates/engine/src/cmd/masks.rs
 +++ b/crates/engine/src/cmd/masks.rs
 @@ -7,6 +7,7 @@ use lightcraft_geom::Point;
@@ -349,7 +349,7 @@ index 68c6e60..e095b1b 100644
      }
      Ok(out)
  }
-@@ -520,6 +540,11 @@ pub fn specs() -> Vec<CommandSpec> {
+@@ -525,6 +545,11 @@ pub fn specs() -> Vec<CommandSpec> {
                  } else {
                      hint.push(at)
                  }
@@ -361,7 +361,7 @@ index 68c6e60..e095b1b 100644
                  if s.segmenter.background && !hint.is_empty() {
                      let out = json!({"include": hint.len(), "exclude": ex.len(), "pending": true});
                      segment(s, |s| s.segment_clicks_later(id, mid, k, hint, ex))?;
-@@ -537,6 +562,59 @@ pub fn specs() -> Vec<CommandSpec> {
+@@ -542,6 +567,59 @@ pub fn specs() -> Vec<CommandSpec> {
                  Ok(out)
              }
          ),
@@ -421,7 +421,7 @@ index 68c6e60..e095b1b 100644
          cmd!(
              "mask.refineDetail",
              "Refine AI Mask Detail",
-@@ -546,6 +624,10 @@ pub fn specs() -> Vec<CommandSpec> {
+@@ -551,6 +629,10 @@ pub fn specs() -> Vec<CommandSpec> {
              has_active,
              |s, p| {
                  let c = "mask.refineDetail";
@@ -433,7 +433,7 @@ index 68c6e60..e095b1b 100644
                  let mid = mask_id(p, s.active_mask, c)?;
                  let d = s.develop_of(id).unwrap_or_default();
 diff --git a/crates/engine/src/segment.rs b/crates/engine/src/segment.rs
-index e0848c2..4b2f048 100644
+index 28b0425..82d5ff4 100644
 --- a/crates/engine/src/segment.rs
 +++ b/crates/engine/src/segment.rs
 @@ -17,6 +17,7 @@
@@ -444,7 +444,7 @@ index e0848c2..4b2f048 100644
  #[cfg(feature = "sam")]
  mod worker;
  
-@@ -131,6 +132,11 @@ pub struct Segmenter {
+@@ -176,6 +177,11 @@ pub struct Segmenter {
      pub background: bool,
      pending: Option<PendingClicks>,
      messages: Vec<String>,
@@ -456,7 +456,7 @@ index e0848c2..4b2f048 100644
      #[cfg(feature = "sam")]
      worker: worker::Worker,
      #[cfg(feature = "sam")]
-@@ -149,6 +155,10 @@ impl Default for Segmenter {
+@@ -196,6 +202,10 @@ impl Default for Segmenter {
              background: false,
              pending: None,
              messages: Vec::new(),
@@ -467,7 +467,7 @@ index e0848c2..4b2f048 100644
              #[cfg(feature = "sam")]
              worker: worker::Worker::default(),
              #[cfg(feature = "sam")]
-@@ -182,9 +192,9 @@ impl Segmenter {
+@@ -256,9 +266,9 @@ impl Segmenter {
      /// Whether requests are queued or running (loading, analyzing the photo, a click…).
      pub fn busy(&self) -> bool {
          #[cfg(feature = "sam")]
@@ -479,7 +479,7 @@ index e0848c2..4b2f048 100644
      }
  
      /// Whether the slow part runs now: loading the model or analyzing a photo.
-@@ -255,6 +265,9 @@ impl Segmenter {
+@@ -351,6 +361,9 @@ impl Segmenter {
      /// [`crate::EngineError::ModelMissing`], so a frontend offers the download without reading the message.
      pub fn require_model(&self) -> crate::Result<PathBuf> {
          let other = |why: &str| crate::EngineError::Other(why.into());
