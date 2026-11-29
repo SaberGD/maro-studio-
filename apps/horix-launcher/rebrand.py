@@ -383,6 +383,31 @@ def upstream_fixes(root: Path) -> None:
         ("install_dmg(&LAUNCHER, &dmg, Some(&existing), None, &Paths::under(dir.path()),",
          "install_dmg(&LAUNCHER, &dmg, Some(&existing), None, false, &Paths::under(dir.path()),"),
     ])
+    # After unpacking a portable install, the launcher reads the exe's version through PowerShell
+    # (5 seconds) and rolls the install back unless it equals the release's. On slow PCs
+    # (Defender scanning a fresh 86 MB exe) or where PowerShell is blocked, the read fails and
+    # a good install was rolled back ("The portable executable does not match the selected
+    # version"). Now only a version that was read and differs rolls back; one that couldn't be
+    # read is logged and trusted: the download already matched its published SHA-256. The read
+    # also gets 30 seconds.
+    hx.edit(root, "crates/native/src/install.rs", [
+        ('                if release.version.is_some() && crate::detect::windows::executable_version(&record.path).as_ref() != release.version.as_ref() {\n'
+         '                    return Err("The portable executable does not match the selected version. The installation was rolled back.".into());\n'
+         '                }\n',
+         '                if let Some(want) = release.version.as_ref() {\n'
+         '                    match crate::detect::windows::executable_version(&record.path) {\n'
+         '                        Some(got) if &got != want => {\n'
+         '                            return Err("The portable executable does not match the selected version. The installation was rolled back.".into());\n'
+         '                        }\n'
+         '                        Some(_) => {}\n'
+         '                        None => log::warn!("{}: couldn\'t read the installed version, keeping the install (its download matched its checksum)", app.name),\n'
+         '                    }\n'
+         '                }\n'),
+    ])
+    hx.edit(root, "crates/native/src/detect.rs", [
+        ('crate::process::run_command(command, "powershell.exe", std::time::Duration::from_secs(5))',
+         'crate::process::run_command(command, "powershell.exe", std::time::Duration::from_secs(30))'),
+    ])
 
 
 def main() -> None:
