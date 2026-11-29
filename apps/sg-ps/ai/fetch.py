@@ -25,13 +25,13 @@ import hashlib
 import io
 import os
 import shutil
+import subprocess
 import sys
-import tarfile
+import tempfile
 import urllib.request
 import zipfile
 from pathlib import Path
 
-ORT = "https://github.com/microsoft/onnxruntime/releases/download/v1.22.0/"
 SAM = "https://huggingface.co/Acly/MobileSAM/resolve/main/"
 REMBG = "https://github.com/danielgatis/rembg/releases/download/v0.0.0/"
 NUGET = "https://www.nuget.org/api/v2/package/"
@@ -43,9 +43,7 @@ FILES = {
     # onnxruntime built with DirectML, and DirectML itself (NuGet packages).
     "Microsoft.ML.OnnxRuntime.DirectML.1.22.0.nupkg": (NUGET + "Microsoft.ML.OnnxRuntime.DirectML/1.22.0", "29f9872d786236b79aa83f94482f3a17c14297e4833768d6d0ed4883ee732e60"),
     "Microsoft.AI.DirectML.1.15.4.nupkg": (NUGET + "Microsoft.AI.DirectML/1.15.4", "4e7cb7ddce8cf837a7a75dc029209b520ca0101470fcdf275c1f49736a3615b9"),
-    "onnxruntime-win-x64-1.22.0.zip": (ORT + "onnxruntime-win-x64-1.22.0.zip", "174c616efc0271194488642a72f1a514e01487da4dfe84c49296d66e40ebe0da"),
-    "onnxruntime-osx-universal2-1.22.0.tgz": (ORT + "onnxruntime-osx-universal2-1.22.0.tgz", "cfa6f6584d87555ed9f6e7e8a000d3947554d589efe3723b8bfa358cd263d03c"),
-    "onnxruntime-linux-x64-1.22.0.tgz": (ORT + "onnxruntime-linux-x64-1.22.0.tgz", None),
+    "Microsoft.ML.OnnxRuntime.1.22.0.nupkg": (NUGET + "Microsoft.ML.OnnxRuntime/1.22.0", "d571e63a2329baacb713f441e65ad75284de354db6e1ac435fe4bebbb417986a"),
 }
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -94,16 +92,9 @@ def half(name: str) -> bytes:
     return out.read_bytes()
 
 
-def member(archive: bytes, kind: str, suffix: str) -> bytes:
-    if kind == "zip":
-        with zipfile.ZipFile(io.BytesIO(archive)) as z:
-            n = next(n for n in z.namelist() if n.endswith(suffix))
-            return z.read(n)
-    with tarfile.open(fileobj=io.BytesIO(archive)) as t:
-        m = next(m for m in t.getmembers() if m.name.endswith(suffix) and m.isfile())
-        f = t.extractfile(m)
-        assert f is not None
-        return f.read()
+def member(archive: bytes, name: str) -> bytes:
+    with zipfile.ZipFile(io.BytesIO(archive)) as package:
+        return package.read(name)
 
 
 def main() -> None:
@@ -121,22 +112,27 @@ def main() -> None:
             (dest / "isnet_fp16.onnx").write_bytes(floor_pools(half("isnet-general-use.onnx")))
     elif what == "windows":
         ort = get("Microsoft.ML.OnnxRuntime.DirectML.1.22.0.nupkg")
-        (dest / "onnxruntime.dll").write_bytes(member(ort, "zip", "runtimes/win-x64/native/onnxruntime.dll"))
-        (dest / "LICENSE-onnxruntime.txt").write_bytes(member(ort, "zip", "LICENSE"))
-        plain = get("onnxruntime-win-x64-1.22.0.zip")
-        (dest / "ThirdPartyNotices-onnxruntime.txt").write_bytes(member(plain, "zip", "/ThirdPartyNotices.txt"))
+        (dest / "onnxruntime.dll").write_bytes(member(ort, "runtimes/win-x64/native/onnxruntime.dll"))
+        (dest / "LICENSE-onnxruntime.txt").write_bytes(member(ort, "LICENSE"))
+        plain = get("Microsoft.ML.OnnxRuntime.1.22.0.nupkg")
+        (dest / "ThirdPartyNotices-onnxruntime.txt").write_bytes(member(plain, "ThirdPartyNotices.txt"))
         dml = get("Microsoft.AI.DirectML.1.15.4.nupkg")
-        (dest / "DirectML.dll").write_bytes(member(dml, "zip", "bin/x64-win/DirectML.dll"))
-        (dest / "LICENSE-DirectML.txt").write_bytes(member(dml, "zip", "LICENSE.txt") + b"\n\n" + member(dml, "zip", "ThirdPartyNotices.txt"))
+        (dest / "DirectML.dll").write_bytes(member(dml, "bin/x64-win/DirectML.dll"))
+        (dest / "LICENSE-DirectML.txt").write_bytes(member(dml, "LICENSE.txt") + b"\n\n" + member(dml, "ThirdPartyNotices.txt"))
     elif what in ("macos", "linux"):
-        name, kind, lib, out = {
-            "macos": ("onnxruntime-osx-universal2-1.22.0.tgz", "tgz", "lib/libonnxruntime.1.22.0.dylib", "libonnxruntime.dylib"),
-            "linux": ("onnxruntime-linux-x64-1.22.0.tgz", "tgz", "lib/libonnxruntime.so.1.22.0", "libonnxruntime.so"),
-        }[what]
-        a = get(name)
-        (dest / out).write_bytes(member(a, kind, lib))
-        (dest / "LICENSE-onnxruntime.txt").write_bytes(member(a, kind, "/LICENSE"))
-        (dest / "ThirdPartyNotices-onnxruntime.txt").write_bytes(member(a, kind, "/ThirdPartyNotices.txt"))
+        ort = get("Microsoft.ML.OnnxRuntime.1.22.0.nupkg")
+        if what == "macos":
+            with tempfile.TemporaryDirectory() as directory:
+                slices = []
+                for arch in ("arm64", "x64"):
+                    path = Path(directory) / f"onnxruntime-{arch}.dylib"
+                    path.write_bytes(member(ort, f"runtimes/osx-{arch}/native/libonnxruntime.dylib"))
+                    slices.append(path)
+                subprocess.run(["lipo", "-create", *slices, "-output", dest / "libonnxruntime.dylib"], check=True)
+        else:
+            (dest / "libonnxruntime.so").write_bytes(member(ort, "runtimes/linux-x64/native/libonnxruntime.so"))
+        (dest / "LICENSE-onnxruntime.txt").write_bytes(member(ort, "LICENSE"))
+        (dest / "ThirdPartyNotices-onnxruntime.txt").write_bytes(member(ort, "ThirdPartyNotices.txt"))
     else:
         sys.exit(__doc__)
     print(f"fetch: {what} -> {dest}", file=sys.stderr)
