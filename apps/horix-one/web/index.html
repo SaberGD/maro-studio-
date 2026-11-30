@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,43 +17,55 @@
       --ink: #0E0E0F; --chrome: #141415; --field: #232326; --hover: #2C2C30; --line: #26262A; --line-2: #343439;
       --ivory: #F3EFE8; --muted: #96969E; --red: #D63C32; --amber: #EA993F; --amber-soft: rgba(234, 153, 63, .16);
       --body: "Inter", "Cairo", system-ui, "Segoe UI", Tahoma, sans-serif;
-      --bar: 40px;
+      --bar: 52px;
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: var(--ivory); font: 13px/1.4 var(--body); }
     /* The persona bar: HORIX One, the personas, and the hand-off between them. */
-    #bar { position: fixed; inset: 0 0 auto 0; height: var(--bar); display: flex; align-items: center; gap: 14px;
-      padding: 0 10px; background: var(--chrome); border-bottom: 1px solid var(--line); user-select: none; z-index: 2; }
-    #brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ivory); }
+    #bar { position: fixed; inset: 0 0 auto 0; height: var(--bar); display: flex; align-items: center; gap: clamp(6px, 1.4vw, 20px);
+      padding-inline: clamp(6px, 1.5vw, 24px); background: var(--chrome); border-bottom: 1px solid var(--line); user-select: none; z-index: 2; }
+    #brand { direction: ltr; display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ivory); }
     #brand img { height: 20px; width: auto; display: block; }
     #brand b { font: 800 17px/1 "Barlow Condensed", var(--body); letter-spacing: .04em; }
     #brand b span { color: var(--amber); }
-    #personas { display: flex; gap: 2px; padding: 3px; background: var(--ink); border: 1px solid var(--line); border-radius: 8px; }
-    .persona { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 12px; border: 0; border-radius: 6px;
+    #personas { display: flex; direction: ltr; gap: 2px; padding: 3px; background: var(--ink); border: 1px solid var(--line); border-radius: 8px; }
+    .persona { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding-inline: clamp(5px, 1vw, 14px); border: 0; border-radius: 6px;
       background: transparent; color: var(--muted); font: 600 13px/1 var(--body); cursor: pointer; }
     .persona svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
     .persona:hover:not(:disabled) { color: var(--ivory); background: var(--hover); }
-    .persona[aria-pressed="true"] { color: var(--ink); background: var(--amber); }
+    .persona[aria-selected="true"] { color: var(--ink); background: var(--amber); }
     .persona:disabled { cursor: default; opacity: .55; }
     .persona small { font: 700 10px/1 "Cairo", var(--body); color: var(--muted); }
     #spacer { flex: 1; }
-    .act { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--line-2);
-      background: transparent; color: var(--ivory); font: 700 12px/1 "Cairo", var(--body); cursor: pointer; direction: rtl; }
-    .act svg { transform: scaleX(-1); }
+    .act { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding-inline: 10px; border-radius: 6px; border: 1px solid var(--line-2);
+      background: transparent; color: var(--ivory); font: 700 12px/1 var(--body); cursor: pointer; }
+    html[dir="rtl"] .act svg { transform: scaleX(-1); }
     .act:hover { background: var(--hover); border-color: var(--muted); }
     .act:disabled { opacity: .5; cursor: progress; }
     .act svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    #home { direction: rtl; color: var(--muted); text-decoration: none; font: 700 12px/1 "Cairo", var(--body); }
+    #home, #language { color: var(--muted); text-decoration: none; font: 700 12px/1 var(--body); }
     #home:hover { color: var(--ivory); }
+    #language { min-height: 36px; padding-inline: 7px; border: 0; border-radius: 6px; background: transparent; cursor: pointer; }
+    #language:hover { color: var(--ivory); background: var(--hover); }
     /* The personas: each app in its own frame, loaded the first time it is shown. */
     iframe { position: fixed; top: var(--bar); left: 0; width: 100%; height: calc(100% - var(--bar)); border: 0; display: none; background: var(--ink); }
     iframe.on { display: block; }
     #toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); max-width: min(560px, 92vw); padding: 10px 16px; border-radius: 8px;
       background: var(--field); border: 1px solid var(--line-2); color: var(--ivory); font: 700 13px/1.6 "Cairo", var(--body);
-      direction: rtl; text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 3; }
+      text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 3; }
     #toast.on { opacity: 1; }
     #toast.err { border-color: var(--red); }
-    @media (max-width: 760px) { #brand b, .persona small, .act span, #home { display: none; } }
+    [hidden] { display: none !important; }
+    :is(button, a, [tabindex]):focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    @media (max-width: 620px) {
+      #brand b, .act span, #home { display: none; }
+      .persona { gap: 4px; font-size: 12px; }
+      .act { min-width: 36px; justify-content: center; padding-inline: 6px; }
+    }
+    @media (max-width: 355px) {
+      .persona svg { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
     /* HORIX's loading screen with HORIX One's badge, over a persona until it is ready; it mirrors the
        persona's own screen (its progress), which it covers. build.sh fills it in. */
     #one_loading { position: fixed; top: var(--bar); left: 0; right: 0; bottom: 0; display: flex; flex-direction: column;
@@ -65,21 +77,23 @@
 <body>
   <header id="bar">
     <a id="brand" href="./" title="HORIX One"><img src="horix-symbol.svg" alt=""><b>HORIX <span>ONE</span></b></a>
-    <div id="personas" role="tablist" aria-label="Personas">
-      <button class="persona" data-persona="vector" aria-pressed="false" title="Vector: تصميم فيكتور ولوجوهات (بديل Illustrator)">
-        <svg viewBox="0 0 24 24"><path d="M12 19 19 12l3 3-7 7-3-3Z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5Z"/><path d="m2 2 7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+    <div id="personas" role="tablist" aria-label="مساحات العمل">
+      <button class="persona" id="tab-vector" data-persona="vector" role="tab" aria-controls="workspace" aria-selected="false" tabindex="-1" title="Vector: تصميم فيكتور ولوجوهات (بديل Illustrator)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19 19 12l3 3-7 7-3-3Z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5Z"/><path d="m2 2 7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
         Vector</button>
-      <button class="persona" data-persona="pixel" aria-pressed="false" title="Pixel: تعديل الصور بالذكاء الاصطناعي (بديل Photoshop)">
-        <svg viewBox="0 0 24 24"><path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02Z"/></svg>
+      <button class="persona" id="tab-pixel" data-persona="pixel" role="tab" aria-controls="workspace" aria-selected="false" tabindex="-1" title="Pixel: تعديل الصور بالذكاء الاصطناعي (بديل Photoshop)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02Z"/></svg>
         Pixel</button>
-      <button class="persona" data-persona="layout" aria-pressed="false" title="Layout: تصميم صفحات وكتب ومجلات (بديل InDesign)">
-        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+      <button class="persona" id="tab-layout" data-persona="layout" role="tab" aria-controls="workspace" aria-selected="false" tabindex="-1" title="Layout: تصميم صفحات وكتب ومجلات (بديل InDesign)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
         Layout</button>
     </div>
     <div id="spacer"></div>
     <button class="act" id="handoff" hidden></button>
     <a id="home" href="https://horix.si/" target="_blank" rel="noopener">نسخة الديسكتوب</a>
+    <button id="language" type="button" lang="en" aria-label="Switch to English">EN</button>
   </header>
+  <main id="workspace" role="tabpanel" aria-labelledby="tab-vector" tabindex="0"></main>
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="one_loading" hidden>
     <!--HORIX_LOADER-->
@@ -93,10 +107,65 @@
     //    caught by window.horixOneCapture instead of downloading), opened in Vector.
     (function () {
       var PERSONAS = { vector: 'vector/', pixel: 'pixel/', layout: 'layout/' };
+      var renderOptions = new URLSearchParams(location.search).has('webgl') ? '?webgl' : '';
+      var COPY = {
+        ar: {
+          tabs: 'مساحات العمل', desktop: 'نسخة الديسكتوب', language: 'EN', languageLabel: 'Switch to English',
+          vector: 'Vector: تصميم فيكتور ولوجوهات', pixel: 'Pixel: تعديل الصور', layout: 'Layout: تصميم صفحات وكتب ومجلات',
+          toPixel: 'افتح التصميم في <bdi>Pixel</bdi>', toVector: 'افتح الصورة في <bdi>Vector</bdi>',
+          pixelHint: 'الرسمة تتنقل لـPixel كطبقات أشكال تقدر تعدّلها', vectorHint: 'الصورة تتنقل لـVector كصورة في مستند جديد',
+          loading: 'بنحمّل <bdi>HORIX One</bdi>…', preparing: 'بنجهّز الأدوات…', ready: 'جاهز',
+          pixelLoading: 'Pixel لسه بيحمّل، استنى ثانية وجرّب تاني',
+          vectorLoading: 'Vector لسه بيحمّل، استنى ثانية وجرّب تاني',
+          noVector: 'مفيش تصميم مفتوح في Vector', emptyVector: 'التصميم فاضي',
+          openingPixel: 'بنفتح التصميم في Pixel…', openedPixel: 'التصميم اتفتح في Pixel كطبقات أشكال',
+          noPixel: 'مفيش صورة مفتوحة في Pixel', exportFailed: 'الصورة ما اتصدّرتش، جرّب تاني',
+          openingVector: 'بنفتح الصورة في Vector…', openedVector: 'الصورة اتفتحت في Vector'
+        },
+        en: {
+          tabs: 'Workspaces', desktop: 'Desktop app', language: 'عربي', languageLabel: 'التبديل إلى العربية',
+          vector: 'Vector: vector illustration and logos', pixel: 'Pixel: photo editing', layout: 'Layout: books and editorial design',
+          toPixel: 'Open design in Pixel', toVector: 'Open image in Vector',
+          pixelHint: 'Open the drawing in Pixel as editable shape layers', vectorHint: 'Open the image in Vector in a new document',
+          loading: 'Loading HORIX One…', preparing: 'Preparing tools…', ready: 'Ready',
+          pixelLoading: 'Pixel is still loading. Try again in a moment.',
+          vectorLoading: 'Vector is still loading. Try again in a moment.',
+          noVector: 'Open a design in Vector first.', emptyVector: 'The design is empty.',
+          openingPixel: 'Opening design in Pixel…', openedPixel: 'Design opened in Pixel as editable shape layers.',
+          noPixel: 'Open an image in Pixel first.', exportFailed: 'The image could not be exported. Try again.',
+          openingVector: 'Opening image in Vector…', openedVector: 'Image opened in Vector.'
+        }
+      };
       var frames = {}, current = null;
       var bar = document.getElementById('personas'), handoff = document.getElementById('handoff');
+      var languageButton = document.getElementById('language');
+      var workspace = document.getElementById('workspace');
+      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       var toastEl = document.getElementById('toast'), toastTimer = 0;
-      var ICON_TO_PIXEL = '<svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+      var ICON_TO_PIXEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+      var language = 'ar', copy = COPY.ar;
+      function labelHandoff(name) {
+        handoff.hidden = name === 'layout';
+        handoff.innerHTML = '<span>' + (name === 'vector' ? copy.toPixel : copy.toVector) + '</span>' + ICON_TO_PIXEL;
+        handoff.setAttribute('aria-label', handoff.querySelector('span').textContent);
+        handoff.title = name === 'vector' ? copy.pixelHint : copy.vectorHint;
+      }
+      function setLanguage(lang) {
+        language = lang === 'en' ? 'en' : 'ar';
+        copy = COPY[language];
+        document.documentElement.lang = language;
+        document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+        languageButton.lang = language === 'ar' ? 'en' : 'ar';
+        languageButton.textContent = copy.language;
+        languageButton.setAttribute('aria-label', copy.languageLabel);
+        bar.setAttribute('aria-label', copy.tabs);
+        bar.querySelectorAll('.persona').forEach(function (tab) { tab.title = copy[tab.dataset.persona]; });
+        document.getElementById('home').textContent = copy.desktop;
+        if (current) labelHandoff(current);
+        if (oneStatus && !cover.hidden) oneStatus.innerHTML = copy.loading;
+        clearTimeout(toastTimer);
+        toastEl.className = '';
+      }
       function toast(text, err) {
         toastEl.textContent = text;
         toastEl.className = 'on' + (err ? ' err' : '');
@@ -106,10 +175,10 @@
       function frame(name) {
         if (!frames[name]) {
           var f = document.createElement('iframe');
-          f.src = PERSONAS[name];
+          f.src = PERSONAS[name] + renderOptions;
           f.title = 'HORIX One ' + name.charAt(0).toUpperCase() + name.slice(1);
           f.allow = 'clipboard-read; clipboard-write; fullscreen; local-fonts';
-          document.body.appendChild(f);
+          workspace.appendChild(f);
           frames[name] = f;
         }
         return frames[name];
@@ -125,6 +194,7 @@
         if (ready[name]) { cover.hidden = true; coverFor = null; return; }
         coverFor = name;
         cover.hidden = false; cover.style.opacity = ''; cover.classList.remove('hx-ready', 'hx-busy');
+        oneStatus.innerHTML = copy.loading;
         if (oneWipe) oneWipe.setAttribute('width', '0');
         if (oneBar) oneBar.style.width = '0';
         coverTimer = setInterval(function () {
@@ -137,8 +207,8 @@
             var p = m ? Math.min(1, Number(w.getAttribute('width')) / Number(m.getAttribute('data-w'))) : 0;
             if (oneWipe && oneMark) oneWipe.setAttribute('width', String(Number(oneMark.getAttribute('data-w')) * p));
             if (oneBar) oneBar.style.width = (p * 100).toFixed(1) + '%';
-            if (box.classList.contains('hx-busy')) { cover.classList.add('hx-busy'); oneStatus.textContent = 'بنجهّز الأدوات…'; }
-            else if (p > 0) oneStatus.innerHTML = 'بنحمّل <bdi>HORIX One</bdi>… <bdi>' + Math.floor(p * 100) + '%</bdi>';
+            if (box.classList.contains('hx-busy')) { cover.classList.add('hx-busy'); oneStatus.textContent = copy.preparing; }
+            else if (p > 0) oneStatus.innerHTML = copy.loading + ' <bdi>' + Math.floor(p * 100) + '%</bdi>';
             return;
           }
           // Running: the app took its loading screen away (and its canvas is there).
@@ -146,25 +216,31 @@
           // The persona started: the eye opens and the screen fades into it.
           clearInterval(coverTimer); ready[name] = true;
           if (oneWipe && oneMark) oneWipe.setAttribute('width', String(Number(oneMark.getAttribute('data-w')) + 2));
-          cover.classList.add('hx-ready'); oneStatus.textContent = 'جاهز';
+          cover.classList.add('hx-ready'); oneStatus.textContent = copy.ready;
+          if (reducedMotion.matches) { cover.hidden = true; return; }
           setTimeout(function () { if (coverFor === name) cover.style.opacity = '0'; }, 650);
           setTimeout(function () { if (coverFor === name) { cover.hidden = true; cover.style.opacity = ''; } }, 1150);
         }, 120);
       }
-      function show(name) {
-        if (!PERSONAS[name]) name = 'vector';
+      function show(name, focusWorkspace) {
+        if (!Object.hasOwn(PERSONAS, name)) name = 'vector';
         var f = frame(name);
         coverPersona(name);
         Object.keys(frames).forEach(function (k) { frames[k].classList.toggle('on', k === name); });
-        bar.querySelectorAll('.persona').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.persona === name)); });
+        bar.querySelectorAll('.persona').forEach(function (b) {
+          var selected = b.dataset.persona === name;
+          b.setAttribute('aria-selected', String(selected));
+          b.tabIndex = selected ? 0 : -1;
+        });
+        workspace.setAttribute('aria-labelledby', 'tab-' + name);
         current = name;
         // Layout has no hand-off on the web yet (the desktop app has them).
-        handoff.hidden = name === 'layout';
-        handoff.innerHTML = '<span>' + (name === 'vector' ? 'افتح التصميم في <bdi>Pixel</bdi>' : 'افتح الصورة في <bdi>Vector</bdi>') + '</span>' + ICON_TO_PIXEL;
-        handoff.title = name === 'vector' ? 'الرسمة تتنقل لـPixel كطبقات أشكال تقدر تعدّلها' : 'الصورة تتنقل لـVector كصورة في مستند جديد';
+        labelHandoff(name);
         try { localStorage.setItem('horix-one/persona', name); } catch (e) {}
         if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
-        try { f.contentWindow.focus(); } catch (e) {}
+        if (focusWorkspace !== false) {
+          try { f.contentWindow.focus(); } catch (e) {}
+        }
       }
       // Wait until `get()` returns something truthy (an app finishing its start-up).
       function until(get, secs) {
@@ -182,30 +258,30 @@
       function pixelApi() { var w = frames.pixel && frames.pixel.contentWindow; return w && w.wasmBindings && w.wasmBindings.horix_command && w.wasmBindings; }
       async function toPixel() {
         var v = vectorApi();
-        if (!v) return toast('Vector لسه بيحمّل، استنى ثانية وجرّب تاني', true);
+        if (!v) return toast(copy.vectorLoading, true);
         var out;
         try { out = await v.execute('document.export', { format: 'svg', outlineText: true }); }
-        catch (e) { return toast('مفيش تصميم مفتوح في Vector', true); }
+        catch (e) { return toast(copy.noVector, true); }
         var bytes = out && out.dataBase64 ? Uint8Array.from(atob(out.dataBase64), function (c) { return c.charCodeAt(0); }) : new TextEncoder().encode((out && out.text) || '');
-        if (!bytes.length) return toast('التصميم فاضي', true);
+        if (!bytes.length) return toast(copy.emptyVector, true);
         frame('pixel'); show('pixel');
-        toast('بنفتح التصميم في Pixel…');
-        try { (await until(pixelApi, 120)).horix_open('from-vector.svg', bytes); toast('التصميم اتفتح في Pixel كطبقات أشكال'); }
-        catch (e) { toast('Pixel لسه بيحمّل، جرّب تاني بعد شوية', true); }
+        toast(copy.openingPixel);
+        try { (await until(pixelApi, 120)).horix_open('from-vector.svg', bytes); toast(copy.openedPixel); }
+        catch (e) { toast(copy.pixelLoading, true); }
       }
       async function toVector() {
         var p = pixelApi(), w = frames.pixel && frames.pixel.contentWindow;
-        if (!p) return toast('Pixel لسه بيحمّل، استنى ثانية وجرّب تاني', true);
+        if (!p) return toast(copy.pixelLoading, true);
         var got = null;
         w.horixOneCapture = function (name, data) { got = new Uint8Array(data); };
         try { await p.horix_command('file.export.quickExportAsPng', '{}'); }
-        catch (e) { delete w.horixOneCapture; return toast('مفيش صورة مفتوحة في Pixel', true); }
+        catch (e) { delete w.horixOneCapture; return toast(copy.noPixel, true); }
         delete w.horixOneCapture;
-        if (!got) return toast('الصورة ما اتصدّرتش، جرّب تاني', true);
+        if (!got) return toast(copy.exportFailed, true);
         frame('vector'); show('vector');
-        toast('بنفتح الصورة في Vector…');
-        try { (await until(vectorApi, 120)).openFile('from-pixel.png', got); toast('الصورة اتفتحت في Vector'); }
-        catch (e) { toast('Vector لسه بيحمّل، جرّب تاني بعد شوية', true); }
+        toast(copy.openingVector);
+        try { (await until(vectorApi, 120)).openFile('from-pixel.png', got); toast(copy.openedVector); }
+        catch (e) { toast(copy.vectorLoading, true); }
       }
       handoff.addEventListener('click', async function () {
         handoff.disabled = true;
@@ -213,13 +289,34 @@
       });
       bar.addEventListener('click', function (e) {
         var b = e.target.closest('.persona');
-        if (b && !b.disabled) show(b.dataset.persona);
+        if (b && !b.disabled) show(b.dataset.persona, false);
+      });
+      bar.addEventListener('keydown', function (e) {
+        var tabs = Array.from(bar.querySelectorAll('[role="tab"]'));
+        var index = tabs.indexOf(document.activeElement), next;
+        if (index < 0) return;
+        if (e.key === 'ArrowRight') next = (index + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        else return;
+        e.preventDefault();
+        tabs[next].focus();
+        show(tabs[next].dataset.persona, false);
       });
       window.addEventListener('hashchange', function () { show(location.hash.slice(1)); });
       // For automation and tests: horixOne.show('pixel'), horixOne.toPixel(), horixOne.toVector().
       window.horixOne = { show: show, toPixel: toPixel, toVector: toVector, frames: frames };
-      var saved = null;
-      try { saved = localStorage.getItem('horix-one/persona'); } catch (e) {}
+      var saved = null, savedLanguage = null;
+      try {
+        saved = localStorage.getItem('horix-one/persona');
+        savedLanguage = localStorage.getItem('horix-one/language');
+      } catch (e) {}
+      setLanguage(savedLanguage);
+      languageButton.addEventListener('click', function () {
+        setLanguage(language === 'ar' ? 'en' : 'ar');
+        try { localStorage.setItem('horix-one/language', language); } catch (e) {}
+      });
       show(location.hash.slice(1) || saved || 'vector');
     })();
   </script>

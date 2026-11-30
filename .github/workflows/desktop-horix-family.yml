@@ -86,7 +86,7 @@ jobs:
 
   release:
     needs: [plan, build]
-    if: ${{ !cancelled() && needs.plan.outputs.apps != '[]' }}
+    if: ${{ !cancelled() && github.ref_name == github.event.repository.default_branch && needs.plan.outputs.apps != '[]' }}
     strategy:
       fail-fast: false
       matrix:
@@ -127,7 +127,7 @@ jobs:
 
   feed:
     needs: release
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.release.result == 'success' }}
     uses: ./.github/workflows/horix-feed.yml
     secrets: inherit
 

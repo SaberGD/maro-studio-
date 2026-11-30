@@ -16,8 +16,8 @@ REPO="$(cd "$HERE/../.." && pwd)"
 PY="$(command -v python3 || command -v python)"
 case "$APP" in
   vectors) UP=vectorcraft; UPNAME=VectorCraft; NAME="Horix Vectors"; SRC_TGZ="$REPO/archive/vectorcraft/vectorcraft-source-0.24.1.tar.gz" ;;
-  light) UP=lightcraft; UPNAME=LightCraft; NAME="Horix Light"; SRC_TGZ="$REPO/archive/lightcraft/lightcraft-source-0.21.1.tar.gz" ;;
-  layout) UP=designcraft; UPNAME=DesignCraft; NAME="Horix Layout"; SRC_TGZ="$REPO/archive/designcraft/designcraft-source-0.20.1.tar.gz" ;;
+  light) UP=lightcraft; UPNAME=LightCraft; NAME="Horix Light"; SRC_TGZ="$REPO/archive/lightcraft/lightcraft-source-0.22.0.tar.gz" ;;
+  layout) UP=designcraft; UPNAME=DesignCraft; NAME="Horix Layout"; SRC_TGZ="$REPO/archive/designcraft/designcraft-source-0.22.0.tar.gz" ;;
   *) echo "unknown app $APP" >&2; exit 2 ;;
 esac
 ID="horix-$APP"
@@ -54,6 +54,8 @@ case "$OS" in
     mkdir -p "$DIR"
     # The launcher runs <id>.exe from the top of the zip.
     cp "$TARGET_DIR/$T/release/$UP.exe" "$DIR/$ID.exe"
+    actual="$(HORIX_EXE_PATH="$(cygpath -w "$DIR/$ID.exe")" powershell -NoProfile -Command '(Get-Item -LiteralPath $env:HORIX_EXE_PATH).VersionInfo.ProductVersion' | tr -d '\r')"
+    [ "$actual" = "$VERSION" ] || { echo "$ID.exe reports '$actual', expected '$VERSION'" >&2; exit 1; }
     if [ -f "$WORK/src/packaging/windows/portable.txt" ]; then cp "$WORK/src/packaging/windows/portable.txt" "$DIR/"; fi
     licences "$DIR"
     ZIP="$OUT/$ID-$VERSION-windows-x64-portable.zip"

@@ -1,0 +1,101 @@
+@font-face {
+  font-family: Cairo;
+  src: url(fonts/cairo-arabic-400-normal.woff2) format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: Cairo;
+  src: url(fonts/cairo-arabic-700-normal.woff2) format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --ink: #141314;
+  --panel: #201e20;
+  --line: #423e40;
+  --ivory: #f3efe8;
+  --muted: #c0b9b6;
+  --amber: #ea993f;
+  background: var(--ink);
+  color: var(--ivory);
+  font: 16px/1.8 Cairo, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body, h1, h2, h3, p { margin: 0; }
+[hidden] { display: none !important; }
+.wrap { width: min(1120px, calc(100% - 36px)); margin-inline: auto; }
+.top { border-block-end: 1px solid var(--line); }
+nav { display: flex; justify-content: space-between; align-items: center; min-height: 62px; }
+.wordmark { direction: ltr; display: flex; align-items: center; gap: 8px; color: var(--ivory); text-decoration: none; }
+button, input, select, .button { font: inherit; }
+button, input, select { border: 1px solid var(--line); background: var(--panel); color: var(--ivory); border-radius: 8px; padding: 6px 12px; }
+button { min-height: 44px; cursor: pointer; }
+:is(button, input, select, summary, a):focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
+main { padding-block: 28px 48px; }
+.intro {
+  display: grid;
+  align-items: end;
+  gap: 20px;
+  padding: clamp(20px, 4vw, 48px);
+  background: radial-gradient(ellipse at top right, #302520, var(--panel) 74%);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+h1 { text-align: start; font: 750 clamp(30px, 5vw, 56px)/1.14 system-ui, sans-serif; letter-spacing: -.05em; }
+:root[dir="rtl"] h1 { text-align: right; }
+h1 span { color: var(--amber); }
+.intro p { color: var(--muted); max-width: 48ch; margin-block-start: 12px; }
+.primary-action { display: grid; align-content: center; gap: 7px; justify-items: start; }
+small, .version { font: 12px/1.5 system-ui, sans-serif; color: var(--muted); }
+.section-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-block: 28px 14px; }
+.section-head label { margin-inline-start: auto; }
+.section-head input { width: min(100%, 220px); min-height: 44px; }
+.catalog { display: grid; gap: 14px; }
+.app {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 13px;
+}
+.app.featured { border-color: #8b6139; }
+.app > img { width: 48px; height: 48px; border-radius: 10px; }
+.app h3, .version { text-align: left; }
+:root[dir="rtl"] .app :is(h3, .version) { text-align: right; }
+.app p { color: var(--muted); }
+.version { margin-block-start: 5px; }
+.version:empty { display: none; }
+.links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 7px; }
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid #625a5a;
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-weight: 700;
+  color: var(--ivory);
+  text-decoration: none;
+}
+.button:hover { background: #383031; }
+.primary { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+.primary:hover { background: #f8b56b; }
+.all-releases { color: var(--amber); display: inline-block; margin-block-start: 14px; text-underline-offset: 4px; }
+#empty, #offline { color: var(--muted); margin-block: 12px; }
+@media (min-width: 700px) {
+  .intro { grid-template-columns: minmax(0, 1fr) auto; }
+  .catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .featured { grid-column: 1 / -1; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; }
+  .featured > img { width: 56px; height: 56px; }
+  .featured .links { grid-column: auto; }
+}
+
+.section-head select { min-height: 44px; }
+.app-details { grid-column: 1 / -1; }
+.app-details summary { width: max-content; max-width: 100%; min-height: 44px; cursor: pointer; color: var(--muted); }
+.app-details img { width: min(100%, 600px); height: auto; display: block; border: 1px solid var(--line); border-radius: 8px; }

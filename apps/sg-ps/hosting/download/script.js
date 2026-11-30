@@ -2,17 +2,17 @@
 
 const personas = {
   vector: {
-    image: 'assets/screens/one-vector-20261117.jpg',
+    image: 'assets/screens/one-vector-20261117.webp',
     alt: 'مساحة Vector في HORIX One، بتصميم ONE IDEA وأشكال فيكتور قابلة للتعديل',
     caption: 'ارسم شعارك، وابني هويتك. مسارات وأشكال ونصوص في مساحة Vector.'
   },
   pixel: {
-    image: 'assets/screens/one-pixel-campaign-20261117.jpg',
+    image: 'assets/screens/one-pixel-campaign-20261117.webp',
     alt: 'بوستر CREATE BEYOND مفتوح في مساحة Pixel داخل HORIX One، بشريط أحمر وحلقة كروم وإضاءة واقعية',
     caption: 'فكرتك، بتفاصيلها. بوستر CREATE BEYOND مفتوح داخل مساحة Pixel.'
   },
   layout: {
-    image: 'assets/screens/one-layout-20261117.jpg',
+    image: 'assets/screens/one-layout-20261117.webp',
     alt: 'مثال المجلة المرفق بالبرنامج مفتوح داخل مساحة Layout في HORIX One',
     caption: 'مساحة للأفكار الأطول. مثال مجلة من Layout؛ مستند مستقل عن مثال Vector وPixel.'
   }

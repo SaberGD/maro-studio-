@@ -1,7 +1,7 @@
 # Horix Light patches
 
 Diffs here apply in name order after `rebrand.py`'s edits (`hx.apply_patches`), against the
-rebranded tree. Made against LightCraft 0.21.1 (`v0.21.1`).
+rebranded tree. Made against LightCraft 0.22.0 (`v0.22.0`).
 
 - `50-horix-ai`: HORIX AI masks in the browser (MobileSAM Object, IS-Net Subject/Background; the
   page runs the models with onnxruntime-web, `window.horixLight` in `index.html`; the engine queues
@@ -14,10 +14,10 @@ rebranded tree. Made against LightCraft 0.21.1 (`v0.21.1`).
   (`Launch::Ask`) is never seen: Home covers it.
 - `85-horix-chords`: Colour Chords under Color Grading (`panels/edit/grading.rs`), from the
   highlights' (else midtones', shadows') hue, set on the wheels in one step.
-- `90-horix-languages`: Arabic and English only. The Language menu, the Settings row and the browser's
+- `90-horix-languages`: Arabic and English only. The Settings row and the browser's
   language detection offer English (and Arabic, if a catalogue ever ships); the other translations stay
   in the code, hidden (their commands and saved settings still work, for the control channel and old
-  settings files).
+  settings files). LightCraft 0.22 moved the picker into Settings.
 
 To refresh one after an upstream update: rebrand a clean tree, commit it, cherry-pick (or
 `git apply -3`) the old diff, resolve, and write `git diff` back here.

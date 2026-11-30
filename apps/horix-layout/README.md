@@ -2,7 +2,9 @@
 
 العنوان: https://layout.horix.live/
 
-**Horix Layout** هو برنامج تصميم الصفحات والنشر (بديل InDesign) من عيلة HORIX بتاعة أكاديمية صابر جروب. مبني على [DesignCraft](https://github.com/storytold/designcraft) المفتوح المصدر (MIT OR Apache-2.0)، الإصدار **0.20.1** (tag `v0.20.1`، commit `33a4678`).
+**Horix Layout** هو برنامج تصميم الصفحات والنشر (بديل InDesign) من عيلة HORIX بتاعة أكاديمية صابر جروب. مبني على [DesignCraft](https://github.com/storytold/designcraft) المفتوح المصدر (MIT OR Apache-2.0)، الإصدار **0.22.0** (tag `v0.22.0`، commit `d1cedf0`).
+
+في 0.22.0، إعداد **Show Right-to-Left Features** بيظهر أدوات اتجاه الفقرات والجداول وتجليد المستند. الإعداد التلقائي بيتبع لغة الواجهة.
 
 بيعمل spreads وparent pages، وtext frames متوصلة ببعض (threaded)، وparagraph وcharacter styles، وجداول، وtext wrap. بيفتح IDML وملفات InDesign، وبيصدّر PDF (PDF/X-4 وPDF/A-2b) وEPUB وPNG وPowerPoint.
 

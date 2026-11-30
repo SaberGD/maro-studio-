@@ -11,7 +11,7 @@
 |---|---|---|
 | Vector | Horix Vectors (VectorCraft 0.24.1) | فيكتور، ولوجوهات، ونص عربي |
 | Pixel | HORIX (PhotoCraft 0.23.1) | تعديل صور، وتحديد بالـAI (MobileSAM وIS-Net) |
-| Layout | Horix Layout (DesignCraft 0.20.1) | صفحات وكتب ومجلات |
+| Layout | Horix Layout (DesignCraft 0.22.0) | صفحات وكتب ومجلات |
 
 ## مصدر واحد للبرامج
 
@@ -33,9 +33,10 @@ HORIX One مش نسخة تانية: بيتبني من نفس سورس ونفس p
 ## إزاي مبني
 
 - **الويب:**
-  - `web/index.html` هي الصفحة: فيها الشريط، والـpersonas، والنقل بينهم.
-  - كل persona برنامج كامل في `iframe` على نفس الدومين: `vector/` نسخة Horix Vectors زي ما هي، و`pixel/` نسخة HORIX متبنية على المسار `/pixel/` (`HORIX_PUBLIC_URL`).
+  - `web/index.html` فيها الشريط، والـpersonas، والنقل بينهم. الشريط وشاشة التحميل بالعربي افتراضيًا، وزر اللغة بيبدّل الواجهة دي للإنجليزي ويحفظ اختيارك.
+  - كل persona برنامج كامل في `iframe` على نفس الدومين: `vector/` نسخة Horix Vectors، و`pixel/` نسخة HORIX متبنية على المسار `/pixel/` (`HORIX_PUBLIC_URL`)، و`layout/` نسخة Horix Layout.
   - كل persona بتتحمّل أول مرة تفتحها بس.
+  - لتشغيل المساحات التلاتة بمحرك WebGL افتح `https://one.horix.live/?webgl`.
   - Vector فيه API جاهز (`window.vectorcraft`).
   - Pixel اتضاف له API في `apps/sg-ps/patches/70-horix-one.diff`:
     - `wasmBindings.horix_command(id, params)` بيشغّل أي أمر زي القوايم.
@@ -53,7 +54,7 @@ HORIX One مش نسخة تانية: بيتبني من نفس سورس ونفس p
     - `native/prepare.sh` بيجهّز سورس HORIX في `pixel/` وHorix Vectors في `vector/` وHorix Layout في `layout/`، كل واحد زي ما بيتبني لوحده (rebrand.py وpatches بتاعته).
     - بعدها بيطبّق patches HORIX One: `patches/vector` و`patches/layout` بيخلّوا Horix Vectors وHorix Layout مكتبات (`horix_one_persona`)، و`patches/pixel` بيخلّي نافذة HORIX تشيلهم، بأسماء HORIX One.
     - و`native/Cargo.lock` فيه dependencies التلاتة مع بعض (egui وwinit نفس النسخة في التلاتة).
-    - مكتبات الـPDF (`krilla` وكل `hayro-*`) نسخة واحدة في `[patch.crates-io]` بتاع `patches/pixel`، على أحدث craft-libs من التلاتة (`6e03f65`، بتاع PhotoCraft). تاريخ craft-libs خط واحد (Layout `92d392c` ← Vectors `9be9a63` ← `6e03f65`) والتغييرات في المكتبات دي إضافات بس، فكل `craft-pdf` بنسخته القديمة بيتبني عليها. لو نزلت نسخة جديدة من واحد من التلاتة، افحص إن `rev` ده لسه أحدث واحد.
+    - مكتبة `craft-pdf` ومكتبات الـPDF والرسم البرمجي متوحّدة في `[patch.crates-io]` بتاع `patches/pixel`، على أحدث craft-libs من التلاتة (`33be3562` من DesignCraft 0.22.0). افحص الـrev والـCargo.lock بعد تحديث أي مساحة.
 
 ## البناء
 
@@ -64,7 +65,7 @@ apps/horix-one/native/package.sh macos     # على ماك: horix-one-<v>-macos-
 apps/horix-one/native/prepare.sh /tmp/one  # السورس بس (تجربة على لينكس: cd /tmp/one/pixel && cargo run -p photocraft)
 ```
 
-`build.sh` بيبني HORIX وHorix Vectors بالسكريبتات بتاعتهم. ولو عندك نسخ متبنية خلاص، استخدمها بـ`HORIX_ONE_PIXEL` و`HORIX_ONE_VECTOR`.
+`build.sh` بيبني HORIX وHorix Vectors وHorix Layout بالسكريبتات بتاعتهم. لو عندك نسخ متبنية، استخدمها بـ`HORIX_ONE_PIXEL` و`HORIX_ONE_VECTOR` و`HORIX_ONE_LAYOUT`.
 
 `.github/workflows/horix-one.yml` بيعمل التالي:
 - **مع أي تعديل:** يبني الويب.

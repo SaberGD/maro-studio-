@@ -12,23 +12,29 @@ from pathlib import Path
 
 
 def prepare(directory: Path, build_id: str) -> None:
-    index = directory / "index.html"
-    markup = index.read_text(encoding="utf-8")
-    markup = re.sub(r'\s*<meta name="horix-build" content="[^"]*">', "", markup)
-    markup = markup.replace(
-        "<head>", '<head>\n  <meta name="horix-build" content="' +
-        html.escape(build_id, quote=True) + '">', 1
-    )
+    assets = {}
     for stem, extension in (("styles", "css"), ("script", "js")):
         content = (directory / f"{stem}.{extension}").read_bytes()
         digest = hashlib.sha256(content).hexdigest()[:16]
         filename = f"{stem}.{digest}.{extension}"
         (directory / filename).write_bytes(content)
-        pattern = rf'(["\x27]){stem}(?:\.[a-f0-9]{{16}})?\.{extension}(?:\?[^"\x27]*)?\1'
-        markup, count = re.subn(pattern, lambda match: match[1] + filename + match[1], markup)
-        if count != 1:
-            raise ValueError(f"Expected one {stem}.{extension} reference, found {count}")
-    index.write_text(markup, encoding="utf-8")
+        assets[f"{stem}.{extension}"] = filename
+
+    for page, references in (("index.html", ("styles.css", "script.js")), ("en.html", ("styles.css",))):
+        path = directory / page
+        markup = path.read_text(encoding="utf-8")
+        markup = re.sub(r'\s*<meta name="horix-build" content="[^"]*">', "", markup)
+        markup = markup.replace(
+            "<head>", '<head>\n  <meta name="horix-build" content="' +
+            html.escape(build_id, quote=True) + '">', 1
+        )
+        for reference in references:
+            stem, extension = reference.split(".")
+            pattern = rf'(["\x27]){stem}(?:\.[a-f0-9]{{16}})?\.{extension}(?:\?[^"\x27]*)?\1'
+            markup, count = re.subn(pattern, lambda match: match[1] + assets[reference] + match[1], markup)
+            if count != 1:
+                raise ValueError(f"{page}: expected one {reference} reference, found {count}")
+        path.write_text(markup, encoding="utf-8")
 
 
 if __name__ == "__main__":

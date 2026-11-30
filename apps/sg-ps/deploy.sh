@@ -33,6 +33,7 @@ SITE="$(mktemp -d)"
 trap 'rm -rf "$SITE"' EXIT
 unzip -q "$ZIP" -d "$SITE"
 for d in horix downloads; do [ -f "$SITE/$d/index.html" ] || { echo "error: $ZIP has no $d/index.html" >&2; exit 1; }; done
+python3 -I "$HERE/tools/write_lead_config.py" "$SITE/horix" "$SITE/downloads"
 BUILD="$(grep -o 'name="horix-build" content="[^"]*"' "$SITE/horix/index.html" | sed 's/.*content="\([^"]*\)"/\1/')"
 [ -n "$BUILD" ] || { echo "error: horix/index.html has no horix-build id" >&2; exit 1; }
 echo "deploying build $BUILD to https://$DOMAIN/ and https://$DOWNLOAD_DOMAIN/"

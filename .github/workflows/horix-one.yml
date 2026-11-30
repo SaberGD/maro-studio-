@@ -96,9 +96,6 @@ jobs:
             horix-one-web-${{ hashFiles('archive/photocraft/*.tar.gz', 'archive/vectorcraft/*.tar.gz', 'archive/designcraft/*.tar.gz') }}-
 
       - name: Build
-        env:
-          # The waitlist inside Pixel alerts the team as on horix.live (optional).
-          SGPS_LEAD_WEBHOOK: ${{ secrets.SGPS_LEAD_WEBHOOK }}
         run: apps/horix-one/build.sh
 
       - name: Keep the package
@@ -126,6 +123,7 @@ jobs:
         env:
           HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
           HOSTINGER_USERNAME: ${{ vars.HOSTINGER_USERNAME || 'u570689065' }}
+          SGPS_LEAD_WEBHOOK: ${{ secrets.SGPS_LEAD_WEBHOOK }}
         run: |
           zip="$(ls -t deploy/horix-one/*.zip | head -1)"
           apps/horix-common/deploy-static.sh "$zip" horix-one "$DOMAIN"

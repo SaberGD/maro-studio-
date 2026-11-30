@@ -1,8 +1,8 @@
 # HORIX Launcher
 
-برنامج صغير بيسطّب HORIX و Horix Vectors و Horix Light، ويفتحهم، ويحدّثهم أول ما ينزل تحديث جديد. مبني على [ArtCraft Launcher](https://github.com/storytold/craft-launcher) المفتوح المصدر (MIT OR Apache-2.0)، الإصدار **0.4.1** (commit `307efcf`)، بنفس طريقة HORIX: `rebrand.py` بيتطبّق على الكود الأصلي وقت البناء.
+برنامج صغير بيسطّب HORIX One وHORIX وHorix Vectors وHorix Light وHorix Layout، ويفتحهم، ويحدّثهم أول ما ينزل تحديث جديد. مبني على [ArtCraft Launcher](https://github.com/storytold/craft-launcher) المفتوح المصدر (MIT OR Apache-2.0)، الإصدار **0.4.1** (commit `307efcf`)، بنفس طريقة HORIX: `rebrand.py` بيتطبّق على الكود الأصلي وقت البناء.
 
-- نسخة الويب (صفحة بتختار للزائر ملف التحميل المناسب لجهازه): https://horix.si/launcher/
+- صفحة ويب خفيفة بالعربي والإنجليزي، فيها روابط المتصفح وويندوز وماك من ملف الإصدارات: https://horix.si/launcher/
 - نسخ الديسكتوب: GitHub Releases بتاج `horix-launcher-v<الإصدار>`.
 
 ## إزاي التحديثات بتوصل بسرعة
@@ -24,16 +24,17 @@
 | البرنامج | رقم الإصدار | بيتنشر لما |
 |---|---|---|
 | HORIX Launcher | `apps/horix-launcher/VERSION` (1.0.7) | يتغير الرقم ده (`horix-launcher.yml`) |
+| HORIX One | `apps/horix-one/VERSION` + رقم البناء | يتغير HORIX أو Vectors أو Layout أو One (`horix-one.yml`) |
 | HORIX | `apps/sg-ps/VERSION` + رقم البناء | يشتغل `desktop-sg-ps.yml` |
-| Horix Vectors / Light | `apps/horix-<app>/VERSION` + رقم البناء | يتغير الرقم أو يشتغل `desktop-horix-family.yml` |
+| Horix Vectors / Light / Layout | `apps/horix-<app>/VERSION` + رقم البناء | يتغير الرقم أو يشتغل `desktop-horix-family.yml` |
 
 ## اللي اتغيّر عن الأصل
 
 - الاسم "HORIX Launcher"، والبرنامج `horix-launcher.exe`، وفولدر البيانات، وأيقونة الصقر بشارة فيها 4 مربعات، وشعار HORIX العريض، وألوان HORIX.
-- الكتالوج: برامج HORIX الـ3 بدل برامج ArtCraft الـ13.
+- الكتالوج: برامج HORIX الخمسة بدل برامج ArtCraft الـ13.
 - ملف التحديثات بتاعنا بدل ArtCraft API.
 - الروابط: فيسبوك الأكاديمية، وموقعها، وواتساب.
-- صفحات التفاصيل: وصف لكل برنامج من الـ3، وصور حقيقية منه. الصور في `screenshots/v1/<app>/<key>.jpg` (JPEG مقاس 1200×750)، و`horix-feed.yml` بيرفعها على `horix.si/launcher/screenshots/`. الـLauncher بيحتفظ بالصور اللي نزّلها، فلو صورة اتغيّرت لازم تتحط في فولدر جديد (`v2`) ويتغيّر `SCREENSHOTS_REV`.
+- صفحات التفاصيل: وصف لكل برنامج من الخمسة، وصور حقيقية منه. الصور في `screenshots/v1/<app>/<key>.jpg` (JPEG مقاس 1200×750)، و`horix-feed.yml` بيرفعها على `horix.si/launcher/screenshots/`. الـLauncher بيحتفظ بالصور اللي نزّلها، فلو صورة اتغيّرت لازم تتحط في فولدر جديد (`v2`) ويتغيّر `SCREENSHOTS_REV`.
 
 ## البناء
 
