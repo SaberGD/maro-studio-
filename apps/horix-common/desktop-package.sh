@@ -16,7 +16,7 @@ REPO="$(cd "$HERE/../.." && pwd)"
 PY="$(command -v python3 || command -v python)"
 case "$APP" in
   vectors) UP=vectorcraft; UPNAME=VectorCraft; NAME="Horix Vectors"; SRC_TGZ="$REPO/archive/vectorcraft/vectorcraft-source-0.24.1.tar.gz" ;;
-  light) UP=lightcraft; UPNAME=LightCraft; NAME="Horix Light"; SRC_TGZ="$REPO/archive/lightcraft/lightcraft-source-0.22.0.tar.gz" ;;
+  light) UP=lightcraft; UPNAME=LightCraft; NAME="Horix Light"; SRC_TGZ="$REPO/archive/lightcraft/lightcraft-source-0.23.0.tar.gz" ;;
   layout) UP=designcraft; UPNAME=DesignCraft; NAME="Horix Layout"; SRC_TGZ="$REPO/archive/designcraft/designcraft-source-0.22.0.tar.gz" ;;
   *) echo "unknown app $APP" >&2; exit 2 ;;
 esac

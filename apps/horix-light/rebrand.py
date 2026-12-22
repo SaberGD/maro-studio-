@@ -17,6 +17,7 @@ What it changes (UI only; licence files stay as the licences require):
     corners, so the family looks like one program.
   - No update check against upstream's releases (craft-update, 0.16+): Help > Check for Updates
     opens the HORIX downloads page; updates come from HORIX Launcher.
+  - No AI Agents settings or link through ArtCraft Launcher's switch (0.23).
   - Web page: title, favicon, HORIX loading screen.
 """
 
@@ -54,15 +55,21 @@ def links(root: Path) -> None:
         ("ArtCraft Website", "Saber Group Academy Website"),
         ("LightCraft on GitHub", "Contact Us: Courses & Services"),
         ("Source code on GitHub", "Contact us on WhatsApp"),
-        ('("LightCraft website", crate::links::APP_PAGE)', '("Download the desktop app (Windows / Mac)", crate::links::APP_PAGE)'),
+        ('tr("LightCraft website"), crate::links::APP_PAGE)', 'tr("Download the desktop app (Windows / Mac)"), crate::links::APP_PAGE)'),
         ('("app.website", "LightCraft Website"', '("app.website", "Download the Desktop App (Windows / Mac)"'),
     ])
     hx.edit(root, "crates/ui-egui/src/dialogs.rs", [
         # tr_format! only takes the format strings its catalog knows, so the licence line stays
-        # and the Saber Group line goes above it.
-        ('            ui.label(crate::i18n::tr_format!(\n                "MIT OR Apache-2.0. Fonts: {} (OFL). Icons: original.",',
-         '            ui.label(crate::i18n::tr("By Saber Group. Built on open-source software."));\n'
-         '            ui.label(crate::i18n::tr_format!(\n                "MIT OR Apache-2.0. Fonts: {} (OFL). Icons: original.",'),
+        # and the Saber Group line goes above it, in About's "built with" text.
+        ('        .built_with(crate::i18n::tr_format!(\n'
+         '            "MIT OR Apache-2.0. Fonts: {} (OFL). Icons: original.",\n'
+         '            crate::theme::font_credits(app.chinese_font.is_some())\n'
+         '        ));\n',
+         '        .built_with(format!(\n'
+         '            "{}\\n{}",\n'
+         '            crate::i18n::tr("By Saber Group. Built on open-source software."),\n'
+         '            crate::i18n::tr_format!("MIT OR Apache-2.0. Fonts: {} (OFL). Icons: original.", crate::theme::font_credits(app.chinese_font.is_some()))\n'
+         '        ));\n'),
     ])
 
 
@@ -145,9 +152,18 @@ def updates(root: Path) -> None:
     them over the app: Horix Light takes its new versions from HORIX Launcher and the HORIX
     downloads page instead. No check at start, and Help > Check for Updates opens the page."""
     hx.edit(root, "apps/lightcraft/src/main.rs", [
-        ("                app.set_startup_update_check(true);\n",
+        ("                app.set_startup_update_check(!nightly && !skip_update_check && app.ui.settings.check_for_updates_at_start);\n",
          "                // Horix Light: no check of upstream's releases (Help > Check for Updates opens the HORIX downloads page).\n"
+         "                let _ = skip_update_check;\n"
          "                app.set_startup_update_check(false);\n"),
+    ])
+    # Settings › General's "Check for updates at start" (0.23) would switch nothing: not shown.
+    hx.edit(root, "crates/ui-egui/src/dialogs/settings/general.rs", [
+        ('    #[cfg(not(target_arch = "wasm32"))]\n'
+         '    if !crate::channel::is_nightly() {\n'
+         '        check(ui, "settings.checkForUpdatesAtStart", &mut app.ui.settings.check_for_updates_at_start, "Check for updates at start");\n'
+         '    }\n',
+         ""),
     ])
     hx.edit(root, "crates/ui-egui/src/menus/run.rs", [
         ('        "app.checkForUpdates" => crate::updates_ui::check(app),\n',
@@ -156,6 +172,24 @@ def updates(root: Path) -> None:
     hx.edit(root, "crates/ui-egui/src/dialogs/updates_ui.rs", [
         ("pub(crate) fn check(app: &mut LightcraftApp)",
          "#[allow(dead_code)] // Horix Light: Help > Check for Updates opens the HORIX downloads page.\npub(crate) fn check(app: &mut LightcraftApp)"),
+    ])
+
+
+def agents(root: Path) -> None:
+    """AI agents in the open window (0.23) answer only to the switch in ArtCraft Launcher, which
+    HORIX users do not have: no Settings › AI Agents tab (its text names that launcher) and no watch
+    of that launcher's list. `--control` and lightcraft-cli work as before."""
+    hx.edit(root, "crates/ui-egui/src/dialogs/settings.rs", [
+        ('    ("agents", "AI Agents"),\n', ""),
+    ])
+    hx.edit(root, "apps/lightcraft/src/main.rs", [
+        ("                if !nightly && !in_memory {\n"
+         "                    app = app.with_agents(agents(control_port, &cc.egui_ctx));\n"
+         "                }\n",
+         "                // Horix Light: no agent link through ArtCraft Launcher's switch.\n"),
+        ("fn agents(control_port: Option<u16>, ctx: &egui::Context)",
+         "#[allow(dead_code)] // Horix Light: not started (see where the window is built).\n"
+         "fn agents(control_port: Option<u16>, ctx: &egui::Context)"),
     ])
 
 
@@ -179,10 +213,12 @@ def main() -> None:
     theme(root)
     web(root)
     updates(root)
+    agents(root)
     hx.exe_version(root, "apps/lightcraft/build.rs")
     dropped = drop_branded_translations_json(root)
     name_leftovers(root)
-    n = hx.rename(root, CODE + [WEB], "LightCraft", APP_NAME)
+    # docs/whats-new.md is what Help > What's New shows.
+    n = hx.rename(root, CODE + [WEB, "docs/whats-new.md"], "LightCraft", APP_NAME)
     icons = hx.replace_icons(root, HERE / "assets/app-icon", "assets/app-icon")
     hx.check_no_upstream_brand(root, CODE + [WEB], allowed=["apps/lightcraft/src/editors.rs"])
     # HORIX AI masks in the browser (patches/50-horix-ai.diff: Object, Subject, Background).

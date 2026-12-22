@@ -1,5 +1,5 @@
 diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
-index 644aed0..05359f3 100644
+index 098daf8..067999b 100644
 --- a/crates/ui-egui/src/i18n.rs
 +++ b/crates/ui-egui/src/i18n.rs
 @@ -145,12 +145,20 @@ impl Locale {
@@ -33,7 +33,7 @@ index 644aed0..05359f3 100644
  }
  
  /// The UI language "Auto" resolves to: the environment's (`LIGHTCRAFT_LANGUAGE=zh-hans`, for
-@@ -597,16 +605,19 @@ mod picker_order_tests {
+@@ -724,16 +732,19 @@ mod picker_order_tests {
      fn picker_lists_english_first_then_names_alphabetically() {
          let order = Locale::for_picker();
          assert_eq!(order.first(), Some(&Locale::En));
@@ -59,7 +59,7 @@ index 644aed0..05359f3 100644
      }
  }
 diff --git a/crates/ui-egui/src/i18n/tests.rs b/crates/ui-egui/src/i18n/tests.rs
-index 38ed9f7..7c663b1 100644
+index 00da6bb..30f7286 100644
 --- a/crates/ui-egui/src/i18n/tests.rs
 +++ b/crates/ui-egui/src/i18n/tests.rs
 @@ -217,11 +217,10 @@ fn locale_tags_normalize() {
