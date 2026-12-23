@@ -10,7 +10,8 @@ FONTS="$HERE/../sg-ps/assets/fonts"
 mkdir -p "$SITE/fonts"
 cp "$FONTS/inter-latin-500-normal.woff2" "$FONTS/cairo-arabic-700-normal.woff2" "$SITE/fonts/"
 [ -f "$SITE/fonts/OFL-Cairo.txt" ] || cp "$FONTS/OFL-Cairo.txt" "$SITE/fonts/"
-WASM="$(find "$SITE" -maxdepth 3 -name '*_bg.wasm' | head -1)"
+# The app's own: the biggest one (Horix Vectors 0.9 also has a small plug-in worker beside it).
+WASM="$(find "$SITE" -maxdepth 3 -name '*_bg.wasm' -exec ls -S {} + | head -1)"
 [ -n "$WASM" ] || { echo "error: no *_bg.wasm in $SITE" >&2; exit 1; }
 SIZE="$(stat -c%s "$WASM" 2>/dev/null || stat -f%z "$WASM")"
 sed -i.bak "s/__HORIX_WASM_SIZE__/$SIZE/" "$SITE/index.html" && rm -f "$SITE/index.html.bak"

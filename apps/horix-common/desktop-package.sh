@@ -15,7 +15,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 PY="$(command -v python3 || command -v python)"
 case "$APP" in
-  vectors) UP=vectorcraft; UPNAME=VectorCraft; NAME="Horix Vectors"; SRC_TGZ="$REPO/archive/vectorcraft/vectorcraft-source-0.24.1.tar.gz" ;;
+  vectors) UP=vectorcraft; UPNAME=VectorCraft; NAME="Horix Vectors"; SRC_TGZ="$REPO/archive/vectorcraft/vectorcraft-source-0.27.0.tar.gz" ;;
   light) UP=lightcraft; UPNAME=LightCraft; NAME="Horix Light"; SRC_TGZ="$REPO/archive/lightcraft/lightcraft-source-0.23.0.tar.gz" ;;
   layout) UP=designcraft; UPNAME=DesignCraft; NAME="Horix Layout"; SRC_TGZ="$REPO/archive/designcraft/designcraft-source-0.22.0.tar.gz" ;;
   *) echo "unknown app $APP" >&2; exit 2 ;;
@@ -42,6 +42,13 @@ licences() {
   for f in LICENSE-MIT LICENSE-APACHE NOTICE; do cp "$WORK/src/$f" "$1/"; done
 }
 
+# Horix Vectors: the typefaces must be inside the program (its rebrand.py makes that the default);
+# a build that would look for them in a folder beside it is not packaged.
+fonts_inside() {
+  [ "$APP" = vectors ] || return 0
+  LC_ALL=C grep -aqF "vectorcraft-font-folder-id:embedded" "$1" || { echo "error: $1 was built without its typefaces" >&2; exit 1; }
+}
+
 case "$OS" in
   windows)
     T=x86_64-pc-windows-msvc
@@ -52,6 +59,7 @@ case "$OS" in
     (cd "$WORK/src" && cargo build --release --locked -p "$UP" --target "$T")
     DIR="$WORK/pkg/win"
     mkdir -p "$DIR"
+    fonts_inside "$TARGET_DIR/$T/release/$UP.exe"
     # The launcher runs <id>.exe from the top of the zip.
     cp "$TARGET_DIR/$T/release/$UP.exe" "$DIR/$ID.exe"
     actual="$(HORIX_EXE_PATH="$(cygpath -w "$DIR/$ID.exe")" powershell -NoProfile -Command '(Get-Item -LiteralPath $env:HORIX_EXE_PATH).VersionInfo.ProductVersion' | tr -d '\r')"
@@ -72,7 +80,11 @@ PYEOF
     ;;
   macos)
     export MACOSX_DEPLOYMENT_TARGET=11.0
+    # A source with a rust-toolchain.toml (VectorCraft 0.27) builds with the release it pins, not the
+    # runner's stable: that one needs both Mac targets too.
+    if command -v rustup >/dev/null 2>&1; then (cd "$WORK/src" && rustup target add aarch64-apple-darwin x86_64-apple-darwin); fi
     (cd "$WORK/src" && cargo build --release --locked -p "$UP" --target aarch64-apple-darwin --target x86_64-apple-darwin)
+    for t in aarch64 x86_64; do fonts_inside "$TARGET_DIR/$t-apple-darwin/release/$UP"; done
     BUNDLE="$WORK/pkg/$NAME.app"
     mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources"
     lipo -create -output "$BUNDLE/Contents/MacOS/$NAME" \
