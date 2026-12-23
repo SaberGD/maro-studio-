@@ -57,7 +57,7 @@ impl Persona {
 }
 
 pub struct One {
-    pixel: PhotocraftApp,
+    pixel: Box<PhotocraftApp>,
     vector: vectors::App,
     layout: layout::Persona,
     persona: Persona,
@@ -66,7 +66,7 @@ pub struct One {
 }
 
 impl One {
-    pub fn new(cc: &eframe::CreationContext<'_>, pixel: PhotocraftApp, custom_titlebar: bool, opened_files: bool) -> Self {
+    pub fn new(cc: &eframe::CreationContext<'_>, pixel: Box<PhotocraftApp>, custom_titlebar: bool, opened_files: bool) -> Self {
         let vector = vectors::horix_one_persona(cc, custom_titlebar);
         let layout = layout::horix_one_persona(cc, custom_titlebar);
         // Files from the command line or the OS open in Pixel; otherwise the persona shown last.
