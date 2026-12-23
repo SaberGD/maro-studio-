@@ -437,10 +437,18 @@ impl eframe::App for One {
         storage.set_string(PERSONA_KEY, self.persona.key().into());
     }
 
+    #[cfg(not(target_os = "macos"))]
     fn on_exit(&mut self) {
         self.layout.on_exit();
         self.vector.on_exit();
         self.pixel.on_exit();
+    }
+    // Horix Vectors' macOS build turns on eframe's OpenGL renderer, which adds its context here.
+    #[cfg(target_os = "macos")]
+    fn on_exit(&mut self, gl: Option<&eframe::glow::Context>) {
+        self.layout.on_exit(gl);
+        self.vector.on_exit(gl);
+        self.pixel.on_exit(gl);
     }
 }
 

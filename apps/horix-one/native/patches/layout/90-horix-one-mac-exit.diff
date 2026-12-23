@@ -1,0 +1,80 @@
+diff --git a/apps/designcraft/src/main.rs b/apps/designcraft/src/main.rs
+index 9c25dd9..f3b10bb 100644
+--- a/apps/designcraft/src/main.rs
++++ b/apps/designcraft/src/main.rs
+@@ -132,6 +132,16 @@ impl Persona {
+     }
+ }
+ 
++impl Persona {
++    /// The window is closing ([`eframe::App::on_exit`]).
++    fn horix_one_exit(&mut self) {
++        if let Err(e) = preserve_documents_on_exit(&mut self.app) {
++            log::error!("Couldn't preserve Layout's documents on exit: {e}");
++        }
++        save_prefs(&self.app);
++    }
++}
++
+ impl eframe::App for Persona {
+     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+         self.app.logic(ctx);
+@@ -157,11 +167,31 @@ impl eframe::App for Persona {
+         // from here (on macOS as sheets on HORIX's window).
+         self.app.show_file_dialogs(Some(&*frame));
+     }
++    // HORIX One: Horix Vectors' macOS build turns on eframe's OpenGL renderer, and `on_exit` is then
++    // given its context, in every crate of the build.
++    #[cfg(not(target_os = "macos"))]
+     fn on_exit(&mut self) {
++        self.horix_one_exit();
++    }
++    #[cfg(target_os = "macos")]
++    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
++        self.horix_one_exit();
++    }
++}
++
++impl App {
++    /// The window is closing ([`eframe::App::on_exit`]).
++    fn horix_one_exit(&mut self) {
++        // A normal exit before the third frame is not a crash.
++        self.startup.presented();
++        // The one exit path, including macOS Dock Quit (`with_close_requested_on_terminate`).
++        nightly_session::finish_once(&self.session, self.unclean_notice_shown);
+         if let Err(e) = preserve_documents_on_exit(&mut self.app) {
+-            log::error!("Couldn't preserve Layout's documents on exit: {e}");
++            log::error!("Couldn't preserve documents on exit: {e}");
++            eprintln!("designcraft: couldn't preserve documents on exit: {e}");
+         }
+         save_prefs(&self.app);
++        self.window.save();
+     }
+ }
+ 
+@@ -224,17 +254,15 @@ impl eframe::App for App {
+         // message boxes are sheets on this window.
+         self.app.show_file_dialogs(Some(&*frame));
+     }
++    // HORIX One: Horix Vectors' macOS build turns on eframe's OpenGL renderer, and `on_exit` is then
++    // given its context, in every crate of the build.
++    #[cfg(not(target_os = "macos"))]
+     fn on_exit(&mut self) {
+-        // A normal exit before the third frame is not a crash.
+-        self.startup.presented();
+-        // The one exit path, including macOS Dock Quit (`with_close_requested_on_terminate`).
+-        nightly_session::finish_once(&self.session, self.unclean_notice_shown);
+-        if let Err(e) = preserve_documents_on_exit(&mut self.app) {
+-            log::error!("Couldn't preserve documents on exit: {e}");
+-            eprintln!("designcraft: couldn't preserve documents on exit: {e}");
+-        }
+-        save_prefs(&self.app);
+-        self.window.save();
++        self.horix_one_exit();
++    }
++    #[cfg(target_os = "macos")]
++    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
++        self.horix_one_exit();
+     }
+ }
+ 

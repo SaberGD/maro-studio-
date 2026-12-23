@@ -1,0 +1,53 @@
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+index d9035bd..bfcccdd 100644
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -304,8 +304,9 @@ impl PhotocraftApp {
+     }
+ }
+ 
+-impl eframe::App for PhotocraftApp {
+-    fn on_exit(&mut self) {
++impl PhotocraftApp {
++    /// The window is closing ([`eframe::App::on_exit`]).
++    fn horix_one_exit(&mut self) {
+         if let Err(err) = tool_memory::save_on_exit(self) {
+             log::warn!("Preferences: could not save the final tool state: {err}");
+         }
+@@ -318,6 +319,19 @@ impl eframe::App for PhotocraftApp {
+             at_exit();
+         }
+     }
++}
++
++impl eframe::App for PhotocraftApp {
++    // HORIX One: Horix Vectors' macOS build turns on eframe's OpenGL renderer, and `on_exit` is then
++    // given its context, in every crate of the build.
++    #[cfg(not(target_os = "macos"))]
++    fn on_exit(&mut self) {
++        self.horix_one_exit();
++    }
++    #[cfg(target_os = "macos")]
++    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
++        self.horix_one_exit();
++    }
+ 
+     /// eframe has just put the window's state in `storage`; the desktop app takes full screen out of it (#19901).
+     fn save(&mut self, storage: &mut dyn eframe::Storage) {
+@@ -387,8 +401,15 @@ impl eframe::App for PhotocraftApp {
+ /// The boxed app is what the test harness holds: the 85 KiB app lives in one heap allocation, not in
+ /// every frame between the test and the harness's first pass.
+ impl eframe::App for Box<PhotocraftApp> {
++    // HORIX One: Horix Vectors' macOS build turns on eframe's OpenGL renderer, and `on_exit` is then
++    // given its context, in every crate of the build.
++    #[cfg(not(target_os = "macos"))]
+     fn on_exit(&mut self) {
+-        (**self).on_exit();
++        (**self).horix_one_exit();
++    }
++    #[cfg(target_os = "macos")]
++    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
++        (**self).horix_one_exit();
+     }
+ 
+     fn save(&mut self, storage: &mut dyn eframe::Storage) {
