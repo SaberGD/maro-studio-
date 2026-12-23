@@ -37,12 +37,14 @@
     "surface.canvas": "$canvas",
     "surface.chrome": "$chrome",
     "surface.control": "$field",
+    "surface.inverse": "#2b2b2f",
     "surface.panel": "$card",
     "surface.sunken": "$field",
     "text.disabled": "$text_faint",
     "text.faint": "$text_dim",
     "text.muted": "$icon",
     "text.normal": "#e6e3de",
-    "text.on_accent_indicator": "#141314"
+    "text.on_accent_indicator": "#141314",
+    "text.on_inverse": "#f3efe8"
   }
 }

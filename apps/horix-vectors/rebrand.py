@@ -128,6 +128,8 @@ def theme(root: Path) -> None:
     dark = {
         "surface.background": css("chrome"), "surface.panel": css("card"), "surface.page": css("dock"), "surface.sunken": css("field"),
         "surface.control": css("field"), "surface.canvas": css("canvas"),
+        # Toasts: the framework's own inverse surface (light on dark) leaves their muted text unreadable.
+        "surface.inverse": "#2b2b2f", "text.on_inverse": css("text"),
         "line.control_edge": css("field_border"), "line.button_edge": css("field_border"), "line.border": css("edge"),
         "line.divider": css("separator"), "line.grip": css("text_faint"),
         "state.hover": css("hover"), "state.pressed": css("pressed"), "state.selected": css("selected"),
@@ -137,6 +139,7 @@ def theme(root: Path) -> None:
     medium_dark = {
         "surface.background": "#1a1818", "surface.panel": "#2a2727", "surface.page": "#221f1f", "surface.sunken": "#191717",
         "surface.control": "#3d3838", "surface.canvas": "#1d1b1b",
+        "surface.inverse": "#3d3838", "text.on_inverse": "#f3efe8",
         "line.control_edge": "#464040", "line.button_edge": "#625a5a", "line.border": "#111010",
         "line.divider": "#383333", "line.grip": "#6a6460",
         "state.hover": "#3a3535", "state.pressed": "#433d3d", "state.selected": "#4a3420",
@@ -145,6 +148,7 @@ def theme(root: Path) -> None:
     light = {
         "surface.background": "#e6e9ee", "surface.panel": "#f3f5f8", "surface.page": "#e9ecf1", "surface.sunken": "#ffffff",
         "surface.control": "#e3e7ed", "surface.canvas": "#d4d9e0",
+        "surface.inverse": "#ffffff", "text.on_inverse": "#1b1f27",
         "line.control_edge": "#c3c9d3", "line.button_edge": "#a4abb8", "line.border": "#d0d5dd",
         "line.divider": "#dde1e8", "line.grip": "#9aa1ad",
         "state.hover": "#e3e7ed", "state.pressed": "#ecd9c6", "state.selected": "#f0e0d0",
@@ -153,6 +157,7 @@ def theme(root: Path) -> None:
     medium_light = {
         "surface.background": "#c4cad4", "surface.panel": "#d3d8e0", "surface.page": "#c9cfd8", "surface.sunken": "#e9ecf1",
         "surface.control": "#c9d0da", "surface.canvas": "#b9c0cb",
+        "surface.inverse": "#ffffff", "text.on_inverse": "#1b1f27",
         "line.control_edge": "#9aa2b0", "line.button_edge": "#8a93a2", "line.border": "#a9b0bc",
         "line.divider": "#bcc3ce", "line.grip": "#7d8594",
         "state.hover": "#c5ccd6", "state.pressed": "#dcc4ac", "state.selected": "#dfcab5",

@@ -71,12 +71,15 @@ fn download_icon(size: f32, color: egui::Color32) -> egui::Image<'static> {
 }
 
 /// HORIX (web only): "Windows and Mac versions" in the title bar, to the download page.
-/// Whether it was clicked.
-pub fn desktop_title_button(ui: &mut egui::Ui) -> bool {
+/// `mid` is the middle of the bar, which the button centres on. Whether it was clicked.
+pub fn desktop_title_button(ui: &mut egui::Ui, mid: f32) -> bool {
     let t = crate::theme::Tokens::get(ui.ctx());
     let (icon, text_h, pad, gap) = (14.0, 13.0, 9.0, 6.0);
     let text_w = text_h * DL_SHORT_ASPECT;
-    let (rect, r) = ui.allocate_exact_size(egui::vec2(pad + icon + gap + text_w + pad, 24.0), egui::Sense::click());
+    // The bar lays its end out from the top: room down to the same distance below the middle.
+    let room = (2.0 * (mid - ui.cursor().top())).clamp(24.0, 48.0);
+    let (rect, r) = ui.allocate_exact_size(egui::vec2(pad + icon + gap + text_w + pad, room), egui::Sense::click());
+    let rect = egui::Rect::from_center_size(rect.center(), egui::vec2(rect.width(), 24.0));
     let r = r.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(DOWNLOAD);
     let color = if r.hovered() { t.accent } else { t.text_dim };
     if r.hovered() {
@@ -152,9 +155,9 @@ def title_bar(root: Path) -> None:
          "    let out = TitleBar::new().show_titled(\n"),
         ("        |_, _| {},\n    );\n",
          "        // HORIX (web): the Windows / macOS apps, one click away while the bar has room.\n"
-         "        |ui, _| {\n"
+         "        |ui, cx| {\n"
          "            if cfg!(target_arch = \"wasm32\") && ui.available_width() >= DESKTOP_ROOM {\n"
-         "                download = crate::links::desktop_title_button(ui);\n"
+         "                download = crate::links::desktop_title_button(ui, cx.rect.center().y);\n"
          "            }\n"
          "        },\n"
          "    );\n"

@@ -41,6 +41,7 @@
     "surface.canvas": "#0e0e0f",
     "surface.canvas_pattern": "#2e2e32",
     "surface.chrome": "#141415",
+    "surface.inverse": "#2b2b2f",
     "surface.panel": "#1a1a1c",
     "surface.shadow": "#0000008c",
     "surface.sunken": "#232326",
@@ -48,6 +49,7 @@
     "text.muted": "#a8a8b0",
     "text.normal": "#f3efe8",
     "text.on_accent": "#141314",
+    "text.on_inverse": "#f3efe8",
     "text.on_strong": "#141314"
   }
 }
