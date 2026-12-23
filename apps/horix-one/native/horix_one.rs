@@ -20,6 +20,8 @@ use photocraft_ui_egui::PhotocraftApp;
 
 /// The bar's height in points.
 const BAR: f32 = 34.0;
+/// How near the window's top edge a drag of the bar resizes the window, in points.
+const EDGE: f32 = 4.0;
 /// How long a hand-off message stays up, in seconds.
 const NOTE_SECONDS: f64 = 4.0;
 /// The persona shown last, in eframe's storage.
@@ -61,6 +63,8 @@ pub struct One {
     vector: vectors::App,
     layout: layout::Persona,
     persona: Persona,
+    /// Whether HORIX draws the window's frame, so that the bar holds its top edge.
+    draws_frame: bool,
     /// A message from the last hand-off and when it went up (the context's time).
     note: Option<(String, f64)>,
 }
@@ -73,7 +77,7 @@ impl One {
         let saved = cc.storage.and_then(|s| s.get_string(PERSONA_KEY)).and_then(|k| Persona::from_key(&k));
         let persona = if opened_files { Persona::Pixel } else { saved.unwrap_or(Persona::Pixel) };
         // Pixel's start-up styled nothing yet; Vector and Layout style themselves on their first frame.
-        let mut one = Self { pixel, vector, layout, persona: Persona::Pixel, note: None };
+        let mut one = Self { pixel, vector, layout, persona: Persona::Pixel, draws_frame: custom_titlebar, note: None };
         one.switch(persona);
         one
     }
@@ -201,8 +205,12 @@ impl One {
                 // The bar's free space moves the window, and a double click maximizes it.
                 let whole = ui.max_rect();
                 let drag = ui.interact(whole, ui.scope_id().with("drag"), egui::Sense::click_and_drag());
+                let edge = self.top_edge(ui.ctx());
+                if edge.is_some() && drag.hovered() {
+                    ui.ctx().set_cursor_icon(egui::CursorIcon::ResizeVertical);
+                }
                 if drag.drag_started_by(egui::PointerButton::Primary) {
-                    ui.ctx().send_viewport_cmd(egui::ViewportCommand::StartDrag);
+                    ui.ctx().send_viewport_cmd(edge.map_or(egui::ViewportCommand::StartDrag, egui::ViewportCommand::BeginResize));
                 }
                 if drag.double_clicked() {
                     let max = ui.ctx().input(|i| i.viewport().maximized.unwrap_or(false));
@@ -239,6 +247,19 @@ impl One {
                     });
                 });
             });
+    }
+
+    /// The window's top edge when the pointer's press (or the pointer) is on it: the bar covers the edge the
+    /// persona's own title bar holds in its own app. AppKit resizes its windows itself.
+    fn top_edge(&self, ctx: &egui::Context) -> Option<egui::ResizeDirection> {
+        if !self.draws_frame || cfg!(target_os = "macos") {
+            return None;
+        }
+        ctx.input(|i| {
+            let fixed = i.viewport().maximized.unwrap_or(false) || i.viewport().fullscreen.unwrap_or(false);
+            let at = i.pointer.press_origin().or(i.pointer.hover_pos())?;
+            (!fixed && at.y < i.viewport_rect().top() + EDGE).then_some(egui::ResizeDirection::North)
+        })
     }
 
     fn note(&mut self, ctx: &egui::Context) {
@@ -301,6 +322,11 @@ impl eframe::App for One {
     }
 
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
+        // The bar is the window's own: the personas place their menus, dialogs and full-window views in
+        // `content_rect`, which starts below it. Their other windows have no bar.
+        if raw_input.viewport_id == egui::ViewportId::ROOT {
+            raw_input.safe_area_insets = Some(egui::SafeAreaInsets(egui::epaint::MarginF32 { top: BAR, ..Default::default() }));
+        }
         match self.persona {
             Persona::Pixel => self.pixel.raw_input_hook(ctx, raw_input),
             Persona::Vector | Persona::Layout => {
@@ -319,11 +345,13 @@ impl eframe::App for One {
 
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         self.bar(ui);
-        match self.persona {
+        // A persona fills the `max_rect` it is given, which for the window's own `Ui` includes the bar.
+        let room = ui.available_rect_before_wrap();
+        ui.scope_builder(egui::UiBuilder::new().id_salt(self.persona.key()).max_rect(room), |ui| match self.persona {
             Persona::Pixel => self.pixel.ui(ui, frame),
             Persona::Vector => self.vector.ui(ui, frame),
             Persona::Layout => self.layout.ui(ui, frame),
-        }
+        });
         self.note(ui.ctx());
     }
 
