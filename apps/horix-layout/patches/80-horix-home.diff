@@ -1,18 +1,24 @@
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index d23e9cd..7b6eee3 100644
+index fe88927..0e53b4f 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
-@@ -233,23 +233,31 @@ impl DesignApp {
+@@ -340,9 +340,11 @@ impl DesignApp {
          if dbg {
              eprintln!("root start {:?}", ui.available_rect_before_wrap());
          }
 +        // HORIX Home covers everything below the app bar, as Photoshop's does.
 +        let home = !presenting && crate::horix_app_home::showing(self);
+         // A focus request for a Control panel that isn't drawn this frame (the document closed or
+         // Presentation began first) lapses instead of taking focus later, unasked.
+-        if presenting || !self.ui.control_bar || self.session.active().is_none() || self.ui.hidden_panels != 0 {
++        if home || presenting || !self.ui.control_bar || self.session.active().is_none() || self.ui.hidden_panels != 0 {
+             self.ui.control_bar_focus_pending = false;
+         }
          if !presenting {
-             chrome::app_bar(self, ui);
-             if dbg {
+@@ -351,18 +353,24 @@ impl DesignApp {
                  eprintln!("after app bar {:?}", ui.available_rect_before_wrap());
              }
+             // Drawn before `status_bar` so a bottom-docked Control panel sits below the status bar (outer-in).
 -            if self.ui.control_bar && self.session.active().is_some() && self.ui.hidden_panels == 0 {
 +            if self.ui.control_bar && self.session.active().is_some() && self.ui.hidden_panels == 0 && !home {
                  chrome::control_bar(self, ui);
@@ -38,11 +44,11 @@ index d23e9cd..7b6eee3 100644
              if presenting || self.ui.hidden_panels != 0 {
                  self.canvas_area(ui, presenting);
 diff --git a/crates/ui-egui/src/app/frame.rs b/crates/ui-egui/src/app/frame.rs
-index 609eeaf..e248036 100644
+index 1870e81..a9b686c 100644
 --- a/crates/ui-egui/src/app/frame.rs
 +++ b/crates/ui-egui/src/app/frame.rs
-@@ -134,7 +134,7 @@ impl DesignApp {
-     pub(crate) fn canvas_area(&mut self, ui: &mut egui::Ui, presenting: bool) {
+@@ -197,7 +197,7 @@ impl DesignApp {
+         }
          let t = theme::Tokens::get(ui.ctx());
          if self.session.active().is_none() {
 -            chrome::start_screen(self, ui);
@@ -51,44 +57,56 @@ index 609eeaf..e248036 100644
          }
          if !presenting {
 diff --git a/crates/ui-egui/src/chrome.rs b/crates/ui-egui/src/chrome.rs
-index 21a7de7..5977468 100644
+index 3cbb83e..208c9fc 100644
 --- a/crates/ui-egui/src/chrome.rs
 +++ b/crates/ui-egui/src/chrome.rs
-@@ -21,7 +21,7 @@ use app_bar::search_id;
- pub use app_bar::{app_bar, search_had_focus};
+@@ -27,7 +27,7 @@ pub use app_bar::{app_bar, search_had_focus};
  pub use control_bar::control_bar;
- pub(crate) use control_bar::{icon_field, swatch_field};
+ #[cfg(test)]
+ use control_bar::icon_field;
 -pub(crate) use start_screen::recent_file_stat;
 +pub(crate) use start_screen::{recent_file_stat, recent_preview_texture};
  pub use start_screen::start_screen;
  #[cfg(test)]
  use start_screen::{RECENT_STAT_MS, recent_file_stat_at};
+@@ -52,7 +52,9 @@ pub const MAC_CONTENT_LEFT: f32 = MAC_LIGHTS_LEFT + 2.0 * MAC_LIGHT_PITCH + MAC_
+ 
+ impl DesignApp {
+     fn session_home(&mut self) {
+-        self.home_over = self.session.active().map(|d| d.uid);
++        // HORIX Home (horix_app_home.rs) covers the window; upstream's start screen under the document tabs
++        // (`home_over`) never shows.
++        crate::horix_app_home::toggle(self);
+         self.ui.status = crate::i18n::tr(&self.ui.language, "Home").into();
+     }
+ 
 diff --git a/crates/ui-egui/src/chrome/app_bar.rs b/crates/ui-egui/src/chrome/app_bar.rs
-index bda0e81..0d0e974 100644
+index b2d65b2..a60c47f 100644
 --- a/crates/ui-egui/src/chrome/app_bar.rs
 +++ b/crates/ui-egui/src/chrome/app_bar.rs
-@@ -224,7 +224,8 @@ pub fn app_bar(app: &mut DesignApp, ui: &mut egui::Ui) {
-                 // (Drag-scrolling is touch-only by default, so a mouse drag on the bar moves the window.)
-                 egui::ScrollArea::horizontal().id_salt("app_bar_scroll").auto_shrink([false, false]).show(ui, |ui| {
-                     ui.horizontal_centered(|ui| {
--                        if icons::button(ui, "home", home, app.session.active().is_none(), crate::i18n::tr(&app.ui.language, "Home")).clicked() {
-+                        if icons::button(ui, "home", home, crate::horix_app_home::showing(app), crate::i18n::tr(&app.ui.language, "Home")).clicked() {
-+                            crate::horix_app_home::toggle(app);
-                             app.session_home();
-                         }
-                         ui.add_space(6.0);
+@@ -411,7 +411,7 @@ mod framework {
+         };
+         let title = if title.1 { Title::unsaved(title.0) } else { Title::new(title.0) };
+         let native_menu = app.native_menu;
+-        let no_doc = app.session.active().is_none();
++        let at_home = crate::horix_app_home::showing(app);
+         let asks: RefCell<Vec<Ask>> = RefCell::new(Vec::new());
+         let app_ref: &DesignApp = app;
+         let mut close = false;
+@@ -426,7 +426,7 @@ mod framework {
+                             .id_salt("app_bar_home")
+                             .label(tr("Home"))
+                             .tooltip(tr("Home"))
+-                            .selected(no_doc)
++                            .selected(at_home)
+                             .show(ui)
+                     };
+                     if home.clicked() {
 diff --git a/crates/ui-egui/src/chrome/start_screen.rs b/crates/ui-egui/src/chrome/start_screen.rs
-index dbff184..c888adb 100644
+index 07f7e9f..f60b50a 100644
 --- a/crates/ui-egui/src/chrome/start_screen.rs
 +++ b/crates/ui-egui/src/chrome/start_screen.rs
-@@ -1,5 +1,6 @@
- use super::{Color32, Content, DesignApp, Sense, Stroke, Tokens, json, semibold, vec2};
- 
-+#[allow(dead_code)] // HORIX Home replaced it (horix_app_home.rs); its tests still use it.
- pub fn start_screen(app: &mut DesignApp, ui: &mut egui::Ui) {
-     let t = Tokens::get(ui.ctx());
-     let r = ui.available_rect_before_wrap();
-@@ -201,7 +202,7 @@ pub(super) fn recent_file_stat_at(ctx: &egui::Context, path: &str, now: f64) ->
+@@ -39,7 +39,7 @@ pub(super) fn recent_file_stat_at(ctx: &egui::Context, path: &str, now: f64) ->
  }
  
  /// The texture of a recent file's saved first-page picture, decoded once per file version.
@@ -97,8 +115,52 @@ index dbff184..c888adb 100644
      type Cached = (Option<std::time::SystemTime>, Option<egui::TextureHandle>);
      let key = egui::Id::unique(("recent_preview", path));
      if let Some((m, tex)) = ctx.data(|d| d.get_temp::<Cached>(key))
+@@ -334,6 +334,7 @@ mod tests {
+     use egui_kittest::kittest::{NodeT as _, Queryable as _};
+ 
+     #[test]
++    #[ignore = "HORIX Home (horix_app_home.rs) replaces the start screen and its tiles"]
+     fn start_screen_tiles_are_reachable_and_activatable_from_the_keyboard() {
+         for activate in [Key::Space, Key::Enter] {
+             let mut app = DesignApp::new(designcraft_engine::Session::new(), crate::Services::default());
+diff --git a/crates/ui-egui/src/chrome/tests.rs b/crates/ui-egui/src/chrome/tests.rs
+index 8622e51..490a1de 100644
+--- a/crates/ui-egui/src/chrome/tests.rs
++++ b/crates/ui-egui/src/chrome/tests.rs
+@@ -1686,7 +1686,7 @@ fn edit_parent_resize_field(h: &mut egui_kittest::Harness<'_, DesignApp>, value:
+     h.run_steps(3);
+ }
+ 
+-/// Home with a document open shows the start screen over it until another document is opened or a tab is picked (#4415).
++/// Home with a document open shows HORIX Home over it until another document is opened or Home is pressed again.
+ #[test]
+ fn home_shows_the_start_screen_over_an_open_document() {
+     fn texts(shape: &egui::Shape, out: &mut Vec<String>) {
+@@ -1700,14 +1700,20 @@ fn home_shows_the_start_screen_over_an_open_document() {
+     let welcome = |h: &egui_kittest::Harness<'static, Framed>| {
+         let mut out = Vec::new();
+         h.output().shapes.iter().for_each(|clipped| texts(&clipped.shape, &mut out));
+-        out.iter().any(|t| t == "Welcome to Horix Layout")
++        out.iter().any(|t| t == "Recent projects")
+     };
+     // `framed_window` opens a document.
+     let mut h = framed_window(app(), Frame::Native, vec2(1400.0, 900.0));
+     assert!(!welcome(&h), "an open document shows its canvas");
+     let home = in_bar(&h, "Home");
+     click_in(&mut h, home.center());
+-    assert!(welcome(&h), "Home shows the start screen with a document open");
++    assert!(welcome(&h), "Home shows HORIX Home with a document open");
++    let home = in_bar(&h, "Home");
++    click_in(&mut h, home.center());
++    assert!(!welcome(&h), "Home again goes back to the document");
++    let home = in_bar(&h, "Home");
++    click_in(&mut h, home.center());
++    assert!(welcome(&h));
+     h.state_mut().app.run("file.new", json!({})).unwrap();
+     h.run_steps(2);
+     assert!(!welcome(&h), "a newly opened document leaves Home");
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index fd51938..1386844 100644
+index 63d7fcd..d7899b9 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -15,6 +15,9 @@ pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
@@ -109,13 +171,21 @@ index fd51938..1386844 100644
 +pub mod horix_app_home;
 +pub mod horix_home;
  pub mod about;
- pub mod canvas;
- pub mod channel;
+ #[cfg(not(target_arch = "wasm32"))]
+ pub mod agents;
 diff --git a/crates/ui-egui/src/menus/tests.rs b/crates/ui-egui/src/menus/tests.rs
-index 95c9435..a269836 100644
+index 2a64921..ac95ca1 100644
 --- a/crates/ui-egui/src/menus/tests.rs
 +++ b/crates/ui-egui/src/menus/tests.rs
-@@ -3403,7 +3403,8 @@ fn open_recent_lists_the_files_then_clear() {
+@@ -4067,6 +4067,7 @@ fn web_save_marks_the_document_saved_only_after_the_download_starts() {
+ }
+ 
+ /// The names of the start screen's buttons (its cards among them), as its AccessKit tree names them.
++#[allow(dead_code)] // HORIX Home replaces the start screen.
+ fn start_screen_buttons(app: &mut crate::DesignApp) -> Vec<String> {
+     let ctx = crate::test_window::context();
+     crate::theme::install_fonts(&ctx, "");
+@@ -4142,7 +4143,8 @@ fn open_recent_lists_the_files_then_clear() {
  #[test]
  fn open_recent_of_a_missing_file_alerts_and_the_start_screen_lists_recent_files() {
      let mut app = crate::DesignApp::new(designcraft_engine::Session::new(), crate::Services::default());
@@ -125,7 +195,7 @@ index 95c9435..a269836 100644
      app.session.prefs.note_recent_file("/nonexistent/dc-recent/gone.designcraft");
      assert!(app.run("app.openRecent", json!({"index": 0})).is_err());
      let d = app.ui.dialog.take().expect("an alert");
-@@ -3413,13 +3414,14 @@ fn open_recent_of_a_missing_file_alerts_and_the_start_screen_lists_recent_files(
+@@ -4152,13 +4154,14 @@ fn open_recent_of_a_missing_file_alerts_and_the_start_screen_lists_recent_files(
      assert!(app.run("app.openRecent", json!({"index": 9})).is_err(), "out of range: an error, not a panic");
      app.ui.dialog = None;
      let texts = start_screen_texts(&mut app);
@@ -140,13 +210,15 @@ index 95c9435..a269836 100644
 +#[ignore = "HORIX Home (horix_app_home.rs) replaces the start screen and its preset tiles"]
  fn start_screen_scrolls_when_the_window_is_too_short() {
      let mut app = crate::DesignApp::new(designcraft_engine::Session::new(), crate::Services::default());
-     let ctx = egui::Context::default();
-@@ -3475,12 +3477,7 @@ fn help_links_are_enabled_without_a_document() {
+     let ctx = crate::test_window::context();
+@@ -4214,14 +4217,7 @@ fn help_links_are_enabled_without_a_document() {
  // Regression test for #248: the start screen offered no A6 sheet (it listed only the first ten presets).
  #[test]
  fn start_screen_offers_every_print_preset_including_a6() {
 -    let mut app = crate::DesignApp::new(designcraft_engine::Session::new(), crate::Services::default());
--    let texts = start_screen_texts(&mut app);
+-    // The cards by their accessible names: a stacked card paints a name of more than ten characters as two lines
+-    // ("Letter" over "- Half"), so the painted text runs no longer hold whole names.
+-    let texts = start_screen_buttons(&mut app);
 -    for p in designcraft_doc::build::PRESETS.iter().filter(|p| p.intent == designcraft_doc::Intent::Print) {
 -        assert!(texts.iter().any(|t| t == p.name), "start screen lacks the {} card: {texts:?}", p.name);
 -    }
@@ -155,3 +227,16 @@ index 95c9435..a269836 100644
      let a6 = designcraft_doc::build::PRESETS.iter().find(|p| p.name == "A6").unwrap();
      assert!((a6.width - 105.0 * 72.0 / 25.4).abs() < 0.01 && (a6.height - 148.0 * 72.0 / 25.4).abs() < 0.01, "{a6:?}");
      let page = crate::panels::properties::PAGE_PRESETS.iter().find(|p| p.0 == "A6").expect("Properties page-size list has A6");
+diff --git a/crates/ui-egui/src/toolbar.rs b/crates/ui-egui/src/toolbar.rs
+index dae7153..4ed8d33 100644
+--- a/crates/ui-egui/src/toolbar.rs
++++ b/crates/ui-egui/src/toolbar.rs
+@@ -1189,6 +1189,8 @@ mod line_workflow_tests {
+     #[test]
+     fn installed_line_no_document_retains_the_original_enabled_tool_choice_without_editing() {
+         let app = DesignApp::new_for_panel_tests(designcraft_engine::Session::new(), crate::Services::default());
++        // Without a document HORIX Home covers the toolbar until the person leaves it for the empty workspace.
++        crate::horix_app_home::toggle(&app);
+         let mut h = harness(app, 0, vec2(1800.0, 1000.0));
+         assert!(h.state().app.session.active().is_none());
+         let start = h.state().app.session.journal.len();
