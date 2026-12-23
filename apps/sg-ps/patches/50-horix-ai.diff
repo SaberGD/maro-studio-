@@ -1148,7 +1148,7 @@ index 0000000..808bce8
 +                (0..w * h).map(|i| s.as_ref().is_some_and(|s| s.sample_channel((i % w) as i32, (i / w) as i32, 0) >= 0.5)).collect()
 +            };
 +            let iou = |a: &[bool]| a.iter().zip(&gt).filter(|(x, y)| **x && **y).count() as f32 / a.iter().zip(&gt).filter(|(x, y)| **x || **y).count().max(1) as f32;
-+            assert!(photocraft_ui_egui::ai_segment::quick_stroke(&mut app, &pts, false, false, serde_json::json!({})));
++            assert!(photocraft_ui_egui::ai_segment::quick_stroke(&mut app, &pts, photocraft_algo::selection::SelectionMode::Add, false, serde_json::json!({})));
 +            settle(&mut app);
 +            let mut res = vec![iou(&sel(&app))];
 +            for _ in 0..3 {
@@ -1167,7 +1167,7 @@ index 0000000..808bce8
 +                }
 +                let p = deepest(&c, w, h);
 +                let pt = [(p % w) as f64 + 0.5, (p / w) as f64 + 0.5];
-+                assert!(photocraft_ui_egui::ai_segment::quick_stroke(&mut app, &[pt], !add, false, serde_json::json!({})));
++                assert!(photocraft_ui_egui::ai_segment::quick_stroke(&mut app, &[pt], if add { photocraft_algo::selection::SelectionMode::Add } else { photocraft_algo::selection::SelectionMode::Subtract }, false, serde_json::json!({})));
 +                settle(&mut app);
 +                res.push(iou(&sel(&app)));
 +            }
@@ -1311,7 +1311,7 @@ index 0000000..808bce8
 +                i as f32 / u.max(1) as f32
 +            };
 +            let mut app = make(seg.take());
-+            assert!(photocraft_ui_egui::ai_segment::object_box(&mut app, rect, photocraft_algo::selection::SelectionMode::Replace, false, serde_json::json!({})));
++            assert!(photocraft_ui_egui::ai_segment::object_box(&mut app, rect, photocraft_algo::selection::SelectionMode::Replace, false, false, serde_json::json!({})));
 +            for _ in 0..3000 {
 +                photocraft_ui_egui::ai_segment::poll(&mut app, &ctx);
 +                if !photocraft_ui_egui::ai_segment::busy(&app) {
