@@ -1,161 +1,224 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index 860de3a..a296aab 100644
+index 7b1c0fc..edf81cc 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -1020,7 +1020,7 @@ version = "0.20.10"
+@@ -977,7 +977,7 @@ version = "0.20.10"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "9ba9e9ec16c447027685b1f897b720e18e9a8afd00bd7332c483537e38086c9f"
  dependencies = [
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
   "target-lexicon",
  ]
  
-@@ -1947,7 +1947,7 @@ dependencies = [
+@@ -1493,7 +1493,7 @@ dependencies = [
+  "emath",
+  "kurbo 0.13.1",
+  "serde",
+- "smallvec",
++ "smallvec 1.16.5",
+ ]
+ 
+ [[package]]
+@@ -2415,7 +2415,7 @@ dependencies = [
+  "log",
+  "serde",
+  "serde_json",
+- "smallvec",
++ "smallvec 1.16.5",
+ ]
+ 
+ [[package]]
+@@ -2552,7 +2552,7 @@ dependencies = [
+  "serde_json",
+  "siphasher",
+  "skrifa 0.44.0",
+- "smallvec",
++ "smallvec 1.16.5",
+  "toml",
+  "typeid",
+  "wasm-bindgen-futures",
+@@ -2646,7 +2646,7 @@ dependencies = [
+  "egui",
+  "log",
+  "serde",
+- "smallvec",
++ "smallvec 1.16.5",
+  "unicode-segmentation",
+ ]
+ 
+@@ -3242,7 +3242,7 @@ dependencies = [
   "profiling",
   "ron",
   "serde",
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
   "unicode-segmentation",
   "web-sys",
  ]
-@@ -2150,7 +2150,7 @@ dependencies = [
+@@ -3457,7 +3457,7 @@ dependencies = [
   "self_cell",
   "serde",
   "skrifa 0.44.0",
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
   "unicode-bidi",
   "unicode-general-category",
   "unicode-properties",
-@@ -2259,7 +2259,7 @@ dependencies = [
-  "num-complex",
-  "pulp",
+@@ -3555,7 +3555,7 @@ dependencies = [
+  "miniz_oxide 0.8.9",
+  "multiversion",
   "rayon-core",
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
   "zune-inflate",
  ]
  
-@@ -2327,7 +2327,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -3615,7 +3615,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "2214fb00f669ee96bee5bb29dfb1ddabe058b2bc426817efc79afa03c9bc55ae"
  dependencies = [
   "displaydoc",
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
   "writeable",
  ]
  
-@@ -2468,7 +2468,7 @@ dependencies = [
+@@ -3749,7 +3749,7 @@ dependencies = [
   "parlance",
   "read-fonts 0.41.0",
-  "roxmltree 0.21.1",
+  "roxmltree 0.21.2",
 - "smallvec",
-+ "smallvec 1.16.2",
-  "windows",
-  "windows-core",
++ "smallvec 1.16.5",
+  "windows 0.62.2",
+  "windows-core 0.62.2",
   "yeslogic-fontconfig-sys",
-@@ -2773,7 +2773,7 @@ dependencies = [
+@@ -4036,7 +4036,7 @@ dependencies = [
   "peniko",
   "png 0.18.1",
   "skrifa 0.42.1",
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
   "vello_common 0.0.9",
  ]
  
-@@ -2789,7 +2789,7 @@ dependencies = [
+@@ -4052,7 +4052,7 @@ dependencies = [
   "log",
   "peniko",
   "skrifa 0.44.0",
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
   "vello_common 0.2.0",
  ]
  
-@@ -2940,7 +2940,7 @@ dependencies = [
+@@ -4184,7 +4184,7 @@ dependencies = [
   "bitflags 2.13.2",
   "bytemuck",
   "read-fonts 0.41.0",
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
  ]
  
  [[package]]
-@@ -3016,7 +3016,7 @@ dependencies = [
+@@ -4197,7 +4197,7 @@ dependencies = [
+  "bytemuck",
+  "once_cell",
+  "read-fonts 0.43.3",
+- "smallvec",
++ "smallvec 1.16.5",
+ ]
+ 
+ [[package]]
+@@ -4273,7 +4273,7 @@ dependencies = [
   "rustc-hash 2.1.3",
   "siphasher",
   "skrifa 0.47.0",
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
   "yoke",
  ]
  
-@@ -3055,7 +3055,7 @@ dependencies = [
+@@ -4312,7 +4312,7 @@ dependencies = [
   "hayro-jpeg2000",
   "memchr",
   "rustc-hash 2.1.3",
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
   "stringprep",
-  "zune-jpeg 0.5.15",
+  "zune-jpeg",
  ]
-@@ -3151,7 +3151,7 @@ dependencies = [
-  "httparse",
-  "itoa",
-  "pin-project-lite",
-- "smallvec",
-+ "smallvec 1.16.2",
-  "tokio",
-  "want",
- ]
-@@ -3319,7 +3319,7 @@ dependencies = [
-  "icu_normalizer_data",
+@@ -4429,7 +4429,7 @@ dependencies = [
   "icu_properties",
   "icu_provider",
+  "serde",
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
+  "utf16_iter",
+  "utf8_iter",
+  "zerovec",
+@@ -4467,7 +4467,7 @@ dependencies = [
+  "icu_time",
+  "potential_utf",
+  "serde",
+- "smallvec",
++ "smallvec 1.16.5",
+  "tinystr",
+  "writeable",
+  "zerotrie",
+@@ -4536,7 +4536,7 @@ dependencies = [
+  "icu_properties",
+  "icu_provider",
+  "serde",
+- "smallvec",
++ "smallvec 1.16.5",
   "utf16_iter",
   "utf8_iter",
   "write16",
-@@ -3432,7 +3432,7 @@ dependencies = [
+@@ -4650,7 +4650,7 @@ dependencies = [
   "icu_provider",
   "icu_segmenter_data",
   "potential_utf",
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
   "utf8_iter",
   "zerovec",
  ]
-@@ -3456,7 +3456,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -4690,7 +4690,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "3b0875f23caa03898994f6ddc501886a45c7d3d62d04d2d90788d47be1b1e4de"
  dependencies = [
   "idna_adapter",
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
   "utf8_iter",
  ]
  
-@@ -3940,7 +3940,7 @@ checksum = "c62026ae44756f8a599ba21140f350303d4f08dcdcc71b5ad9c9bb8128c13c62"
+@@ -5261,7 +5261,7 @@ checksum = "c62026ae44756f8a599ba21140f350303d4f08dcdcc71b5ad9c9bb8128c13c62"
  dependencies = [
   "arrayvec",
   "euclid",
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
  ]
  
  [[package]]
-@@ -3952,7 +3952,7 @@ dependencies = [
-  "arrayvec",
+@@ -5274,7 +5274,7 @@ dependencies = [
   "euclid",
   "polycool",
+  "serde",
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
  ]
  
  [[package]]
-@@ -4168,6 +4168,16 @@ version = "0.11.6"
+@@ -5413,7 +5413,7 @@ dependencies = [
+  "kurbo 0.13.1",
+  "polycool",
+  "rustc-hash 2.1.3",
+- "smallvec",
++ "smallvec 1.16.5",
+ ]
+ 
+ [[package]]
+@@ -5498,6 +5498,16 @@ version = "0.11.6"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "373f5eceeeab7925e0c1098212f2fbc4d416adec9d35051a6ab251e824c1854a"
  
@@ -172,7 +235,7 @@ index 860de3a..a296aab 100644
  [[package]]
  name = "maybe-owned"
  version = "0.3.4"
-@@ -4342,6 +4352,21 @@ dependencies = [
+@@ -5699,6 +5709,21 @@ dependencies = [
   "thiserror 2.0.21",
  ]
  
@@ -194,7 +257,7 @@ index 860de3a..a296aab 100644
  [[package]]
  name = "ndk"
  version = "0.9.0"
-@@ -5088,6 +5113,28 @@ dependencies = [
+@@ -6449,6 +6474,28 @@ dependencies = [
   "pin-project-lite",
  ]
  
@@ -223,34 +286,34 @@ index 860de3a..a296aab 100644
  [[package]]
  name = "os_pipe"
  version = "1.2.3"
-@@ -5133,7 +5180,7 @@ dependencies = [
+@@ -6494,7 +6541,7 @@ dependencies = [
   "cfg-if",
   "libc",
   "redox_syscall 0.5.18",
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
   "windows-link",
  ]
  
-@@ -5217,7 +5264,7 @@ dependencies = [
+@@ -6556,7 +6603,7 @@ dependencies = [
   "color",
   "kurbo 0.13.1",
   "linebender_resource_handle",
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
  ]
  
  [[package]]
-@@ -5345,6 +5392,8 @@ dependencies = [
+@@ -6693,6 +6740,8 @@ dependencies = [
   "objc2-app-kit 0.3.2",
   "objc2-foundation 0.3.2",
   "open",
 + "ort",
 + "photocraft-algo",
   "photocraft-automation",
-  "photocraft-cms",
-  "photocraft-codecs",
-@@ -6494,6 +6543,12 @@ dependencies = [
+  "photocraft-color",
+  "photocraft-compose",
+@@ -7762,6 +7811,12 @@ dependencies = [
   "objc2-quartz-core 0.3.2",
  ]
  
@@ -263,16 +326,7 @@ index 860de3a..a296aab 100644
  [[package]]
  name = "rayon"
  version = "1.12.0"
-@@ -6992,7 +7047,7 @@ dependencies = [
-  "bytemuck",
-  "core_maths",
-  "log",
-- "smallvec",
-+ "smallvec 1.16.2",
-  "ttf-parser",
-  "unicode-bidi-mirroring",
-  "unicode-ccc",
-@@ -7543,6 +7598,12 @@ dependencies = [
+@@ -8606,6 +8661,12 @@ dependencies = [
   "serde",
  ]
  
@@ -285,76 +339,76 @@ index 860de3a..a296aab 100644
  [[package]]
  name = "smithay-client-toolkit"
  version = "0.19.2"
-@@ -8534,7 +8595,7 @@ dependencies = [
+@@ -9582,7 +9643,7 @@ dependencies = [
   "log",
   "peniko",
   "png 0.18.1",
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
   "thiserror 2.0.21",
  ]
  
-@@ -8551,7 +8612,7 @@ dependencies = [
+@@ -9599,7 +9660,7 @@ dependencies = [
   "log",
   "peniko",
   "png 0.18.1",
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
   "thiserror 2.0.21",
  ]
  
-@@ -8566,7 +8627,7 @@ dependencies = [
+@@ -9614,7 +9675,7 @@ dependencies = [
   "guillotiere",
   "log",
   "peniko",
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
   "thiserror 2.0.21",
  ]
  
-@@ -8819,7 +8880,7 @@ dependencies = [
+@@ -9856,7 +9917,7 @@ dependencies = [
   "downcast-rs",
-  "rustix 1.1.5",
+  "rustix 1.1.6",
   "scoped-tls",
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
   "wayland-sys",
  ]
  
-@@ -9014,7 +9075,7 @@ dependencies = [
+@@ -10047,7 +10108,7 @@ dependencies = [
   "portable-atomic",
   "profiling",
   "raw-window-handle",
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
   "static_assertions",
   "wasm-bindgen",
   "wasm-bindgen-futures",
-@@ -9048,7 +9109,7 @@ dependencies = [
+@@ -10081,7 +10142,7 @@ dependencies = [
   "profiling",
   "raw-window-handle",
   "rustc-hash 1.1.0",
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
   "thiserror 2.0.21",
   "wgpu-core-deps-apple",
   "wgpu-core-deps-emscripten",
-@@ -9138,7 +9199,7 @@ dependencies = [
+@@ -10171,7 +10232,7 @@ dependencies = [
   "raw-window-handle",
   "raw-window-metal",
   "renderdoc-sys",
 - "smallvec",
-+ "smallvec 1.16.2",
++ "smallvec 1.16.5",
   "static_assertions",
   "thiserror 2.0.21",
   "wasm-bindgen",
 diff --git a/apps/photocraft-web/index.html b/apps/photocraft-web/index.html
-index e2321f8..388dfad 100644
+index f342d1e..ce6a081 100644
 --- a/apps/photocraft-web/index.html
 +++ b/apps/photocraft-web/index.html
-@@ -477,5 +477,173 @@
-       font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
-     #sgps_crash a { background: #3A3535; }
+@@ -434,5 +434,173 @@
+     #sgps_wl .go:disabled { opacity: .6; cursor: wait; }
+     #sgps_wl .x { position: absolute; top: 8px; left: 10px; background: none; border: 0; color: #EA993F; font-size: 22px; cursor: pointer; }
    </style>
 +  <script>
 +    // HORIX AI selection: MobileSAM in the browser (onnxruntime-web, loaded on the first Quick /
@@ -527,10 +581,10 @@ index e2321f8..388dfad 100644
  </body>
  </html>
 diff --git a/apps/photocraft-web/src/web.rs b/apps/photocraft-web/src/web.rs
-index 21171fc..365aa2e 100644
+index 73de39e..1fafb70 100644
 --- a/apps/photocraft-web/src/web.rs
 +++ b/apps/photocraft-web/src/web.rs
-@@ -588,12 +588,78 @@ fn services(inbox: Inbox, place_inbox: PlaceInbox, cursor_pos: photocraft_ui_egu
+@@ -632,12 +632,78 @@ fn services(inbox: Inbox, place_inbox: PlaceInbox, cursor_pos: photocraft_ui_egu
          load_gpu_memo: None,
          save_gpu_memo: None,
          shader_compiler: None,
@@ -610,11 +664,11 @@ index 21171fc..365aa2e 100644
      web_sys::window()?.local_storage().ok().flatten()
  }
 diff --git a/apps/photocraft/Cargo.toml b/apps/photocraft/Cargo.toml
-index 4130022..05241e4 100644
+index 888d9fe..19f5423 100644
 --- a/apps/photocraft/Cargo.toml
 +++ b/apps/photocraft/Cargo.toml
-@@ -44,6 +44,9 @@ tempfile = "=3.27.0"
- roxmltree = "0.21"
+@@ -49,6 +49,9 @@ tempfile = "=3.27.0"
+ craft-xml = { workspace = true }
  craft-update = { workspace = true }
  rfd = { workspace = true }
 +# HORIX AI selection: Microsoft's onnxruntime, loaded at run time from the app folder (the
@@ -623,10 +677,10 @@ index 4130022..05241e4 100644
  arboard = { version = "3.7", features = ["wayland-data-control"] }
  open = "5"
  # Reads the saved window layout (eframe persistence) to drop values that would abort startup.
-@@ -132,3 +135,5 @@ winresource = "0.1"
- [dev-dependencies]
+@@ -138,3 +141,5 @@ winresource = "0.1"
  # Opt-in native save-back acceptance transports embedded sources through engine JSON.
  base64 = "=0.22.1"
+ egui_kittest = { workspace = true, features = ["wgpu", "snapshot", "eframe"] }
 +# HORIX: ai_model.rs tests (measurements on photo sets, ignored by default).
 +photocraft-algo = { workspace = true }
 diff --git a/apps/photocraft/src/ai_model.rs b/apps/photocraft/src/ai_model.rs
@@ -1094,7 +1148,7 @@ index 0000000..808bce8
 +                (0..w * h).map(|i| s.as_ref().is_some_and(|s| s.sample_channel((i % w) as i32, (i / w) as i32, 0) >= 0.5)).collect()
 +            };
 +            let iou = |a: &[bool]| a.iter().zip(&gt).filter(|(x, y)| **x && **y).count() as f32 / a.iter().zip(&gt).filter(|(x, y)| **x || **y).count().max(1) as f32;
-+            assert!(photocraft_ui_egui::ai_segment::quick_stroke(&mut app, &pts, false, false, serde_json::json!({})));
++            assert!(photocraft_ui_egui::ai_segment::quick_stroke(&mut app, &pts, photocraft_algo::selection::SelectionMode::Add, false, serde_json::json!({})));
 +            settle(&mut app);
 +            let mut res = vec![iou(&sel(&app))];
 +            for _ in 0..3 {
@@ -1113,7 +1167,7 @@ index 0000000..808bce8
 +                }
 +                let p = deepest(&c, w, h);
 +                let pt = [(p % w) as f64 + 0.5, (p / w) as f64 + 0.5];
-+                assert!(photocraft_ui_egui::ai_segment::quick_stroke(&mut app, &[pt], !add, false, serde_json::json!({})));
++                assert!(photocraft_ui_egui::ai_segment::quick_stroke(&mut app, &[pt], if add { photocraft_algo::selection::SelectionMode::Add } else { photocraft_algo::selection::SelectionMode::Subtract }, false, serde_json::json!({})));
 +                settle(&mut app);
 +                res.push(iou(&sel(&app)));
 +            }
@@ -1257,7 +1311,7 @@ index 0000000..808bce8
 +                i as f32 / u.max(1) as f32
 +            };
 +            let mut app = make(seg.take());
-+            assert!(photocraft_ui_egui::ai_segment::object_box(&mut app, rect, photocraft_algo::selection::SelectionMode::Replace, false, serde_json::json!({})));
++            assert!(photocraft_ui_egui::ai_segment::object_box(&mut app, rect, photocraft_algo::selection::SelectionMode::Replace, false, false, serde_json::json!({})));
 +            for _ in 0..3000 {
 +                photocraft_ui_egui::ai_segment::poll(&mut app, &ctx);
 +                if !photocraft_ui_egui::ai_segment::busy(&app) {
@@ -1336,7 +1390,7 @@ index 0000000..808bce8
 +    }
 +}
 diff --git a/apps/photocraft/src/main.rs b/apps/photocraft/src/main.rs
-index 9a59ffc..cdc4da0 100644
+index d41dca2..ea4f22b 100644
 --- a/apps/photocraft/src/main.rs
 +++ b/apps/photocraft/src/main.rs
 @@ -29,6 +29,7 @@
@@ -1346,66 +1400,66 @@ index 9a59ffc..cdc4da0 100644
 +mod ai_model;
  mod app_dirs;
  mod app_icon;
- mod appearance;
-@@ -502,6 +503,7 @@ fn main() -> eframe::Result {
-             let automation = control.as_ref().map(|(_, _, workspace)| workspace.clone());
-             let mut services = services::native(automation);
+ #[cfg(target_os = "macos")]
+@@ -712,6 +713,7 @@ fn main() -> eframe::Result {
+             let settings = settings.and_then(|thread| thread.join().ok()).unwrap_or_else(services::settings_store);
+             let mut services = services::native(automation, wake, settings);
              services.preset_store = presets;
 +            services.segmenter = Some(Box::new(ai_model::NativeSegmenter::start()));
              #[cfg(target_os = "linux")]
-             let display = tablet::DisplayKind::of(cc);
-             #[cfg(target_os = "linux")]
-diff --git a/crates/engine/src/cmd/smartselect_cmds.rs b/crates/engine/src/cmd/smartselect_cmds.rs
-index 3d10885..81e2cc2 100644
---- a/crates/engine/src/cmd/smartselect_cmds.rs
-+++ b/crates/engine/src/cmd/smartselect_cmds.rs
-@@ -545,6 +545,52 @@ macro_rules! spec {
+             {
+                 use eframe::wgpu::rwh::{HasDisplayHandle, RawDisplayHandle};
+diff --git a/crates/engine-core/src/cmd/smartselect_cmds.rs b/crates/engine-core/src/cmd/smartselect_cmds.rs
+index 22b5d3d..9299226 100644
+--- a/crates/engine-core/src/cmd/smartselect_cmds.rs
++++ b/crates/engine-core/src/cmd/smartselect_cmds.rs
+@@ -1305,6 +1305,52 @@ macro_rules! spec {
      };
  }
  
-+// HORIX AI selection support: the model runs in the app (ui-egui `ai_segment`); these give it the
-+// pixels to analyse and store what it found.
-+
-+/// The pixels Quick / Object Selection analyse (the active layer, or the composite with
-+/// `all_layers`), box-downscaled by a whole step so the longest side is at most `max_side`:
-+/// (RGB bytes, width, height, step).
-+pub fn sample_rgb8(s: &Session, all_layers: bool, max_side: u32) -> Option<(Vec<u8>, u32, u32, usize)> {
-+    with_sampler(s, all_layers, |smp, doc| {
++/// HORIX AI selection: an RGB image of the document (8-bit, row-major), downscaled by a whole
++/// step so its longest side is at most `side` pixels: (pixels, width, height, step).
++pub fn sample_rgb8(s: &Session, all_layers: bool, side: u32) -> Option<(Vec<u8>, u32, u32, usize)> {
++    let (img, step) = with_sampler(s, all_layers, |smp, doc| {
 +        let b = doc.bounds();
-+        if b.is_empty() {
++        if b.is_empty() || side == 0 {
 +            return None;
 +        }
-+        let long = b.width().max(b.height()) as usize;
-+        let step = long.div_ceil(max_side.max(1) as usize).max(1);
-+        let img = smp.rgb_scaled(b, step);
-+        let rgb = img.px.iter().flat_map(|p| p.map(|v| (v.clamp(0.0, 1.0) * 255.0).round() as u8)).collect();
-+        Some((rgb, img.w as u32, img.h as u32, step))
++        let step = (b.width().max(b.height()) as usize).div_ceil(side as usize).max(1);
++        Some((smp.rgb_scaled(b, step), step))
 +    })
-+    .ok()
-+    .flatten()
++    .ok()??;
++    let px = img.px.iter().flat_map(|p| p.map(|c| (c.clamp(0.0, 1.0) * 255.0).round() as u8)).collect();
++    Some((px, img.w as u32, img.h as u32, step))
 +}
 +
-+/// Snaps a model's mask to the image edges at full resolution (Quick Selection's Auto-Enhance,
-+/// with a band `band` pixels wide: about the model's upsampling factor).
-+pub fn enhance_region(s: &Session, all_layers: bool, r: &Region, band: f32) -> Option<Region> {
-+    let p = RefineParams { radius: band.max(1.0), ..ENHANCE };
-+    // PhotoCraft 0.22+ refines sparse selection surfaces (`refine_mask` / `region_reader` are test-only now).
-+    let input = matting::region_surface(r);
-+    let refined = with_sampler(s, all_layers, |smp, doc| matting::refine_surface(smp, &input, doc.bounds(), &p, None)).ok()?.ok()??;
-+    let bbox = refined.content_bounds();
++/// HORIX AI selection: `region`'s edge snapped to the image (Enhance Edge), within `radius` pixels.
++pub fn enhance_region(s: &Session, all_layers: bool, region: &Region, radius: f32) -> Option<Region> {
++    let snapped = with_sampler(s, all_layers, |smp, doc| {
++        let p = RefineParams { radius, ..ENHANCE };
++        matting::refine_surface(smp, &matting::region_surface(region), doc.bounds(), &p, None)
++    })
++    .ok()?
++    .ok()??;
++    let bbox = snapped.content_bounds();
 +    if bbox.is_empty() {
 +        return None;
 +    }
-+    let mask = photocraft_algo::selection::mask_from_surface(Some(&refined), bbox).iter().map(|v| (v.clamp(0.0, 1.0) * 255.0).round() as u8).collect();
++    let mask = (bbox.y0..bbox.y1).flat_map(|y| (bbox.x0..bbox.x1).map(move |x| (x, y))).map(|(x, y)| (snapped.sample_channel(x, y, 0) * 255.0).round() as u8).collect();
 +    Some(Region { bbox, mask })
 +}
 +
-+/// Stores `base` combined with `region` by `mode` as the selection, in one history step labelled
-+/// `label`. Returns whether anything is selected.
-+pub fn set_selection_from(s: &mut Session, label: &str, base: Option<&photocraft_raster::Surface>, region: Option<&Region>, mode: SelectionMode) -> Result<bool> {
++/// HORIX AI selection: `region` with the softer rim of the Object Selection tool's Hard Edge off.
++pub fn soften_region(s: &Session, region: &Region) -> Option<Region> {
++    Some(soften_edge(region, s.active()?.doc.bounds()))
++}
++
++/// HORIX AI selection: sets the selection to `base` (not the current one) combined with
++/// `region`, as one history step.
++pub fn set_selection_from(s: &mut Session, label: &str, base: Option<&photocraft_raster::Surface>, region: Option<&Region>, mode: SelectionMode) -> Result<()> {
 +    s.edit(label, |doc, _| {
 +        doc.selection = combine_region(base, region, mode);
-+        Ok(doc.selection.is_some())
++        Ok(())
 +    })
 +}
 +
@@ -1414,7 +1468,7 @@ index 3d10885..81e2cc2 100644
      vec![
 diff --git a/crates/ui-egui/src/ai_segment.rs b/crates/ui-egui/src/ai_segment.rs
 new file mode 100644
-index 0000000..2a835c9
+index 0000000..63b1bed
 --- /dev/null
 +++ b/crates/ui-egui/src/ai_segment.rs
 @@ -0,0 +1,992 @@
@@ -1438,6 +1492,8 @@ index 0000000..2a835c9
 +
 +use std::hash::{Hash, Hasher};
 +
++use craft::behavior::kurbo;
++use craft::ui::canvas_controls::HoverMask;
 +use photocraft_algo::selection::{Region, SelectionMode};
 +use photocraft_doc::{DocId, Document, Layer, LayerId};
 +use photocraft_geom::Rect;
@@ -1520,6 +1576,8 @@ index 0000000..2a835c9
 +    /// The selection the run started from, and how the model's mask combines with it.
 +    base: Option<Surface>,
 +    mode: SelectionMode,
++    /// Object Selection's Hard Edge; off gives the result the tool's softer rim.
++    hard_edge: bool,
 +    points: Vec<[f32; 2]>,
 +    labels: Vec<f32>,
 +    /// Box corners (image pixels), Object Selection.
@@ -1553,7 +1611,7 @@ index 0000000..2a835c9
 +    /// and the highlight of the object under the pointer.
 +    hover_req: Option<u64>,
 +    hover_pt: Option<[f32; 2]>,
-+    hover_tex: Option<(egui::TextureHandle, f32)>,
++    hover_mask: Option<HoverMask>,
 +    /// Background preparation: asked for, and its progress while it runs (fraction, stage,
 +    /// started at in ms).
 +    preload_sent: bool,
@@ -1574,24 +1632,16 @@ index 0000000..2a835c9
 +    app.ai.preparing.as_ref().map(|(f, s, _)| (*f, s.as_str()))
 +}
 +
-+/// Status-bar chip while the models are prepared: a thin progress bar and the percentage, with
-+/// what is happening on hover.
-+pub fn prep_status(app: &PhotocraftApp, ui: &mut egui::Ui) {
-+    let Some((fraction, stage)) = preparing(app) else { return };
-+    let t = crate::theme::Tokens::get(ui.ctx());
-+    let (r, resp) = ui.allocate_exact_size(egui::vec2(196.0, 16.0), egui::Sense::hover());
-+    let p = ui.painter();
-+    let bar = egui::Rect::from_min_size(egui::pos2(r.left(), r.center().y - 1.5), egui::vec2(46.0, 3.0));
-+    p.rect_filled(bar, 1.5, t.separator);
-+    let shown = fraction.clamp(0.02, 1.0);
-+    p.rect_filled(egui::Rect::from_min_size(bar.min, egui::vec2(bar.width() * shown, bar.height())), 1.5, t.accent);
-+    let label = format!("{} {:.0}%", tl!("Preparing AI tools"), fraction.clamp(0.0, 1.0) * 100.0);
-+    p.text(egui::pos2(bar.right() + 8.0, r.center().y), egui::Align2::LEFT_CENTER, label, egui::FontId::proportional(12.0), t.text_dim);
-+    resp.on_hover_text(format!(
-+        "{}\n{}\n{stage}",
-+        tl!("HORIX is getting its AI tools ready in the background (only the first time takes long)."),
-+        tl!("Keep working: we'll let you know when Select Subject and Object Selection are ready.")
-+    ));
++/// The status bar's progress while the models are prepared, in whole percents (each one is a
++/// repaint of the bar).
++pub(crate) fn prepare_progress(app: &PhotocraftApp) -> Option<crate::panels::status_bar::Progress> {
++    let (fraction, _) = preparing(app)?;
++    Some(crate::panels::status_bar::Progress {
++        label: tl!("Preparing AI tools").into(),
++        fraction: Some((fraction.clamp(0.0, 1.0) * 100.0).round() / 100.0),
++        cancel: None,
++        refused: None,
++    })
 +}
 +
 +/// The AI tools can run (a model service is attached and hasn't failed).
@@ -1638,7 +1688,7 @@ index 0000000..2a835c9
 +    if let Some(seg) = app.services.segmenter.as_mut() {
 +        seg.subject(req, rgb, side);
 +    }
-+    app.ui.status = "HORIX AI: finding the subject…".into();
++    app.ui.status = tl!("HORIX AI: finding the subject…").into();
 +    app.ui.status_error = false;
 +    true
 +}
@@ -1718,7 +1768,7 @@ index 0000000..2a835c9
 +    match photocraft_engine::smartselect_cmds::set_selection_from(&mut app.session, "Select Subject", run.base.as_ref(), region.as_ref(), run.mode) {
 +        Ok(_) => {
 +            app.sync_views();
-+            app.ui.status = format!("HORIX AI: subject selected in {}", crate::jobs_ui::elapsed(clock_ms(app) - run.started_ms));
++            app.ui.status = crate::i18n::fmt(tl!("HORIX AI: subject selected in {time}"), &[("time", &crate::jobs_ui::elapsed(clock_ms(app) - run.started_ms))]);
 +            app.ui.status_error = false;
 +        }
 +        Err(e) => {
@@ -1727,7 +1777,6 @@ index 0000000..2a835c9
 +        }
 +    }
 +}
-+
 +
 +/// Identity of the pixels the tools analyse: the active layer's (or every visible layer's) tiles
 +/// and blending. A selection change keeps it, so strokes don't re-encode the image.
@@ -1787,49 +1836,13 @@ index 0000000..2a835c9
 +/// image sits in, top-left) as a selection region over the document, upsampled bilinearly:
 +/// document pixel `x` is image pixel `x / step`.
 +pub fn region_from_logits(logits: &[f32], step: usize, img_w: u32, img_h: u32, canvas: Rect) -> Option<Region> {
-+    if logits.len() < LOW * LOW || canvas.is_empty() {
-+        return None;
-+    }
-+    let cell = EMBED_SIDE as f32 / LOW as f32;
-+    let (lw, lh) = (((img_w as f32 / cell).ceil() as usize).clamp(1, LOW), ((img_h as f32 / cell).ceil() as usize).clamp(1, LOW));
-+    let (mut x0, mut y0, mut x1, mut y1) = (usize::MAX, usize::MAX, 0, 0);
-+    for y in 0..lh {
-+        for x in 0..lw {
-+            if logits[y * LOW + x] > 0.0 {
-+                x0 = x0.min(x);
-+                y0 = y0.min(y);
-+                x1 = x1.max(x + 1);
-+                y1 = y1.max(y + 1);
-+            }
-+        }
-+    }
-+    if x0 == usize::MAX {
-+        return None;
-+    }
-+    // Low cell → document pixels, one cell of margin for the interpolated edge.
-+    let to_doc = |c: usize| (c as f32 * cell * step as f32) as i32;
-+    let bbox = Rect::new(to_doc(x0.saturating_sub(1)), to_doc(y0.saturating_sub(1)), to_doc((x1 + 1).min(lw)), to_doc((y1 + 1).min(lh)))
-+        .intersect(&canvas);
-+    if bbox.is_empty() {
-+        return None;
-+    }
-+    let (w, h) = (bbox.width() as usize, bbox.height() as usize);
-+    let at = |x: usize, y: usize| logits[y.min(lh - 1) * LOW + x.min(lw - 1)];
-+    let k = 1.0 / (cell * step as f32);
-+    let mut mask = vec![0u8; w * h];
++    let (bbox, lw, lh) = low_bounds(logits, step, img_w, img_h, canvas)?;
++    let w = bbox.width() as usize;
++    let mut mask = vec![0u8; w * bbox.height() as usize];
 +    for (j, row) in mask.chunks_mut(w).enumerate() {
-+        let ly = ((bbox.y0 + j as i32) as f32 + 0.5) * k - 0.5;
-+        let (fy, ty) = (ly.floor(), ly - ly.floor());
-+        let yi = fy.max(0.0) as usize;
-+        let yi1 = if fy < 0.0 { 0 } else { yi + 1 };
++        let y = (bbox.y0 + j as i32) as f32;
 +        for (i, o) in row.iter_mut().enumerate() {
-+            let lx = ((bbox.x0 + i as i32) as f32 + 0.5) * k - 0.5;
-+            let (fx, tx) = (lx.floor(), lx - lx.floor());
-+            let xi = fx.max(0.0) as usize;
-+            let xi1 = if fx < 0.0 { 0 } else { xi + 1 };
-+            let v = (at(xi, yi) * (1.0 - tx) + at(xi1, yi) * tx) * (1.0 - ty) + (at(xi, yi1) * (1.0 - tx) + at(xi1, yi1) * tx) * ty;
-+            // Logits are steep: about one pixel of anti-aliasing at the edge.
-+            *o = ((0.5 + v * 0.5).clamp(0.0, 1.0) * 255.0).round() as u8;
++            *o = (coverage_at(logits, lw, lh, step, (bbox.x0 + i as i32) as f32, y) * 255.0).round() as u8;
 +        }
 +    }
 +    photocraft_algo::segment::trim_region(Region { bbox, mask })
@@ -1858,6 +1871,7 @@ index 0000000..2a835c9
 +            img: (frame.2, frame.3),
 +            base,
 +            mode,
++            hard_edge: true,
 +            points: Vec::new(),
 +            labels: Vec::new(),
 +            rect: None,
@@ -1902,18 +1916,19 @@ index 0000000..2a835c9
 +    ensure_encoded(app, key, composite);
 +}
 +
-+/// Quick Selection stroke (document points). ⌥ (`subtract`) marks background. Returns false when
-+/// the classic Quick Selection should run instead.
-+pub fn quick_stroke(app: &mut PhotocraftApp, points: &[[f64; 2]], subtract: bool, all_layers: bool, fallback: serde_json::Value) -> bool {
++/// Quick Selection stroke (document points) in `mode`: New starts over, Add continues the run and
++/// Subtract marks background in it. Returns false when the classic Quick Selection should run instead.
++pub fn quick_stroke(app: &mut PhotocraftApp, points: &[[f64; 2]], mode: SelectionMode, all_layers: bool, fallback: serde_json::Value) -> bool {
 +    if points.is_empty() {
 +        return false;
 +    }
-+    // ⌥ on a selection the model didn't make: nothing to refine, the classic subtract runs.
-+    let cont = app.ai.run.as_ref().is_some_and(|r| r.kind == Kind::Quick);
++    let subtract = mode == SelectionMode::Subtract;
++    // Subtract on a selection the model didn't make: nothing to refine, the classic subtract runs.
 +    if subtract && !cont_ok(app, all_layers) {
 +        return false;
 +    }
-+    if !begin(app, Kind::Quick, all_layers, SelectionMode::Add, cont) {
++    let cont = mode != SelectionMode::Replace && app.ai.run.as_ref().is_some_and(|r| r.kind == Kind::Quick);
++    if !begin(app, Kind::Quick, all_layers, if mode == SelectionMode::Replace { mode } else { SelectionMode::Add }, cont) {
 +        return false;
 +    }
 +    let Some(r) = app.ai.run.as_mut() else { return false };
@@ -1939,7 +1954,7 @@ index 0000000..2a835c9
 +}
 +
 +/// Object Selection click with Object Finder (document point): the object under it.
-+pub fn object_point(app: &mut PhotocraftApp, pt: [f64; 2], mode: SelectionMode, all_layers: bool) -> bool {
++pub fn object_point(app: &mut PhotocraftApp, pt: [f64; 2], mode: SelectionMode, all_layers: bool, hard_edge: bool) -> bool {
 +    if !begin(app, Kind::Object, all_layers, mode, false) {
 +        return false;
 +    }
@@ -1948,6 +1963,7 @@ index 0000000..2a835c9
 +    let (iw, ih) = (r.img.0 as f64, r.img.1 as f64);
 +    r.points.push([(pt[0] / s).clamp(0.0, iw - 1.0) as f32, (pt[1] / s).clamp(0.0, ih - 1.0) as f32]);
 +    r.labels.push(1.0);
++    r.hard_edge = hard_edge;
 +    r.wanted = true;
 +    r.fallback = None;
 +    send(app);
@@ -1958,8 +1974,7 @@ index 0000000..2a835c9
 +/// Runs only on an image already analysed for Object Selection, one decode at a time.
 +pub fn hover(app: &mut PhotocraftApp, pt: Option<[f64; 2]>, zoom: f32) {
 +    let Some(pt) = pt else {
-+        app.ai.hover_tex = None;
-+        app.ai.hover_pt = None;
++        clear_hover(app);
 +        return;
 +    };
 +    if !available(app) || app.ai.hover_req.is_some() || app.ai.run.as_ref().is_some_and(|r| r.wanted) || app.ai.in_flight.is_some() {
@@ -1984,44 +1999,77 @@ index 0000000..2a835c9
 +    }
 +}
 +
-+/// The Object Finder highlight: a texture over the analysed square (document pixels 0 …
-+/// `EMBED_SIDE × step`), drawn by the canvas.
-+pub fn hover_overlay(app: &PhotocraftApp) -> Option<(egui::TextureId, f32)> {
-+    app.ai.hover_tex.as_ref().map(|(t, side)| (t.id(), *side))
++/// Drops the Object Finder's highlight.
++pub(crate) fn clear_hover(app: &mut PhotocraftApp) {
++    app.ai.hover_mask = None;
++    app.ai.hover_pt = None;
 +}
 +
-+fn set_hover(app: &mut PhotocraftApp, ctx: &egui::Context, logits: &[f32], ious: &[f32]) {
++/// The Object Finder's highlight: the object the model found under the pointer.
++pub(crate) fn hover_mask(app: &PhotocraftApp) -> Option<HoverMask> {
++    app.ai.hover_mask.clone()
++}
++
++/// Makes the highlight of a hover decode: its most confident mask over the document.
++fn set_hover(app: &mut PhotocraftApp, logits: &[f32], ious: &[f32]) {
 +    let n = LOW * LOW;
 +    let k = ious.iter().enumerate().max_by(|a, b| a.1.total_cmp(b.1)).map_or(0, |(i, _)| i);
 +    let k = if logits.len() >= (k + 1) * n { k } else { 0 };
 +    let Some(low) = logits.get(k * n..(k + 1) * n) else { return };
 +    let Some((_, step, w, h)) = app.ai.frame else { return };
++    let Some(canvas) = app.session.active().map(|s| s.doc.bounds()) else { return };
++    app.ai.hover_mask = low_bounds(low, step, w, h, canvas).map(|(b, lw, lh)| {
++        let bounds = kurbo::Rect::new(f64::from(b.x0), f64::from(b.y0), f64::from(b.x1), f64::from(b.y1));
++        HoverMask::sampled(&mut app.texture_serials, bounds, |x, y| coverage_at(low, lw, lh, step, x as f32, y as f32))
++    });
++}
++
++/// The document rectangle around the low-resolution mask's object, with one cell of margin for the
++/// interpolated edge, and the mask cells the image covers across and down.
++fn low_bounds(logits: &[f32], step: usize, img_w: u32, img_h: u32, canvas: Rect) -> Option<(Rect, usize, usize)> {
++    if logits.len() < LOW * LOW || canvas.is_empty() {
++        return None;
++    }
 +    let cell = EMBED_SIDE as f32 / LOW as f32;
-+    let (lw, lh) = (((w as f32 / cell).ceil() as usize).min(LOW), ((h as f32 / cell).ceil() as usize).min(LOW));
-+    let mut px = vec![egui::Color32::TRANSPARENT; n];
++    let (lw, lh) = (((img_w as f32 / cell).ceil() as usize).clamp(1, LOW), ((img_h as f32 / cell).ceil() as usize).clamp(1, LOW));
++    let (mut x0, mut y0, mut x1, mut y1) = (usize::MAX, usize::MAX, 0, 0);
 +    for y in 0..lh {
 +        for x in 0..lw {
-+            let v = low[y * LOW + x];
-+            if v > 0.0 {
-+                // Photoshop's Object Finder blue, a little transparent.
-+                let a = (1.0 / (1.0 + (-v).exp()) * 120.0) as u8;
-+                px[y * LOW + x] = egui::Color32::from_rgba_unmultiplied(40, 120, 255, a);
++            if logits[y * LOW + x] > 0.0 {
++                x0 = x0.min(x);
++                y0 = y0.min(y);
++                x1 = x1.max(x + 1);
++                y1 = y1.max(y + 1);
 +            }
 +        }
 +    }
-+    let img = egui::ColorImage::new([LOW, LOW], px);
-+    let side = EMBED_SIDE as f32 * step as f32;
-+    match app.ai.hover_tex.as_mut() {
-+        Some((t, s)) => {
-+            t.set(img, egui::TextureOptions::LINEAR);
-+            *s = side;
-+        }
-+        None => app.ai.hover_tex = Some((ctx.load_texture("object-finder", img, egui::TextureOptions::LINEAR), side)),
++    if x0 == usize::MAX {
++        return None;
 +    }
++    let to_doc = |c: usize| (c as f32 * cell * step as f32) as i32;
++    let bbox = Rect::new(to_doc(x0.saturating_sub(1)), to_doc(y0.saturating_sub(1)), to_doc((x1 + 1).min(lw)), to_doc((y1 + 1).min(lh)))
++        .intersect(&canvas);
++    (!bbox.is_empty()).then_some((bbox, lw, lh))
++}
++
++/// The low-resolution mask's coverage (0..1) of the document pixel at `(x, y)`, interpolated between its cells.
++fn coverage_at(logits: &[f32], lw: usize, lh: usize, step: usize, x: f32, y: f32) -> f32 {
++    let at = |x: usize, y: usize| logits[y.min(lh - 1) * LOW + x.min(lw - 1)];
++    let k = LOW as f32 / (EMBED_SIDE as f32 * step as f32);
++    let split = |v: f32| {
++        let l = (v + 0.5) * k - 0.5;
++        let f = l.floor();
++        let i = f.max(0.0) as usize;
++        (i, if f < 0.0 { 0 } else { i + 1 }, l - f)
++    };
++    let ((xi, xi1, tx), (yi, yi1, ty)) = (split(x), split(y));
++    let v = (at(xi, yi) * (1.0 - tx) + at(xi1, yi) * tx) * (1.0 - ty) + (at(xi, yi1) * (1.0 - tx) + at(xi1, yi1) * tx) * ty;
++    // Logits are steep: about one pixel of anti-aliasing at the edge.
++    (0.5 + v * 0.5).clamp(0.0, 1.0)
 +}
 +
 +/// Object Selection box (document pixels `[x, y, w, h]`), combined with the selection by `mode`.
-+pub fn object_box(app: &mut PhotocraftApp, rect: [f64; 4], mode: SelectionMode, all_layers: bool, fallback: serde_json::Value) -> bool {
++pub fn object_box(app: &mut PhotocraftApp, rect: [f64; 4], mode: SelectionMode, all_layers: bool, hard_edge: bool, fallback: serde_json::Value) -> bool {
 +    if !begin(app, Kind::Object, all_layers, mode, false) {
 +        return false;
 +    }
@@ -2030,6 +2078,7 @@ index 0000000..2a835c9
 +    let (iw, ih) = (r.img.0 as f64, r.img.1 as f64);
 +    let c = |v: f64, m: f64| (v / s).clamp(0.0, m - 1.0) as f32;
 +    r.rect = Some([c(rect[0], iw), c(rect[1], ih), c(rect[0] + rect[2], iw), c(rect[1] + rect[3], ih)]);
++    r.hard_edge = hard_edge;
 +    r.wanted = true;
 +    r.fallback = Some(("select.object", fallback));
 +    send(app);
@@ -2117,7 +2166,7 @@ index 0000000..2a835c9
 +                if app.ai.hover_req == Some(req) {
 +                    app.ai.hover_req = None;
 +                    if app.ai.hover_pt.is_some() {
-+                        set_hover(app, ctx, &logits, &ious);
++                        set_hover(app, &logits, &ious);
 +                    }
 +                    continue;
 +                }
@@ -2138,9 +2187,9 @@ index 0000000..2a835c9
 +                app.ai.encoding = None;
 +                app.ai.in_flight = None;
 +                app.ai.hover_req = None;
-+                app.ai.hover_tex = None;
++                app.ai.hover_mask = None;
 +                let fallback = app.ai.run.take().and_then(|r| r.fallback);
-+                app.ui.status = format!("HORIX AI unavailable ({msg}): using the classic tool");
++                app.ui.status = crate::i18n::fmt(tl!("HORIX AI unavailable ({reason}): using the classic tool"), &[("reason", &msg)]);
 +                app.ui.status_error = true;
 +                if let Some((cmd, p)) = fallback {
 +                    let _ = app.run(cmd, p);
@@ -2154,7 +2203,7 @@ index 0000000..2a835c9
 +            SegEvent::SubjectFailed { msg } => {
 +                app.ai.subject_failed = Some(msg.clone());
 +                if let Some(run) = app.ai.subject.take() {
-+                    app.ui.status = format!("HORIX AI unavailable ({msg}): using the classic Select Subject");
++                    app.ui.status = crate::i18n::fmt(tl!("HORIX AI unavailable ({reason}): using the classic Select Subject"), &[("reason", &msg)]);
 +                    app.ui.status_error = true;
 +                    let _ = app.run("select.subject", run.params);
 +                }
@@ -2173,11 +2222,11 @@ index 0000000..2a835c9
 +                .as_ref()
 +                .map(|s| crate::jobs_ui::elapsed(clock_ms(app) - s.started_ms))
 +                .unwrap_or_else(|| "0.0 s".into());
-+            format!("HORIX AI: finding the subject… {elapsed}")
++            format!("{} {elapsed}", tl!("HORIX AI: finding the subject…"))
 +        } else if app.ai.encoding.is_some() {
-+            "HORIX AI: analyzing the image…".into()
++            tl!("HORIX AI: analyzing the image…").into()
 +        } else {
-+            "HORIX AI: selecting…".into()
++            tl!("HORIX AI: selecting…").into()
 +        };
 +        app.ui.status_error = false;
 +        ctx.request_repaint_after(std::time::Duration::from_millis(40));
@@ -2198,7 +2247,7 @@ index 0000000..2a835c9
 +    let low = logits[k * n..(k + 1) * n].to_vec();
 +    r.prev = Some(low.clone());
 +    r.decodes += 1;
-+    let (doc, step, img, all, mode) = (r.doc, r.step, r.img, r.all_layers, r.mode);
++    let (doc, step, img, all, mode, hard_edge) = (r.doc, r.step, r.img, r.all_layers, r.mode, r.hard_edge);
 +    let base = r.base.clone();
 +    let Some(st) = app.session.active().filter(|s| s.doc.id == doc) else { return };
 +    let canvas = st.doc.bounds();
@@ -2207,6 +2256,10 @@ index 0000000..2a835c9
 +    let region = match region {
 +        Some(rg) => photocraft_engine::smartselect_cmds::enhance_region(&app.session, all, &rg, (step as f32 * 2.0 + 2.0).min(64.0)).or(Some(rg)),
 +        None => None,
++    };
++    let region = match region {
++        Some(rg) if !hard_edge => photocraft_engine::smartselect_cmds::soften_region(&app.session, &rg).or(Some(rg)),
++        region => region,
 +    };
 +    let label = if app.ai.run.as_ref().is_some_and(|r| r.kind == Kind::Object) { "Object Selection" } else { "Quick Selection" };
 +    let res = photocraft_engine::smartselect_cmds::set_selection_from(&mut app.session, label, base.as_ref(), region.as_ref(), mode);
@@ -2220,7 +2273,7 @@ index 0000000..2a835c9
 +    if let Some(r) = app.ai.run.as_mut() {
 +        r.revision = rev;
 +    }
-+    app.ui.status = "HORIX AI selection".into();
++    app.ui.status = tl!("HORIX AI selection").into();
 +    app.ui.status_error = false;
 +}
 +
@@ -2343,14 +2396,15 @@ index 0000000..2a835c9
 +        hover(&mut app, Some([64.0, 64.0]), 1.0);
 +        assert!(app.ai.hover_req.is_some());
 +        poll(&mut app, &ctx);
-+        assert!(hover_overlay(&app).is_some_and(|(_, side)| side == EMBED_SIDE as f32));
++        // The mock's square, pixels 32..96, with a cell of margin.
++        assert!(hover_mask(&app).is_some_and(|m| m.bounds() == kurbo::Rect::new(28.0, 28.0, 100.0, 100.0)));
 +        // A tiny move doesn't ask again; leaving the canvas clears it.
 +        hover(&mut app, Some([65.0, 64.0]), 1.0);
 +        assert!(app.ai.hover_req.is_none());
 +        hover(&mut app, None, 1.0);
-+        assert!(hover_overlay(&app).is_none());
++        assert!(hover_mask(&app).is_none());
 +        // A click selects the object under it (the mock's square, pixels 32..96).
-+        assert!(object_point(&mut app, [64.0, 64.0], SelectionMode::Replace, false));
++        assert!(object_point(&mut app, [64.0, 64.0], SelectionMode::Replace, false, true));
 +        poll(&mut app, &ctx);
 +        poll(&mut app, &ctx);
 +        let sel = app.session.active().unwrap().doc.selection.clone().unwrap();
@@ -2375,13 +2429,13 @@ index 0000000..2a835c9
 +        app.run("file.new", serde_json::json!({"width": 256, "height": 256})).unwrap();
 +        let ctx = egui::Context::default();
 +        // 256 px document: step 1, cell = 4 px; the mock's square is cells 8..24 → pixels 32..96.
-+        assert!(quick_stroke(&mut app, &[[60.0, 60.0], [64.0, 64.0], [68.0, 60.0]], false, false, serde_json::json!({})));
++        assert!(quick_stroke(&mut app, &[[60.0, 60.0], [64.0, 64.0], [68.0, 60.0]], SelectionMode::Add, false, serde_json::json!({})));
 +        poll(&mut app, &ctx);
 +        poll(&mut app, &ctx);
 +        let sel = |app: &PhotocraftApp, x: i32, y: i32| app.session.active().unwrap().doc.selection.as_ref().map_or(0.0, |s| s.sample_channel(x, y, 0));
 +        assert!(sel(&app, 64, 64) > 0.9 && sel(&app, 40, 40) > 0.5 && sel(&app, 150, 150) < 0.1);
 +        // ⌥-stroke continues the run: background points, previous mask, smaller result.
-+        assert!(quick_stroke(&mut app, &[[40.0, 40.0]], true, false, serde_json::json!({})));
++        assert!(quick_stroke(&mut app, &[[40.0, 40.0]], SelectionMode::Subtract, false, serde_json::json!({})));
 +        poll(&mut app, &ctx);
 +        poll(&mut app, &ctx);
 +        assert!(sel(&app, 64, 64) > 0.9 && sel(&app, 40, 40) < 0.5);
@@ -2392,7 +2446,7 @@ index 0000000..2a835c9
 +        // A selection made otherwise starts a new run; ⌥ on it goes to the classic tool.
 +        drop(c);
 +        app.run("select.rect", serde_json::json!({"x": 0, "y": 0, "width": 10, "height": 10})).unwrap();
-+        assert!(!quick_stroke(&mut app, &[[5.0, 5.0]], true, false, serde_json::json!({})));
++        assert!(!quick_stroke(&mut app, &[[5.0, 5.0]], SelectionMode::Subtract, false, serde_json::json!({})));
 +    }
 +
 +    #[test]
@@ -2411,25 +2465,25 @@ index 0000000..2a835c9
 +    }
 +}
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index a8cf267..214bcca 100644
+index 29e3757..25590a4 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
-@@ -59,6 +59,7 @@ impl PhotocraftApp {
-             move_blocked: false,
-             tool_override: None,
+@@ -63,6 +63,7 @@ impl PhotocraftApp {
+             thumbnail_cache: std::sync::Arc::new(std::sync::Mutex::new(crate::home_recent_ui::ThumbnailCache::default())),
+             canvas_tools: Default::default(),
              live_stroke: None,
 +            ai: Default::default(),
              committed_stroke: None,
              retouch_from_live: false,
              trail: None,
 diff --git a/crates/ui-egui/src/app/commands.rs b/crates/ui-egui/src/app/commands.rs
-index 1aa8111..a4a920c 100644
+index 627ff96..76bfcf8 100644
 --- a/crates/ui-egui/src/app/commands.rs
 +++ b/crates/ui-egui/src/app/commands.rs
-@@ -181,6 +181,10 @@ impl PhotocraftApp {
-             id,
-             "layer.vectorMask.add" | "layer.vectorMask.fromPath" | "layer.vectorMask.revealAll" | "layer.vectorMask.hideAll" | "layer.vectorMask.currentPath"
-         ) && on_active_layer;
+@@ -258,6 +258,10 @@ impl PhotocraftApp {
+         } else {
+             None
+         };
 +        // HORIX AI: Select Subject runs on the model when there is one (the result arrives later).
 +        if id == "select.subject" && !self.automation_input && crate::ai_segment::subject(self, &params) {
 +            return Ok(serde_json::json!({"ai": true}));
@@ -2438,92 +2492,107 @@ index 1aa8111..a4a920c 100644
              actions::play(self, &params)
          } else if photocraft_engine::actions_cmds::shell_view_command(id) {
 diff --git a/crates/ui-egui/src/app/frame.rs b/crates/ui-egui/src/app/frame.rs
-index 27b7893..22739b3 100644
+index 1d44edb..b7c47a1 100644
 --- a/crates/ui-egui/src/app/frame.rs
 +++ b/crates/ui-egui/src/app/frame.rs
-@@ -64,6 +64,7 @@ impl PhotocraftApp {
-         // sees their released budget.
-         self.drain_captures(ctx);
+@@ -88,6 +88,7 @@ impl PhotocraftApp {
+         let _ = self.live_tokens.poll(ctx, &self.ui.theme);
+         #[cfg(not(target_arch = "wasm32"))]
          self.drain_control(ctx);
 +        crate::ai_segment::poll(self, ctx);
-         native_menu::run(self, ctx);
-         view_cmds::leave_full_screen_without_document(self, ctx);
+         view_cmds::leave_full_screen_without_document(self);
          // A box drag that ended without a release reaching the Type tool keeps its box, before
+         // the commit below can end the edit.
 diff --git a/crates/ui-egui/src/gpu_status.rs b/crates/ui-egui/src/gpu_status.rs
-index 27fee1c..f438527 100644
+index e9161e8..f2d5b3f 100644
 --- a/crates/ui-egui/src/gpu_status.rs
 +++ b/crates/ui-egui/src/gpu_status.rs
-@@ -479,3 +479,64 @@ mod tests {
-         assert_eq!(app.ui.notices.len(), 1, "the restart notice");
-     }
+@@ -385,6 +385,79 @@ fn choose_recovery(app: &mut PhotocraftApp, retry: bool) -> Result<(), String> {
+     Ok(())
  }
-+
-+/// Compact, always-visible graphics and model health for the status bar.
-+pub fn status_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
-+    crate::ai_segment::prep_status(app, ui);
-+    let t = crate::theme::Tokens::get(ui.ctx());
-+    let gpu = app.gpu_active() && app.perf.gpu_info.canvas == "gpu";
-+    let weak = app.perf.gpu_info.device_type == "integratedGpu" || app.perf.gpu_info.device_type == "cpu" || app.perf.gpu_info.backend == "gl";
-+    // While the models are still being prepared the AI isn't ready yet (prep_status shows it).
-+    let ai_ready = crate::ai_segment::available(app) && crate::ai_segment::subject_available(app) && crate::ai_segment::preparing(app).is_none();
-+    let problem = app.perf.gpu_info.lost.as_deref().or(app.perf.gpu_info.fallback.as_deref()).or(app.perf.gpu_fallback.as_deref());
-+    let label = if ai_ready && gpu && !weak {
-+        "AI/GPU ready"
-+    } else if ai_ready && gpu {
-+        "AI ready - GPU limited"
-+    } else if ai_ready {
-+        "AI ready - CPU fallback"
-+    } else if gpu && !weak {
-+        "GPU connected"
-+    } else if gpu {
-+        "GPU limited"
-+    } else {
-+        "CPU fallback"
+ 
++/// HORIX: compact, always-visible graphics and AI model health for the status bar.
++pub(crate) fn health(app: &PhotocraftApp) -> crate::panels::status_bar::Health {
++    let info = &app.perf.gpu_info;
++    let gpu = app.gpu_active() && info.canvas == "gpu";
++    let weak = info.device_type == "integratedGpu" || info.device_type == "cpu" || info.backend == "gl";
++    // While the models are still being prepared the AI isn't ready yet (its progress shows beside this).
++    let preparing = crate::ai_segment::preparing(app).is_some();
++    let ai_ready = crate::ai_segment::available(app) && crate::ai_segment::subject_available(app) && !preparing;
++    let problem = info.lost.as_deref().or(info.fallback.as_deref()).or(app.perf.gpu_fallback.as_deref());
++    let label = match (ai_ready, gpu, weak) {
++        (true, true, false) => tl!("AI/GPU ready"),
++        (true, true, true) => tl!("AI ready - GPU limited"),
++        (true, false, _) => tl!("AI ready - CPU fallback"),
++        (false, true, false) => tl!("GPU connected"),
++        (false, true, true) => tl!("GPU limited"),
++        (false, false, _) => tl!("CPU fallback"),
 +    };
-+    let color = if ai_ready && gpu && !weak { t.accent } else { t.warning };
-+    let hover = if let Some(reason) = problem {
-+        format!("{}\n{}\nAI selection can become very slow when the browser falls back to CPU/WebGL.", graphics_line(app), reason)
++    let mut lines = vec![graphics_line(app)];
++    if let Some(reason) = problem {
++        lines.push(reason.to_owned());
++        lines.push(tl!("AI selection can become very slow without the graphics processor.").into());
 +    } else if let Some(reason) = crate::ai_segment::problem(app) {
-+        format!("{}\nAI model service failed: {reason}. HORIX will use the classic selection path.", graphics_line(app))
-+    } else if crate::ai_segment::preparing(app).is_some() {
-+        format!("{}\nAI models are being prepared in the background.", graphics_line(app))
++        lines.push(crate::i18n::fmt(tl!("The AI models are unavailable ({reason}). HORIX uses the classic selection tools."), &[("reason", reason)]));
++    } else if preparing {
++        lines.push(tl!("HORIX is getting its AI tools ready in the background (only the first time takes long).").into());
++        lines.push(tl!("Keep working: we'll let you know when Select Subject and Object Selection are ready.").into());
 +    } else if !ai_ready {
-+        format!("{}\nAI model service is not attached. HORIX will use the classic selection path.", graphics_line(app))
++        lines.push(tl!("The AI models are not connected. HORIX uses the classic selection tools.").into());
 +    } else if weak {
-+        format!("{}\nAI models are available, but this GPU/backend is limited. Heavy selection can be slower.", graphics_line(app))
++        lines.push(tl!("The AI models are ready, but this graphics processor is limited: heavy selections can be slower.").into());
 +    } else {
-+        format!("{}\nAI models and graphics acceleration are active.", graphics_line(app))
-+    };
-+    ui.label(egui::RichText::new(label).color(color).size(12.0)).on_hover_text(hover);
-+    if (!gpu || !ai_ready) && crate::ai_segment::preparing(app).is_none() && ui.small_button("Retry").on_hover_text("Reload HORIX and try the GPU/model service again").clicked() {
-+        app.ui.status = "Retrying the GPU/model connection...".into();
-+        app.ui.status_error = false;
-+        #[cfg(target_arch = "wasm32")]
-+        ui.ctx().open_url(egui::OpenUrl::same_tab("/"));
-+        #[cfg(not(target_arch = "wasm32"))]
-+        crate::notices::post(
-+            app,
-+            "Restart HORIX to reconnect the GPU/model service",
-+            vec!["Your documents are unchanged. Save your work, close HORIX, and open it again to retry acceleration.".into()],
-+            false,
-+            None,
-+        );
++        lines.push(tl!("The AI models and graphics acceleration are active.").into());
 +    }
++    crate::panels::status_bar::Health {
++        label: label.into(),
++        tooltip: lines.join("\n"),
++        good: ai_ready && gpu && !weak,
++        retry: (!gpu || !ai_ready) && !preparing,
++    }
++}
++
++/// The health note's Retry: rebuilds the GPU canvas when upstream's Retry GPU can; otherwise the browser loads HORIX
++/// again, and the desktop says how.
++pub(crate) fn retry_connection(app: &mut PhotocraftApp, ctx: &egui::Context) {
++    if can_retry_now(app) && retry_now(app) {
++        app.retry_compositor(ctx);
++        ctx.request_repaint();
++        return;
++    }
++    app.ui.status = tl!("Trying the graphics processor and the AI models again…").into();
++    app.ui.status_error = false;
++    #[cfg(target_arch = "wasm32")]
++    ctx.open_url(egui::OpenUrl::same_tab("/"));
++    #[cfg(not(target_arch = "wasm32"))]
++    crate::notices::post(
++        app,
++        tl!("Restart HORIX to try the graphics processor and the AI models again"),
++        vec![tl!("Your documents are unchanged. Save your work, close HORIX, and open it again.").into()],
++        craft::theme::variant::Tone::Neutral,
++        None,
++    );
 +}
 +
 +fn graphics_line(app: &PhotocraftApp) -> String {
 +    let info = &app.perf.gpu_info;
-+    let adapter = if info.adapter.is_empty() { "unknown adapter" } else { &info.adapter };
-+    let backend = if info.backend.is_empty() { "unknown backend" } else { &info.backend };
-+    let device = if info.device_type.is_empty() { "unknown type" } else { &info.device_type };
-+    format!("Graphics: {adapter} - {backend} - {device}")
++    let known = |s: &str| if s.is_empty() { "?".to_owned() } else { s.to_owned() };
++    crate::i18n::fmt(
++        tl!("Graphics: {adapter} - {backend} - {device}"),
++        &[("adapter", &known(&info.adapter)), ("backend", &known(&info.backend)), ("device", &known(&info.device_type))],
++    )
 +}
++
++
+ #[cfg(test)]
+ mod tests {
+     use super::*;
 diff --git a/crates/ui-egui/src/jobs_ui.rs b/crates/ui-egui/src/jobs_ui.rs
-index 7459f54..c310231 100644
+index dad5764..b1e0878 100644
 --- a/crates/ui-egui/src/jobs_ui.rs
 +++ b/crates/ui-egui/src/jobs_ui.rs
-@@ -1030,7 +1030,7 @@ fn batch_interrupt_dialog(app: &mut PhotocraftApp, ctx: &egui::Context, id: JobI
-     }
+@@ -1114,7 +1114,7 @@ pub(crate) fn answer(app: &mut PhotocraftApp, _ctx: &egui::Context, answer: &mut
+     true
  }
  
 -fn elapsed(ms: f64) -> String {
@@ -2532,7 +2601,7 @@ index 7459f54..c310231 100644
      if s < 60.0 { format!("{s:.1} s") } else { format!("{}:{:02}", (s / 60.0).floor() as u64, (s % 60.0).floor() as u64) }
  }
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 94748cf..da105a3 100644
+index 053b3bb..873eaba 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -25,6 +25,7 @@ macro_rules! tl {
@@ -2541,9 +2610,9 @@ index 94748cf..da105a3 100644
  mod brush_mode_menu;
 +pub mod ai_segment;
  pub mod canvas;
- pub mod control;
- pub mod dialogs;
-@@ -353,6 +354,8 @@ pub struct PhotocraftApp {
+ mod channel_titles;
+ #[cfg(not(target_arch = "wasm32"))]
+@@ -326,6 +327,8 @@ pub struct PhotocraftApp {
      pub session: Session,
      pub ui: UiState,
      pub services: Services,
@@ -2553,127 +2622,322 @@ index 94748cf..da105a3 100644
      /// canvas state is shared (`canvas::GPU_OUTPUT`).
      canvases: HashMap<(DocId, u32), canvas::CanvasCache>,
 diff --git a/crates/ui-egui/src/notices.rs b/crates/ui-egui/src/notices.rs
-index f54b6ae..f32a3a0 100644
+index d03076c..768a028 100644
 --- a/crates/ui-egui/src/notices.rs
 +++ b/crates/ui-egui/src/notices.rs
-@@ -65,6 +65,12 @@ pub fn post(app: &mut PhotocraftApp, title: impl Into<String>, lines: Vec<String
+@@ -53,6 +53,12 @@ pub fn post(app: &mut PhotocraftApp, title: impl Into<String>, lines: Vec<String
      id
  }
  
-+/// HORIX: good news that needs no answer (the stack hides it by itself, as every notice).
++/// HORIX: good news that needs no answer (it hides by itself, as every notice).
 +pub fn post_brief(app: &mut PhotocraftApp, ctx: &egui::Context, title: impl Into<String>, lines: Vec<String>) -> u64 {
 +    ctx.request_repaint();
-+    post(app, title, lines, false, None)
++    post(app, title, lines, Tone::Good, None)
 +}
 +
- fn cap_notices(app: &mut PhotocraftApp) {
-     while app.ui.notices.len() > MAX_NOTICES {
-         let oldest_temporary = app.ui.notices.iter().position(|notice| notice.dismiss_pref.is_none() && !notice.sticky).unwrap_or(0);
+ /// The notices handed to the window's toast queue: for each, the app id, its untranslated title
+ /// (the app's own once-while-shown checks compare titles) and the toast handle. Toasts the app
+ /// removed wait in `removals` for the next [`show`], which has the context to dismiss them.
+diff --git a/crates/ui-egui/src/panels/region_versions.rs b/crates/ui-egui/src/panels/region_versions.rs
+index 88eaa48..18c4334 100644
+--- a/crates/ui-egui/src/panels/region_versions.rs
++++ b/crates/ui-egui/src/panels/region_versions.rs
+@@ -90,7 +90,9 @@ pub(crate) fn status_bar(app: &PhotocraftApp) -> u64 {
+     let zoom = crate::canvas::active_view(app).map(|view| view.zoom.to_bits());
+     let message = (&app.ui.status, app.ui.status_error);
+     let progress = MemoKey::of(&(crate::background_redraw::progress(app), crate::jobs_ui::status_job(app).map(|(_, progress)| progress)));
+-    version(app, (item, zoom, message, super::chrome_ui::render_path_label(app), progress))
++    // HORIX: the AI models' preparation and the health note.
++    let horix = MemoKey::of(&(crate::ai_segment::prepare_progress(app), crate::gpu_status::health(app)));
++    version(app, (item, zoom, message, super::chrome_ui::render_path_label(app), progress, horix))
+ }
+ 
+ /// The version of the toolbar's footer: the colour chips, the active document's Quick Mask state and the screen mode.
 diff --git a/crates/ui-egui/src/panels/status_bar.rs b/crates/ui-egui/src/panels/status_bar.rs
-index 4313e64..caa9864 100644
+index 587aacd..f677548 100644
 --- a/crates/ui-egui/src/panels/status_bar.rs
 +++ b/crates/ui-egui/src/panels/status_bar.rs
-@@ -21,6 +21,9 @@ pub fn status_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
-                     crate::chrome_ui::status_bar_pro(app, ui);
-                     // Background job progress with Cancel, at the far end (#210).
-                     ui.with_layout(crate::direction::trailing(), |ui| {
-+                        // HORIX: AI model and graphics health, always visible.
-+                        crate::gpu_status::status_bar(app, ui);
-+                        ui.add_space(10.0);
-                         crate::jobs_ui::status_progress(app, ui);
-                         crate::background_redraw::status(app, ui);
-                         crate::chrome_ui::render_path_status(app, ui);
-@@ -53,6 +56,8 @@ pub fn status_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
-                     ui.label(RichText::new(&app.ui.status).color(if is_err { t.warning } else { t.text_faint }));
-                 }
-                 ui.with_layout(crate::direction::trailing(), |ui| {
-+                    crate::gpu_status::status_bar(app, ui);
-+                    ui.add_space(10.0);
-                     if app.session.active().is_some()
-                         && !t.pro
-                         && widgets::compact_button(ui, tl!("Fit"), control_h).clicked()
+@@ -1,8 +1,9 @@
+-use craft::behavior::CanvasView;
++use craft::behavior::{CanvasView, IconId};
+ use craft::behavior::kurbo::Size;
+ use craft::theme::variant::Tone;
++use craft::ui::buttons::IconButton;
+ use craft::ui::bars::{Bar, BarKind, StatusItem, StatusMessage, StatusProgress, StatusReadout, StatusValues};
+-use craft::ui::contract::{Bind, MemoProps, MemoView, Outbox, PaneEdge, Props as _, ShellPane, ShowContainer as _};
++use craft::ui::contract::{Bind, MemoProps, MemoView, Outbox, PaneEdge, Props as _, ShellPane, Show as _, ShowContainer as _};
+ use craft::ui::layout_components::Row;
+ use craft::ui::runtime::commands::CommandRef;
+ use craft::ui::runtime::env::{BodyMode, Env, Label, ShellEntry};
+@@ -49,9 +50,22 @@ struct StatusProps<'a> {
+     out: Outbox<'a, StatusEvent>,
+ }
+ 
+-/// Every input of the status bar's trailing group: the render-path note, the background redraw and the job.
++/// HORIX: what the status bar says of the AI models and the graphics processor ([`crate::gpu_status::health`]).
++#[derive(Clone, Debug, PartialEq, Hash, MemoProps)]
++pub(crate) struct Health {
++    pub label: String,
++    pub tooltip: String,
++    pub good: bool,
++    /// The connection can be tried again: a Retry button follows the label.
++    pub retry: bool,
++}
++
++/// Every input of the status bar's trailing group: the AI models' preparation and HORIX's health note, the render-path
++/// note, the background redraw and the job.
+ #[derive(MemoProps)]
+ struct TrailingProps<'a> {
++    prepare: Option<Progress>,
++    health: Option<Health>,
+     render_path: Option<StatusMessage>,
+     redraw: Option<Progress>,
+     job: Option<Progress>,
+@@ -68,6 +82,8 @@ enum StatusEvent {
+     InvalidZoom(InvalidZoom),
+     /// The job's Cancel was clicked.
+     CancelJob,
++    /// The health note's Retry was clicked.
++    Retry,
+ }
+ 
+ /// Retain the shell status slot when an arrangement shows multiple docked document groups.
+@@ -131,26 +147,36 @@ pub fn status_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+     let render_path = chrome_ui::render_path_label(app)
+         .map(|(label, tip, command)| StatusMessage::new(label).tone(Tone::Warn).command(CommandRef::new(command)).tooltip(tip));
+     let redraw = crate::background_redraw::progress(app);
++    // HORIX: AI model and graphics health, always visible.
++    let (prepare, health) = (crate::ai_segment::prepare_progress(app), Some(crate::gpu_status::health(app)));
+     let progress = job.as_ref().map(|(_, progress)| progress.clone());
+     // The bar may run each group more than once in a pass (it measures the trailing group first); each run sends into
+     // its group's outbox, and the last of each kind of event applies below.
+     let (mut body_sent, mut trailing_sent) = (Vec::new(), Vec::new());
+     Bar::new("", BarKind::Status)
+         .trailing(|ui, _| {
+-            let props = TrailingProps { render_path: render_path.clone(), redraw: redraw.clone(), job: progress.clone(), out: Outbox::new(&mut trailing_sent) };
++            let props = TrailingProps {
++                prepare: prepare.clone(),
++                health: health.clone(),
++                render_path: render_path.clone(),
++                redraw: redraw.clone(),
++                job: progress.clone(),
++                out: Outbox::new(&mut trailing_sent),
++            };
+             let _ = MemoView::new("status-bar-trailing", props, trailing_view).show(ui);
+         })
+         .show(ui, |ui, _| {
+             let props = StatusProps { values: values.clone(), item, document, zoom, message: message.clone(), out: Outbox::new(&mut body_sent) };
+             let _ = MemoView::new("status-bar", props, body_view).show(ui);
+         });
+-    let (mut picked, mut edited, mut invalid_zoom, mut cancelled) = (None, None, None, false);
++    let (mut picked, mut edited, mut invalid_zoom, mut cancelled, mut retry) = (None, None, None, false, false);
+     for event in body_sent.into_iter().chain(trailing_sent) {
+         match event {
+             StatusEvent::Item(item) => picked = Some(item),
+             StatusEvent::Zoom(new) => edited = Some(new),
+             StatusEvent::InvalidZoom(invalid) => invalid_zoom = Some(invalid),
+             StatusEvent::CancelJob => cancelled = true,
++            StatusEvent::Retry => retry = true,
+         }
+     }
+     if let Some(picked) = picked {
+@@ -165,6 +191,9 @@ pub fn status_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+     if cancelled && let Some((id, _)) = &job {
+         crate::jobs_ui::cancel(app, *id);
+     }
++    if retry {
++        crate::gpu_status::retry_connection(app, ui.ctx());
++    }
+     chrome_ui::zoom_alert(app, invalid_zoom);
+ }
+ 
+@@ -189,6 +218,18 @@ fn trailing_members(props: &mut TrailingProps<'_>, ui: &mut egui::Ui) {
+     {
+         props.out.send(StatusEvent::CancelJob);
+     }
++    if let Some(progress) = &props.prepare {
++        progress.widget().show(ui);
++    }
++    if let Some(health) = &props.health {
++        let tone = if health.good { Tone::Accent } else { Tone::Warn };
++        StatusMessage::new(health.label.clone()).tone(tone).tooltip(health.tooltip.clone()).show(ui);
++        if health.retry
++            && craft::ui::contract::clicked(&IconButton::new(IconId::new("reset")).label(tl!("Retry")).tooltip(tl!("Try the graphics processor and the AI models again")).show(ui))
++        {
++            props.out.send(StatusEvent::Retry);
++        }
++    }
+ }
+ 
+ /// The status bar's body, in a row of its own: a memoized view's content is a layout room the bar's row does not reach
 diff --git a/crates/ui-egui/src/services.rs b/crates/ui-egui/src/services.rs
-index 6e28f00..03e61b3 100644
+index f37b554..3a16e3f 100644
 --- a/crates/ui-egui/src/services.rs
 +++ b/crates/ui-egui/src/services.rs
-@@ -638,4 +638,6 @@ pub struct Services {
-     /// while AppKit's run loop is still going crashes or hangs Touch Bar Macs (#1575, #1458).
-     /// Without one, eframe closes the window and the app ends with it.
-     pub quit: Option<QuitFn>,
+@@ -691,6 +691,8 @@ pub struct Services {
+     /// every quit ends the process inside AppKit's terminate (`craft::quit`), after `on_exit`, so
+     /// code after `eframe::run_native` never runs there.
+     pub at_exit: Option<AtExitFn>,
 +    /// HORIX AI selection model (Quick / Object Selection, Select Subject), see `ai_segment`.
 +    pub segmenter: Option<Box<dyn crate::ai_segment::Segmenter>>,
  }
+ 
+ impl Services {
 diff --git a/crates/ui-egui/src/tools/object_finder.rs b/crates/ui-egui/src/tools/object_finder.rs
-index 267c326..1ad10fe 100644
+index b4be1b9..fb81952 100644
 --- a/crates/ui-egui/src/tools/object_finder.rs
 +++ b/crates/ui-egui/src/tools/object_finder.rs
-@@ -201,6 +201,26 @@ pub(crate) fn draw(app: &mut PhotocraftApp, painter: &egui::Painter, xf: &ViewXf
+@@ -100,6 +100,8 @@ pub(crate) struct Update {
+     /// A lookup is pending or running: a repaint is already asked for.
+     #[cfg(test)]
+     pub busy: bool,
++    /// HORIX AI: the object the model found under the pointer, in place of `shown`.
++    pub ai: Option<HoverMask>,
+     /// Why nothing can be found here: [`empty_layer_hint`] when the sampled layer has no pixels under the pointer.
+     pub hint: Option<&'static str>,
+ }
+@@ -237,7 +239,10 @@ pub(crate) fn update(app: &mut PhotocraftApp, at: Option<[f64; 2]>, pressed: boo
+     // A plain group's click commits the whole canvas (#12863): a settled highlight on a
+     // composite object under the pointer would name an object the click does not select, so
+     // hover shows nothing in exactly that state (#15472 review).
+-    if plain_group_active(&app.session, all_layers) {
++    // HORIX AI: with the model available, the object under the pointer comes from MobileSAM (and
++    // a click on a plain group selects the object it found, so the group shows it too).
++    let ai = app.ui.tool == Tool::ObjectSelection && crate::ai_segment::available(app);
++    if !ai && plain_group_active(&app.session, all_layers) {
+         return Update::default();
      }
-     let ctx = painter.ctx().clone();
-     let (pressed, now) = ctx.input(|i| (i.pointer.any_down(), i.time));
-+    // HORIX AI: with the model available, the object under the pointer comes from MobileSAM.
-+    if crate::ai_segment::available(app) {
-+        let on = app.ui.tool == Tool::ObjectSelection && app.ui.tool_options.object_finder && !pressed;
+     if !fresh {
+@@ -274,6 +279,7 @@ pub(crate) fn update(app: &mut PhotocraftApp, at: Option<[f64; 2]>, pressed: boo
+         f.shown = None;
+         f.mask = None;
+         f.job = None;
++        crate::ai_segment::clear_hover(app);
+         return Update {
+             all,
+             #[cfg(test)]
+@@ -298,6 +304,21 @@ pub(crate) fn update(app: &mut PhotocraftApp, at: Option<[f64; 2]>, pressed: boo
+         f.at = px;
+         f.since = now;
+     }
++    if ai {
++        f.shown = None;
++        f.mask = None;
++        f.job = None;
 +        // Only over the image itself, as Photoshop.
-+        let bounds = app.session.active().map(|s| s.doc.bounds());
-+        let at = hover.map(|p| xf.to_doc(p)).filter(|d| bounds.is_some_and(|b| b.contains(d[0].floor() as i32, d[1].floor() as i32)));
-+        crate::ai_segment::hover(app, if on { at } else { None }, xf.zoom);
-+        if on
-+            && at.is_some()
-+            && let Some((tex, side)) = crate::ai_segment::hover_overlay(app)
-+        {
-+            let mut mesh = egui::Mesh::with_texture(tex);
-+            for (x, y, u, v) in [(0.0, 0.0, 0.0, 0.0), (side, 0.0, 1.0, 0.0), (side, side, 1.0, 1.0), (0.0, side, 0.0, 1.0)] {
-+                mesh.vertices.push(egui::epaint::Vertex { pos: xf.to_screen(x, y), uv: pos2(u, v), color: Color32::WHITE });
-+            }
-+            mesh.indices.extend_from_slice(&[0, 1, 2, 0, 2, 3]);
-+            painter.add(egui::Shape::mesh(mesh));
-+        }
-+        return;
++        let zoom = crate::canvas::active_view(app).map_or(1.0, |v| v.zoom) as f32;
++        crate::ai_segment::hover(app, doc_arc.bounds().contains(px[0], px[1]).then_some(at), zoom);
++        return Update {
++            all,
++            ai: crate::ai_segment::hover_mask(app),
++            #[cfg(test)]
++            busy: all_busy,
++            ..Update::default()
++        };
 +    }
-     let up = update(app, hover.map(|p| xf.to_doc(p)), pressed, now);
-     if up.busy {
-         ctx.request_repaint_after(std::time::Duration::from_millis(40));
+     // A finished lookup: remember it (only for the pixels it was computed from).
+     if let Some(job) = &f.job {
+         match job.rx.try_recv() {
+@@ -344,7 +365,7 @@ pub(crate) fn update(app: &mut PhotocraftApp, at: Option<[f64; 2]>, pressed: boo
+         all,
+         #[cfg(test)]
+         busy,
+-        hint: None,
++        ..Update::default()
+     }
+ }
+ 
+@@ -472,6 +493,7 @@ pub(crate) fn drop_stale_kept(app: &mut PhotocraftApp) {
+ /// pixels so the pointer leaving or a tool switch doesn't lose them.
+ fn idle(app: &mut PhotocraftApp) {
+     drop_stale_kept(app);
++    crate::ai_segment::clear_hover(app);
+     // Object Selection's own setting, whatever tool is active now: a switch away from it keeps
+     // its Manual Refresh analysis. The Adjustment Brush's finder is never kept.
+     if app.ui.tool_options.object_finder_mode == ObjectFinderMode::Manual
+@@ -536,7 +558,7 @@ pub(crate) fn show(ui: &mut egui::Ui, app: &mut PhotocraftApp, rect: egui::Rect,
+         None if app.ui.status == empty_layer_hint() => app.ui.status.clear(),
+         _ => {}
+     }
+-    if up.shown.is_none() && up.all.is_none() {
++    if up.shown.is_none() && up.all.is_none() && up.ai.is_none() {
+         return;
+     }
+     // Object Selection's Overlay Options shape only its own preview: the Adjustment Brush's "Choose an
+@@ -566,15 +588,18 @@ pub(crate) fn show(ui: &mut egui::Ui, app: &mut PhotocraftApp, rect: egui::Rect,
+         }
+         None => f.mask.as_ref().map(|(_, m)| m),
+     };
+-    let Some(mask) = mask else { return };
+-    // Shown at the body's rect: the control measures no size of its own, so `show` would place it
+-    // at an empty rect and the tint would never paint.
+-    let outline = HoverOutline::new(tl!("Object Finder"), Some(HoverShape::Mask(mask.clone())));
+-    let outline = match look {
+-        Some(look) => outline.color(DataColor::new(look.color)).tint_opacity(look.opacity).edge_width(look.outline),
+-        None => outline,
+-    };
+-    outline.show_at(ui, rect);
++    // HORIX AI: the model's object under the pointer, over every object when those are shown.
++    for (name, mask) in [("Object Finder", mask.cloned()), ("Object Finder AI", up.ai)] {
++        let Some(mask) = mask else { continue };
++        // Shown at the body's rect: the control measures no size of its own, so `show` would place it
++        // at an empty rect and the tint would never paint.
++        let outline = HoverOutline::new(tl!(name), Some(HoverShape::Mask(mask)));
++        let outline = match &look {
++            Some(look) => outline.color(DataColor::new(look.color)).tint_opacity(look.opacity).edge_width(look.outline),
++            None => outline,
++        };
++        outline.show_at(ui, rect);
++    }
+ }
+ 
+ #[cfg(test)]
 diff --git a/crates/ui-egui/src/tools/retouch_ui.rs b/crates/ui-egui/src/tools/retouch_ui.rs
-index 68abe3d..8b0ef78 100644
+index c2fcb1e..9685714 100644
 --- a/crates/ui-egui/src/tools/retouch_ui.rs
 +++ b/crates/ui-egui/src/tools/retouch_ui.rs
-@@ -273,7 +273,12 @@ pub(crate) fn finish_stroke_with(app: &mut PhotocraftApp, tool: Tool, points: &[
-             let mode = if mods.alt { "subtract" } else { "add" };
-             let xy: Vec<[f64; 2]> = points.iter().map(|q| [q[0], q[1]]).collect();
-             let (sample_all, enhance) = (o.sample_all.quick_selection, o.enhance_edge);
+@@ -345,7 +345,10 @@ pub(crate) fn finish_stroke_with(app: &mut PhotocraftApp, tool: Tool, points: &[
+             } else {
+                 crate::tool_feedback::mode_name(crate::tool_feedback::selection_op(Tool::QuickSelection, o.quick_selection_mode.bar(), mods, selected))
+             };
 -            let r = app.run("select.quick", json!({"points": xy, "size": size, "mode": mode, "enhanceEdge": enhance, "sampleAllLayers": sample_all}));
 +            let p = json!({"points": xy, "size": size, "mode": mode, "enhanceEdge": enhance, "sampleAllLayers": sample_all});
 +            // HORIX AI (MobileSAM) when the model is available; upstream's graph cut otherwise.
-+            if crate::ai_segment::quick_stroke(app, &xy, mods.alt, sample_all, p.clone()) {
-+                return true;
-+            }
-+            let r = app.run("select.quick", p);
-             report_smart_result(app, r, tl!("Quick Selection found nothing there"));
-             return true;
-         }
-@@ -641,6 +646,10 @@ pub fn finish_object_selection(app: &mut PhotocraftApp, start: [f64; 2], end: [f
-             (false, true) => "subtract",
-             (false, false) => "replace",
-         };
++            let by_model = crate::ai_segment::quick_stroke(app, &xy, photocraft_algo::selection::SelectionMode::parse(mode), sample_all, p.clone());
++            let r = if by_model { Ok(json!({"changed": true})) } else { app.run("select.quick", p) };
+             // The first plain New-mode stroke on an empty image switches the bar to Add (#12925).
+             // It stays Add after a Deselect until New is clicked or Reset Tool sets New again.
+             if o.quick_selection_mode == crate::state::QuickSelectionMode::New
+@@ -989,7 +992,10 @@ pub fn finish_object_selection(app: &mut PhotocraftApp, start: [f64; 2], end: [f
+         // click and the flat-area answers keep running and commit their selection (#12863).
+         let here = photocraft_geom::Rect::from_xywh((end[0] as f32).floor() as i32, (end[1] as f32).floor() as i32, 1, 1);
+         let no_pixels = photocraft_engine::smartselect_cmds::click_reports_sampled_pixels_error(&app.session, sample_all, here);
+-        if !no_pixels {
 +        // HORIX AI: the object the model highlighted under the pointer.
-+        if crate::ai_segment::available(app) && crate::ai_segment::object_point(app, end, photocraft_algo::selection::SelectionMode::parse(mode), sample_all) {
-+            return;
-+        }
-         let r = app.run("select.object", json!({"point": [end[0], end[1]], "mode": mode, "sampleAllLayers": sample_all}));
++        let by_model =
++            !no_pixels && crate::ai_segment::object_point(app, end, photocraft_algo::selection::SelectionMode::parse(mode), sample_all, hard_edge);
++        if !no_pixels && !by_model {
+             let _ = app.run("select.object", json!({"point": [end[0], end[1]], "mode": mode, "sampleAllLayers": sample_all, "hardEdge": hard_edge}));
+         }
          crate::object_finder::clear(app);
-         report_smart_result(app, r, tl!("No object found there — drag a rectangle around it"));
-@@ -660,7 +669,12 @@ pub fn finish_object_selection(app: &mut PhotocraftApp, start: [f64; 2], end: [f
-     } else {
-         "replace"
-     };
--    let r = app.run("select.object", json!({"rect": [x.round(), y.round(), w.round(), h.round()], "mode": mode, "sampleAllLayers": sample_all}));
-+    let p = json!({"rect": [x.round(), y.round(), w.round(), h.round()], "mode": mode, "sampleAllLayers": sample_all});
-+    // HORIX AI (MobileSAM with the rectangle as its prompt) when the model is available.
-+    if crate::ai_segment::object_box(app, [x, y, w, h], photocraft_algo::selection::SelectionMode::parse(mode), sample_all, p.clone()) {
+@@ -999,10 +1005,16 @@ pub fn finish_object_selection(app: &mut PhotocraftApp, start: [f64; 2], end: [f
+         // Object Finder off: the click has nothing to select from, so it does nothing (#12864).
+         return;
+     }
+-    let r = app.run(
+-        "select.object",
+-        json!({"rect": [x.round(), y.round(), w.round(), h.round()], "mode": mode, "sampleAllLayers": sample_all, "hardEdge": hard_edge, "recordEmptyArea": true}),
+-    );
++    let p = json!({"rect": [x.round(), y.round(), w.round(), h.round()], "mode": mode, "sampleAllLayers": sample_all, "hardEdge": hard_edge, "recordEmptyArea": true});
++    // HORIX AI (MobileSAM with the rectangle as its prompt) when the model is available; over an area
++    // without pixels the classic command answers, as upstream measured it.
++    let area = photocraft_geom::Rect::from_xywh(x.floor() as i32, y.floor() as i32, w.ceil().max(1.0) as u32, h.ceil().max(1.0) as u32);
++    if !photocraft_engine::smartselect_cmds::click_reports_sampled_pixels_error(&app.session, sample_all, area)
++        && crate::ai_segment::object_box(app, [x, y, w, h], photocraft_algo::selection::SelectionMode::parse(mode), sample_all, hard_edge, p.clone())
++    {
 +        return;
 +    }
 +    let r = app.run("select.object", p);
-     report_smart_result(app, r, tl!("Object Selection found nothing there — try a tighter rectangle"));
- }
- 
+     if matches!(r, Ok(ref v) if v.get("changed").and_then(Value::as_bool) == Some(false)) {
+         let why = tl!("Couldn't find an object to select. There might not be enough edge contrast, or the object might be too small.");
+         let _ = crate::dialogs::alerts::alert_once(app, why, OBJECT_NOT_FOUND_PREF);

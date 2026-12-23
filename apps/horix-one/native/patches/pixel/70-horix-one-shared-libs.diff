@@ -1,0 +1,59 @@
+diff --git a/Cargo.toml b/Cargo.toml
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -358,28 +358,30 @@
+ # Keep the complete egui family and native event bridge on reviewed fork commits.
+ 
+ [patch.crates-io]
+-krilla = { git = "https://github.com/storytold/craft-libs", rev = "5645472602bd6021c93542c3706c83d58ee1795d" }
+-hayro = { git = "https://github.com/storytold/craft-libs", rev = "5645472602bd6021c93542c3706c83d58ee1795d" }
+-hayro-interpret = { git = "https://github.com/storytold/craft-libs", rev = "5645472602bd6021c93542c3706c83d58ee1795d" }
+-hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "5645472602bd6021c93542c3706c83d58ee1795d" }
+-hayro-jbig2 = { git = "https://github.com/storytold/craft-libs", rev = "5645472602bd6021c93542c3706c83d58ee1795d" }
+-hayro-cmap = { git = "https://github.com/storytold/craft-libs", rev = "5645472602bd6021c93542c3706c83d58ee1795d" }
+-hayro-postscript = { git = "https://github.com/storytold/craft-libs", rev = "5645472602bd6021c93542c3706c83d58ee1795d" }
+-linesweeper = { git = "https://github.com/storytold/craft-libs", rev = "5645472602bd6021c93542c3706c83d58ee1795d" }
+-vello_common = { git = "https://github.com/storytold/craft-libs", rev = "5645472602bd6021c93542c3706c83d58ee1795d" }
+-vello_cpu = { git = "https://github.com/storytold/craft-libs", rev = "5645472602bd6021c93542c3706c83d58ee1795d" }
+-ecolor = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+-emath = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+-epaint = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+-epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+-egui = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+-egui-winit = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+-egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+-egui_glow = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+-egui_extras = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+-egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+-egui_system_font_provider = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+-eframe = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+-egui_demo_lib = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+-egui_inspection = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+-winit = { git = "https://github.com/storytold/winit.git", rev = "3fd7ae64762f82a73b78bd24f453f82c4291067d" }
++# HORIX One: one PDF and software rendering set (craft-libs) and one egui for the three personas, at the
++# newest of their revisions (Horix Vectors' and Horix Layout's).
++krilla = { git = "https://github.com/storytold/craft-libs", rev = "4b2db88329881496f2c1311ec43f22f86d582008" }
++hayro = { git = "https://github.com/storytold/craft-libs", rev = "4b2db88329881496f2c1311ec43f22f86d582008" }
++hayro-interpret = { git = "https://github.com/storytold/craft-libs", rev = "4b2db88329881496f2c1311ec43f22f86d582008" }
++hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "4b2db88329881496f2c1311ec43f22f86d582008" }
++hayro-jbig2 = { git = "https://github.com/storytold/craft-libs", rev = "4b2db88329881496f2c1311ec43f22f86d582008" }
++hayro-cmap = { git = "https://github.com/storytold/craft-libs", rev = "4b2db88329881496f2c1311ec43f22f86d582008" }
++hayro-postscript = { git = "https://github.com/storytold/craft-libs", rev = "4b2db88329881496f2c1311ec43f22f86d582008" }
++linesweeper = { git = "https://github.com/storytold/craft-libs", rev = "4b2db88329881496f2c1311ec43f22f86d582008" }
++vello_common = { git = "https://github.com/storytold/craft-libs", rev = "4b2db88329881496f2c1311ec43f22f86d582008" }
++vello_cpu = { git = "https://github.com/storytold/craft-libs", rev = "4b2db88329881496f2c1311ec43f22f86d582008" }
++ecolor = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
++emath = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
++epaint = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
++epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
++egui = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
++egui-winit = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
++egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
++egui_glow = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
++egui_extras = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
++egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
++egui_system_font_provider = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
++eframe = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
++egui_demo_lib = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
++egui_inspection = { git = "https://github.com/storytold/egui.git", rev = "327a96f97134fe6b677b902a02534d4583043c4c" }
++winit = { git = "https://github.com/storytold/winit.git", rev = "60d49bec0ab21a0f085dd0f89587771d42fdeda4" }

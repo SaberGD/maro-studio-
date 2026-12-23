@@ -12,7 +12,7 @@ set -euo pipefail
 OS="${1:?usage: package.sh windows|macos}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../../.." && pwd)"
-SRC_TGZ="${SRC_TGZ:-$REPO/archive/photocraft/photocraft-source-0.23.1.tar.gz}"
+SRC_TGZ="${SRC_TGZ:-$REPO/archive/photocraft/photocraft-source-0.24.6.tar.gz}"
 WORK="${SGPS_WORK:-$REPO/.sgps-build}"
 OUT="$REPO/deploy/sg-ps-desktop"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$WORK/target}"
@@ -126,7 +126,8 @@ PYEOF
     ;;
   macos)
     export MACOSX_DEPLOYMENT_TARGET=11.0
-    (cd "$WORK/src" && cargo build --release --locked -p photocraft --target aarch64-apple-darwin --target x86_64-apple-darwin)
+    "$HERE/../../horix-common/pinned-rust.sh" "$WORK/src" aarch64-apple-darwin x86_64-apple-darwin
+    "$HERE/../../horix-common/mac-build.sh" "$WORK/src" photocraft
     APP="$WORK/pkg/HORIX.app"
     mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
     lipo -create -output "$APP/Contents/MacOS/HORIX" \

@@ -1,151 +1,239 @@
-diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index 7b69fbf..2cca0f1 100644
---- a/crates/ui-egui/src/app.rs
-+++ b/crates/ui-egui/src/app.rs
-@@ -490,6 +490,12 @@ impl VectorcraftApp {
-         // Tools may already occupy the left side of this panel.
-         ui.painter().rect_filled(ui.available_rect_before_wrap(), 0.0, t.pasteboard);
-         self.canvas.windows.strip = None;
-+        // HORIX Home in the canvas's place: the docking layout hides the panels meanwhile
-+        // (panel_docking::show), so it covers everything below the app bar.
-+        if self.ui.screen_mode < 3 && crate::horix_app_home::showing(self) {
-+            crate::horix_app_home::show(self, ui);
-+            return;
-+        }
-         if self.ui.screen_mode < 3 {
-             chrome::doc_tabs(self, ui);
-         }
-@@ -561,19 +567,21 @@ impl VectorcraftApp {
-         // A selection move released over a panel ends before any panel sees the release (#2826).
-         canvas::release_over_panel(self, &ctx);
-         let t = theme::Tokens::get(&ctx);
-+        // HORIX Home covers everything below the app bar, as Photoshop's does.
-+        let home = self.ui.screen_mode < 3 && crate::horix_app_home::showing(self);
-         if self.ui.screen_mode < 2 {
-             chrome::app_bar(self, ui);
--            if self.ui.control_bar {
-+            if self.ui.control_bar && !home {
-                 chrome::control_bar(self, ui);
-             }
-         }
--        if self.ui.status_bar && self.ui.screen_mode < 3 {
-+        if self.ui.status_bar && self.ui.screen_mode < 3 && !home {
-             chrome::status_bar(self, ui);
-         }
--        if self.ui.help_bar && self.ui.screen_mode < 3 {
-+        if self.ui.help_bar && self.ui.screen_mode < 3 && !home {
-             chrome::hint_bar(self, ui);
-         }
--        if (self.ui.screen_mode >= 3 || (!self.ui.status_bar && !self.ui.help_bar))
-+        if (self.ui.screen_mode >= 3 || home || (!self.ui.status_bar && !self.ui.help_bar))
-             && !(self.ui.control_bar && self.ui.control_bar_bottom && self.ui.screen_mode < 2)
-         {
-             // Keeps the previous frame's value valid for menus drawn above, before the bars. A
-@@ -589,9 +597,9 @@ impl VectorcraftApp {
-         }
-         // Beside the canvas, docked Tools draws inside the canvas panel (`toolbar::show_beside_canvas`).
-         // So does Tools docked on the right, left of the panels.
--        if self.ui.toolbar && self.ui.screen_mode < 3 && ((!self.ui.tools_beside_canvas && !self.ui.toolbar_right) || self.ui.toolbar_pos.is_some()) {
-+        if self.ui.toolbar && self.ui.screen_mode < 3 && !home && ((!self.ui.tools_beside_canvas && !self.ui.toolbar_right) || self.ui.toolbar_pos.is_some()) {
-             toolbar::show(self, ui);
--        } else if !self.ui.toolbar && self.ui.screen_mode < 3 && self.ui.tab_hid.is_none() {
-+        } else if !self.ui.toolbar && self.ui.screen_mode < 3 && self.ui.tab_hid.is_none() && !home {
-             // Window › Tools hides the Tools panel alone; Tab hides the toolbars made with New
-             // Toolbar too.
-             toolbar::show_custom(self, ui.ctx());
-diff --git a/crates/ui-egui/src/brand.rs b/crates/ui-egui/src/brand.rs
-index a6229d0..9c20bf1 100644
---- a/crates/ui-egui/src/brand.rs
-+++ b/crates/ui-egui/src/brand.rs
-@@ -19,7 +19,7 @@ fn decode() -> egui::ColorImage {
- }
- 
- /// The icon texture, uploaded on first use and kept in the context.
--fn texture(ctx: &Context) -> TextureHandle {
-+pub(crate) fn texture(ctx: &Context) -> TextureHandle {
-     let id = Id::unique("vectorcraft-brand-mark");
-     if let Some(tex) = ctx.data(|d| d.get_temp::<TextureHandle>(id)) {
-         return tex;
 diff --git a/crates/ui-egui/src/canvas.rs b/crates/ui-egui/src/canvas.rs
-index 50136f1..b88c7cb 100644
+index 22aca0f..80a50bb 100644
 --- a/crates/ui-egui/src/canvas.rs
 +++ b/crates/ui-egui/src/canvas.rs
-@@ -54,6 +54,7 @@ use grid::{LineLook, PIXEL_GRID, PIXEL_GRID_ZOOM, checker, clip_segment, grid, r
- pub(crate) use grid::{RulerScale, checker_texture, ruler_label, ruler_origin_dragging};
- #[cfg(test)]
- pub(crate) use grid::{TRANSPARENCY_GRID, vertical_label_height};
+@@ -54,6 +54,7 @@ pub(crate) use accessibility::SelectionDescription;
+ pub(crate) use artboards::{shows_transparency_grid, transparency_grid_preview};
+ pub use cursor::{HOVER_STILL_SECS, STILL_SECS, ViewKey};
+ pub use fill::Fill;
 +#[allow(unused_imports)] // HORIX Home replaced it (horix_app_home.rs).
  use home::home;
- use input::handle_input;
- use outline::KEY_OUTLINE;
-@@ -240,10 +241,10 @@ pub fn show(app: &mut VectorcraftApp, ui: &mut Ui) {
-     if app.ui.home.is_some_and(|k| k != crate::menus::home_key(app)) {
-         app.ui.home = None;
-     }
--    if crate::menus::home_showing(app) {
--        // No IME owner this pass (`ime_caret_rect` stays None): the end-of-pass observation marks
--        // the context absent and keeps any marked text as typed.
+ pub use panes::{Layout as TileLayout, Panes};
+ pub(crate) use panes::{consolidate, pane, tile, tiled_area};
+@@ -104,7 +105,7 @@ pub(crate) fn canvas_id(win: Win) -> egui::Id {
+     egui::Id::unique("Document").with(win)
+ }
+ 
+-/// Paint the current window's document canvas, or the Home screen, or an empty window.
++/// Paint the current window's document canvas, or HORIX Home, or an empty window.
+ pub(crate) fn show(app: &mut VectorcraftApp, ui: &mut Ui) {
+     // A press in the frame that ends a stale pick is the pick's, not the restored tool's, whichever of the frame's
+     // passes the tool host gives it in.
+@@ -121,7 +122,7 @@ pub(crate) fn show(app: &mut VectorcraftApp, ui: &mut Ui) {
+     if crate::menus::home_showing(app) {
+         // No type editor shows to lose the keys: the marked text stays as typed.
+         crate::type_editing::keep_marked_text(app);
 -        home(app, ui, full);
-+    if crate::horix_app_home::showing(app) {
-+        // HORIX Home is drawn over the window instead (horix_app_home.rs). No IME owner this pass
-+        // (`ime_caret_rect` stays None): the end-of-pass observation marks the context absent and
-+        // keeps any marked text as typed.
++        crate::horix_app_home::show(app, ui);
          return;
      }
-     if app.session.active().is_none() {
+     // A document opened straight through the session has no view yet.
 diff --git a/crates/ui-egui/src/canvas/home.rs b/crates/ui-egui/src/canvas/home.rs
-index b150dfd..5597887 100644
+index 5f6cfda..979a2c7 100644
 --- a/crates/ui-egui/src/canvas/home.rs
 +++ b/crates/ui-egui/src/canvas/home.rs
-@@ -1,6 +1,7 @@
- use super::{CornerRadius, Tokens, Ui, VectorcraftApp, json, theme, vec2, widgets};
- 
- /// The Home screen (`app.home`; with no document open, unless its preference is off).
-+#[allow(dead_code)] // HORIX Home replaced it (horix_app_home.rs).
- pub(super) fn home(app: &mut VectorcraftApp, ui: &mut Ui, rect: egui::Rect) {
-     let t = Tokens::get(ui.ctx());
-     ui.painter().rect_filled(rect, 0.0, t.panel_darker);
+@@ -1,3 +1,5 @@
++#![allow(dead_code)] // HORIX Home replaced this screen (horix_app_home.rs).
++
+ use craft::behavior::{ColumnWidth, IconId};
+ use craft::i18n::WordSet as _;
+ use craft::ui::buttons::{Link, LinkLook};
 diff --git a/crates/ui-egui/src/chrome.rs b/crates/ui-egui/src/chrome.rs
-index d5bd129..909c1de 100644
+index bc52191..074e2c8 100644
 --- a/crates/ui-egui/src/chrome.rs
 +++ b/crates/ui-egui/src/chrome.rs
-@@ -64,9 +64,9 @@ pub fn app_bar(app: &mut VectorcraftApp, ui: &mut Ui) {
-                 crate::brand::paint_mark(ui, r);
-                 ui.add_space(6.0);
-             }
--            let on_home = menus::home_showing(app);
-+            let on_home = crate::horix_app_home::showing(app);
-             if widgets::icon_button(ui, "house", tl!("Home"), on_home, 20.0).clicked() {
--                app.run("app.home", json!({})).ok();
-+                crate::horix_app_home::toggle(app);
-             }
-             ui.add_space(2.0);
-             // With the macOS menu bar the menus are at the top of the screen instead.
+@@ -106,11 +106,11 @@ fn leading(ui: &mut Ui, app: &mut VectorcraftApp) {
+     // The title bar's Home has no rule after it, as an options bar's `BarHome` does. It is a small control: its square
+     // and glyph take the small sizes (`size.control.sm`, `size.icon.glyph_sm`).
+     ToggleButton::new(tl!("Home"), Bind::bound(&mut home)).icon(IconSpec::svg(IconId::new("home"))).icon_only().size(ControlSize::Sm).show(ui);
+-    // A second click returns to the active document; with no document open the Home screen stays.
++    // A second click returns to the active document, or with none open to the empty workspace (HORIX Home).
+     if home && !before {
+         app.run("app.home", json!({})).ok();
+-    } else if !home && before && app.session.active().is_some() {
+-        app.ui.home = None;
++    } else if !home && before {
++        crate::horix_app_home::leave(app);
+     }
+     // With the macOS menu bar the menus are at the top of the screen instead. General › Alt Key Selects the Menu Bar
+     // decides whether a lone Alt and Alt with a letter reach this bar; F10 and clicks reach it either way.
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 1ec1cc1..f076197 100644
+index 1ff6c52..be1eb1a 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
-@@ -24,6 +24,9 @@ macro_rules! tl {
- 
- pub mod addons;
- pub mod background;
+@@ -54,6 +54,9 @@ mod frame_rate;
+ mod free_transform;
+ pub mod graphics;
+ pub mod hang_beacon;
 +/// HORIX Home (shared by the HORIX family) and Horix Vectors' use of it.
 +pub mod horix_app_home;
 +pub mod horix_home;
- mod brand;
- pub mod canvas;
- pub mod chrome;
+ pub mod i18n;
+ pub mod icon_data;
+ pub mod icons;
+diff --git a/crates/ui-egui/src/menus/model.rs b/crates/ui-egui/src/menus/model.rs
+index 0456be7..1680b7c 100644
+--- a/crates/ui-egui/src/menus/model.rs
++++ b/crates/ui-egui/src/menus/model.rs
+@@ -95,7 +95,10 @@ pub(crate) fn home_key(app: &VectorcraftApp) -> (Option<u64>, usize) {
+ /// and Preferences › General › Show The Home Screen When No Documents Are Open is on (#394). Off,
+ /// an app with no document shows an empty window, and the Home button still opens the screen.
+ pub(crate) fn home_showing(app: &VectorcraftApp) -> bool {
+-    app.ui.home == Some(home_key(app)) || (app.session.active().is_none() && app.session.prefs.show_home_screen)
++    // HORIX: Home left for the empty workspace (its Workspace button, the Home button) stays away until the documents
++    // change or the Home button is pressed.
++    let key = home_key(app);
++    app.ui.home == Some(key) || (app.session.active().is_none() && app.session.prefs.show_home_screen && app.dock_rt.home_left != Some(key))
+ }
+ 
+ /// A label the layout writes itself, in the UI language: `{app}` is filled in before the lookup
 diff --git a/crates/ui-egui/src/panel_docking.rs b/crates/ui-egui/src/panel_docking.rs
-index 5d60d15..8ef8f12 100644
+index 49e5f7f..7786223 100644
 --- a/crates/ui-egui/src/panel_docking.rs
 +++ b/crates/ui-egui/src/panel_docking.rs
-@@ -1165,7 +1165,8 @@ pub(crate) fn show(app: &mut VectorcraftApp, ui: &mut egui::Ui) {
+@@ -91,6 +91,8 @@ pub(crate) struct Runtime {
+     rails: Tracked<BTreeSet<PanelKey>>,
+     /// The panels kept when Home hides the floating Tools palette.
+     home_panels: Option<Tracked<BTreeSet<PanelKey>>>,
++    /// HORIX Home: the documents (`menus::home_key`) when the person left it for the workspace.
++    pub(crate) home_left: Option<(Option<u64>, usize)>,
+     /// What each tool rail of the layout reads across passes, by its panel.
+     pub(crate) rail_models: HashMap<String, crate::toolbar::RailModel>,
+     /// Automatic tool strip closures requested during the dock pass.
+@@ -766,10 +768,20 @@ fn show_panel(app: &mut VectorcraftApp, params: &Value) -> Result<Value, String>
+     place_panel(app, panel)
+ }
+ 
++/// Leave HORIX Home, which covers every panel, for a panel a command shows. False with Home not showing.
++fn leave_home(app: &mut VectorcraftApp) -> bool {
++    let home = crate::menus::home_showing(app);
++    if home {
++        crate::horix_app_home::leave(app);
++    }
++    home
++}
++
+ /// [`show_panel`] for a known panel, in any screen mode.
+ fn place_panel(app: &mut VectorcraftApp, panel: &str) -> Result<Value, String> {
+     check_panel_reveal(app, panel)?;
+-    let was_visible = visible(app, panel);
++    // HORIX Home covers every panel: a command that shows one (Help, Learn, the Window menu) leaves Home for it.
++    let was_visible = !leave_home(app) && visible(app, panel);
+     show_panels(app);
+     let id = panel.to_owned();
+     let layout = layout_of(&app.ui);
+@@ -903,6 +915,7 @@ pub(crate) fn flyout_tab(layout: &Layout<String>, panel: &str) -> Option<String>
+ /// panel comes to the front of its group and shows when the mode ends.
+ pub(crate) fn reveal_panel(app: &mut VectorcraftApp, panel: &str) -> Result<Value, String> {
+     if visible(app, panel) {
++        leave_home(app);
+         if flyout_tab(layout_of(&app.ui), panel).is_some_and(|front| front != panel) {
+             let ctx = app.ui_ctx.clone();
+             apply(app, ctx.as_ref(), vec![Action::activate(panel.to_owned())])?;
+@@ -1910,6 +1923,9 @@ pub(crate) fn window_viewport(app: &VectorcraftApp, panel: &str) -> Option<egui:
+ /// A changed screen mode or queued chrome toggle needs a shell pass before its visibility can be read.
+ pub(crate) fn floating_window_shown(app: &VectorcraftApp, panel: &str) -> Option<bool> {
+     let Some(window) = floating_window(layout_of(&app.ui), panel) else { return Some(false) };
++    if crate::menus::home_showing(app) {
++        return Some(false);
++    }
+     // Home hides the floating Tools palette without closing its saved layout entry. A
+     // floating group can share that viewport with other panels, which remain visible.
+     if home_hides_floating_tools(app) && window.panels().any(|window_panel| window_panel == "tools") {
+@@ -1997,7 +2013,8 @@ pub(crate) fn show(app: &mut VectorcraftApp, ui: &mut egui::Ui, shell: Option<&S
+     // Home leaves a floating Tools palette out of the frame without changing its saved placement.
+     // Shift+Tab can still restrict the other visible panels to rails.
+     let mut home_panels = app.dock_rt.home_panels.take();
+-    let hide = if presenting {
++    // HORIX Home covers the window below the top bar: no rail or panel beside it, docked or floating.
++    let hide = if presenting || crate::menus::home_showing(app) {
+         HidePanels::All
+     } else if home_hides_floating_tools(app) {
+         let kept = workspace
+diff --git a/crates/ui-egui/src/panels/learn.rs b/crates/ui-egui/src/panels/learn.rs
+index 778f948..b7de19c 100644
+--- a/crates/ui-egui/src/panels/learn.rs
++++ b/crates/ui-egui/src/panels/learn.rs
+@@ -385,7 +385,8 @@ pub(crate) fn visible(app: &VectorcraftApp) -> bool {
+ /// Window › Learn does → whether it shows ([`visible`]).
+ /// Showing it also shows a hidden dock; in a full screen mode it makes the panel the front one.
+ fn toggle(app: &mut VectorcraftApp, p: &Value) -> Result<Value, String> {
+-    let shown = visible(app);
++    // HORIX Home covers the panel: from there the command shows it.
++    let shown = visible(app) && !crate::menus::home_showing(app);
+     let show = crate::menus::opt_bool(p, "show")?.unwrap_or(!shown);
+     if show && !shown {
+         crate::panel_docking::reveal_panel(app, ID)?;
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+index 1a29f97..dc8dfc6 100644
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -831,6 +831,10 @@ impl VectorcraftApp {
+         if self.ui.home.is_some_and(|key| key != menus::home_key(self)) {
+             self.ui.home = None;
+         }
++        // HORIX: and Home comes back by itself once the documents it was left for have changed.
++        if self.dock_rt.home_left.is_some_and(|key| key != menus::home_key(self)) {
++            self.dock_rt.home_left = None;
++        }
      }
-     // Tab and Shift+Tab (`window.dock`, `window.panels`) and the full screen modes hide the panels;
-     // the canvas stays.
--    if !app.ui.dock || app.ui.screen_mode >= 3 {
-+    // HORIX Home covers the window below the app bar: no panels beside it (horix_app_home.rs).
-+    if !app.ui.dock || app.ui.screen_mode >= 3 || crate::horix_app_home::showing(app) {
-         dock = dock.hide_panels(HidePanels::All);
-     }
-     if let Some(panel) = app.dock_rt.raise.take() {
+ 
+     /// The canvas panel's body: the document tabs, then the canvas (a pane for each document while
+@@ -840,18 +844,22 @@ impl VectorcraftApp {
+         self.clear_stale_home();
+         let opening = !self.opening.pending.is_empty();
+         let presenting = self.ui.presenting();
++        let home = menus::home_showing(self);
+         let large_tabs = self.session.prefs.large_tabs;
+         // The tab strip and the document are two closures of one panel: they take the app in
+         // turn, and a borrow that fails (a closure re-entered) skips its part.
+         let app = std::cell::RefCell::new(self);
+-        CanvasPanel::new()
++        let panel = CanvasPanel::new()
+             .opening(opening)
+             .large_tabs(large_tabs)
+             .tabs(|ui, _cx| {
+                 if !presenting && let Ok(mut app) = app.try_borrow_mut() {
+                     chrome::doc_tabs(&mut app, ui);
+                 }
+-            })
++            });
++        // HORIX Home covers the document tabs too: a panel without them keeps no room for the strip.
++        let panel = if home { CanvasPanel::new() } else { panel };
++        panel
+             .show(ui, |ui, _cx| {
+                 let Ok(mut app) = app.try_borrow_mut() else { return };
+                 let app: &mut VectorcraftApp = &mut app;
+@@ -972,10 +980,14 @@ impl VectorcraftApp {
+         let mut control_bar_place = chrome::control_bar_place(&self.ui);
+         // PLAN: assumed `chrome::window_title(&VectorcraftApp) -> String` (shell-01 A1 names the call, no row gives its signature; shell-w9).
+         let window_title = chrome::window_title(self);
++        // HORIX Home covers the window below the top bar (horix_app_home.rs): the bars give their room, and
++        // `panel_docking::show` hides the rails and panels, so the canvas's place is all of it.
++        self.clear_stale_home();
++        let home = menus::home_showing(self);
+         let shell = AppShell::new(WindowKey::main())
+             .title_bar_if(true, |app| chrome::title_version(app, &ctx), chrome::app_bar)
+             .options_bar(
+-                self.ui.control_bar,
++                self.ui.control_bar && !home,
+                 |app| chrome::control_version(app, &ctx),
+                 |ui, _cx, app: &mut VectorcraftApp| {
+                     chrome::control_bar(app, ui);
+@@ -983,14 +995,14 @@ impl VectorcraftApp {
+             )
+             .options_place(Bind::bound(&mut control_bar_place))
+             .status(
+-                self.ui.status_bar,
++                self.ui.status_bar && !home,
+                 |app| chrome::status_version(app, &ctx),
+                 |ui, _cx, app: &mut VectorcraftApp| {
+                     chrome::status_bar(app, ui);
+                 },
+             )
+             .bottom(
+-                Slot::new(chrome::HINT_SLOT).visible(self.ui.help_bar),
++                Slot::new(chrome::HINT_SLOT).visible(self.ui.help_bar && !home),
+                 |app| chrome::hint_version(app, &ctx),
+                 |ui, _cx, app: &mut VectorcraftApp| {
+                     chrome::hint_bar(app, ui);

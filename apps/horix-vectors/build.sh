@@ -2,14 +2,14 @@
 # Build Horix Vectors (rebranded VectorCraft) for the web and zip it for hosting.
 #
 # Usage: apps/horix-vectors/build.sh [vectorcraft-source.tar.gz]
-#   default source: archive/vectorcraft/vectorcraft-source-0.24.1.tar.gz
+#   default source: archive/vectorcraft/vectorcraft-source-0.27.0.tar.gz
 # Needs: Rust >= 1.95 with the wasm32-unknown-unknown target, trunk, python3, zip, git (craft-fonts).
 # Output: deploy/horix-vectors/horix-vectors-<version>-web.zip (a static site; any URL path works).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
-SRC_TGZ="${1:-$REPO/archive/vectorcraft/vectorcraft-source-0.24.1.tar.gz}"
+SRC_TGZ="${1:-$REPO/archive/vectorcraft/vectorcraft-source-0.27.0.tar.gz}"
 WORK="${HORIX_VECTORS_WORK:-$REPO/.horix-build/vectors}"
 OUT="$REPO/deploy/horix-vectors"
 
@@ -32,7 +32,14 @@ for d in $(sed -n 's/^[^#][^|]*|[^|]*| *fonts\/\([^/]*\)\/.*/\1/p' "$WEB_FONTS/f
 done
 export CRAFT_FONTS_DIR="$WEB_FONTS"
 
+"$HERE/../horix-common/pinned-rust.sh" "$WORK/src" wasm32-unknown-unknown
 (cd "$WORK/src/apps/vectorcraft-web" && CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$WORK/target}" trunk build --release)
+
+# The faces the page fetches (Noto Sans Arabic draws the Arabic interface): fonts/<hash>/ and
+# fonts/ui/<family>/.
+for d in "$WORK/src/dist/web/fonts" "$WORK/src/dist/web/fonts/ui"; do
+  find "$d" -maxdepth 2 -name 'NotoSansArabic*' 2>/dev/null | grep -q . || { echo "error: no Noto Sans Arabic in $d" >&2; exit 1; }
+done
 
 SITE="$WORK/site/horix-vectors"
 mkdir -p "$SITE"

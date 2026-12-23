@@ -11,9 +11,7 @@ What it changes (UI only; licence files are kept as the licences require):
   - App name "PhotoCraft" -> "HORIX" in every user-visible string and translation.
   - Removes the ArtCraft Discord, website and GitHub links; Help/start-screen links go to Saber.
   - HORIX logo (apps/sg-ps/brand/) on the start screen, About dialog, loading screen and browser tab.
-  - HORIX colour theme (Horus Ink, Graphite, Horix Red, Vision Amber) as the default theme.
-  - Barlow Condensed ExtraBold as the display face for headlines (brand guide: condensed grotesk).
-  - Full tool options bar in every theme (upstream shows it only in the Pro themes).
+  - HORIX colour theme as the default theme (Horus Ink, Graphite, Horix Red, Vision Amber).
   - Select Subject: spatial prior around the salient mass (see segeval/), fewer leaks into busy
     backgrounds.
   - Web build output renamed to sg-ps-*.js / sg-ps-*_bg.wasm.
@@ -73,14 +71,15 @@ fn download_icon(size: f32, color: egui::Color32) -> egui::Image<'static> {
 }
 
 /// HORIX (web only): "Windows and Mac versions" in the title bar, to the download page.
-pub fn desktop_title_button(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
-    if !cfg!(target_arch = "wasm32") {
-        return;
-    }
+/// `mid` is the middle of the bar, which the button centres on. Whether it was clicked.
+pub fn desktop_title_button(ui: &mut egui::Ui, mid: f32) -> bool {
     let t = crate::theme::Tokens::get(ui.ctx());
     let (icon, text_h, pad, gap) = (14.0, 13.0, 9.0, 6.0);
     let text_w = text_h * DL_SHORT_ASPECT;
-    let (rect, r) = ui.allocate_exact_size(egui::vec2(pad + icon + gap + text_w + pad, 24.0), egui::Sense::click());
+    // The bar lays its end out from the top: room down to the same distance below the middle.
+    let room = (2.0 * (mid - ui.cursor().top())).clamp(24.0, 48.0);
+    let (rect, r) = ui.allocate_exact_size(egui::vec2(pad + icon + gap + text_w + pad, room), egui::Sense::click());
+    let rect = egui::Rect::from_center_size(rect.center(), egui::vec2(rect.width(), 24.0));
     let r = r.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(DOWNLOAD);
     let color = if r.hovered() { t.accent } else { t.text_dim };
     if r.hovered() {
@@ -91,33 +90,7 @@ pub fn desktop_title_button(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
     download_icon(icon, color).paint_at(ui, egui::Rect::from_min_size(egui::pos2(rect.left() + pad, y - icon / 2.0), egui::vec2(icon, icon)));
     arabic("bytes://dl-short.svg", include_bytes!("dl_short.svg"), DL_SHORT_ASPECT, text_h, color)
         .paint_at(ui, egui::Rect::from_min_size(egui::pos2(rect.left() + pad + icon + gap, y - text_h / 2.0), egui::vec2(text_w, text_h)));
-    if r.clicked() {
-        open(app, ui.ctx(), DOWNLOAD);
-    }
-}
-
-/// HORIX (web only): the start screen's way to the Windows / macOS apps.
-pub fn desktop_cta(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
-    if !cfg!(target_arch = "wasm32") {
-        return;
-    }
-    let t = crate::theme::Tokens::get(ui.ctx());
-    ui.add_space(14.0);
-    let (icon, text_h, gap) = (16.0, 16.0, 8.0);
-    let text_w = text_h * DL_CTA_ASPECT;
-    let (rect, r) = ui.allocate_exact_size(egui::vec2(text_w + icon + gap + 40.0, 36.0), egui::Sense::click());
-    let r = r.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(DOWNLOAD);
-    let (fill, stroke) = if r.hovered() { (t.accent_soft, t.accent) } else { (egui::Color32::TRANSPARENT, t.accent_border) };
-    ui.painter().rect_filled(rect, t.radius, fill);
-    ui.painter().rect_stroke(rect, t.radius, egui::Stroke::new(1.0, stroke), egui::StrokeKind::Inside);
-    let x = rect.center().x - (icon + gap + text_w) / 2.0;
-    let y = rect.center().y;
-    download_icon(icon, t.accent).paint_at(ui, egui::Rect::from_min_size(egui::pos2(x, y - icon / 2.0), egui::vec2(icon, icon)));
-    arabic("bytes://dl-cta.svg", include_bytes!("dl_cta.svg"), DL_CTA_ASPECT, text_h, t.text)
-        .paint_at(ui, egui::Rect::from_min_size(egui::pos2(x + icon + gap, y - text_h / 2.0), egui::vec2(text_w, text_h)));
-    if r.clicked() {
-        open(app, ui.ctx(), DOWNLOAD);
-    }
+    r.clicked()
 }
 
 """
@@ -127,112 +100,88 @@ def links(root: Path) -> None:
         ('pub const DISCORD: &str = "https://discord.gg/artcraft";', f'pub const DISCORD: &str = "{FACEBOOK}";\npub const CONTACT: &str = "{WHATSAPP}";\npub const DOWNLOAD: &str = "{DOWNLOADS_PAGE}";'),
         ('pub const ARTCRAFT_WEBSITE: &str = "https://getartcraft.com";', f'pub const ARTCRAFT_WEBSITE: &str = "{SABER_SITE}";'),
         ('pub const APP_PAGE: &str = "https://getartcraft.com/apps/photocraft";', f'pub const APP_PAGE: &str = "{APP_SITE}";'),
+        ('pub const TUTORIALS: &str = "https://getartcraft.com/tutorials";', f'pub const TUTORIALS: &str = "{SABER_SITE}";'),
         ('pub const GITHUB: &str = "https://github.com/storytold/photocraft";', f'pub const GITHUB: &str = "{SABER_SITE}";'),
         ('pub const ISSUES: &str = "https://github.com/storytold/photocraft/issues";', f'pub const ISSUES: &str = "{SABER_SITE}";'),
         (
             '&[("help.discord", DISCORD), ("help.website", APP_PAGE), ("help.artcraftWebsite", ARTCRAFT_WEBSITE), ("help.github", GITHUB), ("help.reportIssue", ISSUES)];',
             '&[("help.discord", DISCORD), ("help.contact", CONTACT), ("help.download", DOWNLOAD), ("help.website", APP_PAGE)];',
         ),
+        ("//! bar all open these. URLs follow the crafting-app pattern (`getartcraft.com/apps/<app>`,\n//! `github.com/storytold/<app>`).",
+         "//! bar all open these."),
+    ])
+    # PhotoCraft 0.24 draws About with the shared framework's dialog, from this data. Its links row
+    # is HORIX's site and Saber Group's; the community button is the Facebook page.
+    edit(root, "crates/ui-egui/src/dialogs/credits.rs", [
+        ("""        AboutLink::new(tl!("PhotoCraft website"), crate::links::APP_PAGE),
+        AboutLink::new(tl!("GitHub"), crate::links::GITHUB),
+        AboutLink::new(tl!("ArtCraft"), crate::links::ARTCRAFT_WEBSITE),
+""", f"""        AboutLink::new(tl!("{APP_NAME}"), crate::links::APP_PAGE),
+        AboutLink::new(tl!("sabergroupacademy.com"), crate::links::ARTCRAFT_WEBSITE),
+"""),
         ('tl!("Join us on Discord")', 'tl!("Saber Group Academy")'),
-        (
-            'let links = [(tl!("PhotoCraft website"), APP_PAGE), (tl!("GitHub"), GITHUB), (tl!("ArtCraft"), ARTCRAFT_WEBSITE)];',
-            f'let links = [(tl!("{APP_NAME}"), APP_PAGE), (tl!("sabergroupacademy.com"), ARTCRAFT_WEBSITE)];',
-        ),
-        ("+ 2.0 * ui.painter().layout_no_wrap(sep.into()", "+ (links.len() - 1) as f32 * ui.painter().layout_no_wrap(sep.into()"),
+        ('tl!("PhotoCraft — an open-source, native image editor written in Rust.")',
+         'tl!("PhotoCraft — the visionary AI editor by Saber Group.")'),
+        ('.built_with("egui · wgpu · photocraft-engine")',
+         '.mark(AboutImage::svg("HORIX", include_bytes!("../horix_symbol.svg").as_slice()))\n'
+         '        .built_with(tl!("Built on open-source software. Required licence texts are included in the app."))'),
+        ("use craft::ui::patterns::form_dialogs::{AboutInfo, AboutLink,",
+         "use craft::ui::patterns::form_dialogs::{AboutImage, AboutInfo, AboutLicense, AboutLink,"),
+        # The licence texts the app must carry, in the dialog's own Licenses tab (desktop() writes the file).
+        ("HostedAbout::new(about_info(app), credits()).tab(tab);",
+         'HostedAbout::new(about_info(app), credits()).licenses([AboutLicense::new("HORIX", include_str!("../horix_licenses.txt"))]).tab(tab);'),
     ])
 
 
 def menus(root: Path) -> None:
-    # PhotoCraft 0.15 keeps the menu command table in the engine (shell_commands.rs).
-    edit(root, "crates/engine/src/shell_commands.rs", [
+    # PhotoCraft 0.24 keeps the menu command table in engine-core (shell_commands.rs). The Window >
+    # Appearance menu lists the themes from theme.rs, see theme().
+    edit(root, "crates/engine-core/src/shell_commands.rs", [
         ('("help.discord", "Join the ArtCraft Discord…", &["Help"], None),', '("help.discord", "Saber Group Academy on Facebook", &["Help"], None),\n    ("help.contact", "Contact Us: Courses & Services…", &["Help"], None),\n    ("help.download", "Download the Desktop App (Windows / Mac)…", &["Help"], None),'),
         ('("help.website", "PhotoCraft Website", &["Help"], None),', f'("help.website", "{APP_NAME} Website", &["Help"], None),'),
-        # The legacy Studio shell hides or simplifies several panels.  Keep its enum for loading
-        # old preference files, but do not expose it as a user-selectable theme.
-        ('    ("window.theme.studio", "Studio", &["Window", "Theme", "Dark Theme"], None),\n', ""),
         ('    ("help.artcraftWebsite", "ArtCraft Website", &["Help"], None),\n', ""),
         ('    ("help.github", "PhotoCraft on GitHub", &["Help"], None),\n', ""),
         ('    ("help.reportIssue", "Report an Issue…", &["Help"], None),\n', ""),
-        ('("window.theme.pro", "Pro", &["Window", "Theme", "Dark Theme"], None),', '("window.theme.pro", "HORIX", &["Window", "Theme", "Dark Theme"], None),'),
     ])
 
 
 def title_bar(root: Path) -> None:
-    # Upstream dropped its title-bar Discord button (0.10); in the browser HORIX puts a
-    # "desktop apps" button in that spot, shown while the bar has room for it.
-    # PhotoCraft 0.20 moved the title bar to panels/title_bar.rs.
+    # In the browser HORIX puts a "desktop apps" button at the far end of the title bar (upstream
+    # leaves that slot empty), shown while the bar has room for it.
     edit(root, "crates/ui-egui/src/panels/title_bar.rs", [
-        ("""                    if rtl { ui.min_rect().right() } else { ui.min_rect().left() }
-                };
-                free = if rtl""", """                    // HORIX (web): the Windows / macOS apps, one click away while the bar has room.
-                    if ui.available_width() >= DESKTOP_ROOM {
-                        crate::links::desktop_title_button(app, ui);
-                    }
-                    if rtl { ui.min_rect().right() } else { ui.min_rect().left() }
-                };
-                free = if rtl"""),
-        ("const TITLE_GAP: f32 = 16.0;\n",
-         "const TITLE_GAP: f32 = 16.0;\n/// HORIX: free room the title bar needs after its other controls for the desktop-apps button.\nconst DESKTOP_ROOM: f32 = 120.0;\n"),
+        ("    let title = title_text(app);\n    let out = TitleBar::new().show_titled(\n",
+         "    let title = title_text(app);\n"
+         "    let mut download = false;\n"
+         "    let out = TitleBar::new().show_titled(\n"),
+        ("        |_, _| {},\n    );\n",
+         "        // HORIX (web): the Windows / macOS apps, one click away while the bar has room.\n"
+         "        |ui, cx| {\n"
+         "            if cfg!(target_arch = \"wasm32\") && ui.available_width() >= DESKTOP_ROOM {\n"
+         "                download = crate::links::desktop_title_button(ui, cx.rect.center().y);\n"
+         "            }\n"
+         "        },\n"
+         "    );\n"
+         "    if download {\n"
+         "        crate::links::open(app, ui.ctx(), crate::links::DOWNLOAD);\n"
+         "    }\n"),
+        ("// ----------------------------------------------------------------------------- title bar\n",
+         "// ----------------------------------------------------------------------------- title bar\n\n"
+         "/// HORIX: free room the title bar needs after its other controls for the desktop-apps button.\n"
+         "const DESKTOP_ROOM: f32 = 120.0;\n"),
     ])
 
 
 def logo(root: Path) -> None:
     assets = HERE / "assets"
     shutil.copyfile(assets / "horix-symbol.svg", root / "crates/ui-egui/src/horix_symbol.svg")
-    shutil.copyfile(assets / "horix-lockup.svg", root / "crates/ui-egui/src/horix_lockup.svg")
-    # Arabic lines of the start screen, pre-shaped (tools/arabic_svg.py): width / height of each.
-    aspect = {}
-    for name in ("soon-title", "soon-apps", "soon-cta", "dl-short", "dl-cta"):
-        svg = (assets / "text" / f"{name}.svg").read_text(encoding="utf-8")
-        _, _, w, h = (float(v) for v in re.search(r'viewBox="([^"]+)"', svg).group(1).split())
-        aspect[name] = w / h
-        shutil.copyfile(assets / "text" / f"{name}.svg", root / f"crates/ui-egui/src/{name.replace('-', '_')}.svg")
+    # The title bar button's Arabic label, pre-shaped (tools/arabic_svg.py): width / height.
+    svg = (assets / "text" / "dl-short.svg").read_text(encoding="utf-8")
+    _, _, w, h = (float(v) for v in re.search(r'viewBox="([^"]+)"', svg).group(1).split())
+    shutil.copyfile(assets / "text" / "dl-short.svg", root / "crates/ui-egui/src/dl_short.svg")
     edit(root, "crates/ui-egui/src/links.rs", [
-        ("pub fn url_for(", """/// SG - PS: "Contact us" (WhatsApp, courses and services), next to the Facebook button.
-pub fn contact_button(app: &mut PhotocraftApp, ui: &mut egui::Ui, min_width: f32) -> egui::Response {
-    let r = crate::widgets::secondary_button(ui, tl!("Contact us"), min_width).on_hover_text(tl!("Courses and services: chat with us on WhatsApp"));
-    if r.clicked() {
-        open(app, ui.ctx(), CONTACT);
-    }
-    r
-}
-
-/// HORIX: a waitlist request for `product` ("early": early access to the coming apps, or "general").
-/// In the browser the page shows its Arabic form; the desktop app opens the site with the form.
-pub static WAITLIST_REQUEST: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
-
-pub fn waitlist(app: &mut PhotocraftApp, ctx: &egui::Context, product: &str) {
-    if cfg!(target_arch = "wasm32") {
-        *WAITLIST_REQUEST.lock().unwrap_or_else(|e| e.into_inner()) = Some(product.to_string());
-        ctx.request_repaint();
-    } else {
-        let url = format!("{APP_PAGE}/?waitlist={}", product.replace(' ', ""));
-        open(app, ctx, &url);
-    }
-}
-
-/// HORIX: one line of Arabic, pre-shaped into white outlines (egui does not shape Arabic), tinted.
+        ("pub fn url_for(", f"const DL_SHORT_ASPECT: f32 = {w / h:.4f};\n\n" + DESKTOP_BUTTONS + """/// HORIX: one line of Arabic, pre-shaped into white outlines, tinted.
 fn arabic(uri: &'static str, bytes: &'static [u8], aspect: f32, height: f32, color: egui::Color32) -> egui::Image<'static> {
     egui::Image::from_bytes(uri, bytes).fit_to_exact_size(egui::vec2(height * aspect, height)).tint(color)
-}
-
-/// HORIX: the coming alternatives, announced on the start screen, with an early-access waitlist.
-pub fn coming_soon(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
-    let t = crate::theme::Tokens::get(ui.ctx());
-    ui.add(arabic("bytes://soon-title.svg", include_bytes!("soon_title.svg"), SOON_TITLE_ASPECT, 23.0, t.accent));
-    ui.add_space(3.0);
-    ui.add(arabic("bytes://soon-apps.svg", include_bytes!("soon_apps.svg"), SOON_APPS_ASPECT, 16.3, t.text_dim));
-    ui.add_space(10.0);
-    let (rect, r) = ui.allocate_exact_size(egui::vec2(190.0, 32.0), egui::Sense::click());
-    let r = r.on_hover_cursor(egui::CursorIcon::PointingHand);
-    let [cr, cg, cb, _] = t.primary_bg.to_array();
-    let fill = if r.hovered() { egui::Color32::from_rgb(cr.saturating_add(14), cg.saturating_add(14), cb.saturating_add(14)) } else { t.primary_bg };
-    ui.painter().rect_filled(rect, t.radius, fill);
-    arabic("bytes://soon-cta.svg", include_bytes!("soon_cta.svg"), SOON_CTA_ASPECT, 15.7, t.primary_text)
-        .paint_at(ui, egui::Rect::from_center_size(rect.center(), egui::vec2(15.7 * SOON_CTA_ASPECT, 15.7)));
-    if r.clicked() {
-        waitlist(app, ui.ctx(), "early");
-    }
 }
 
 /// The HORIX falcon symbol, `height` tall, rendered by the egui_extras SVG loader.
@@ -241,71 +190,72 @@ pub fn logo(height: f32) -> egui::Image<'static> {
         .fit_to_exact_size(egui::vec2(height * 1051.0 / 753.0, height))
 }
 
-/// The HORIX logo (falcon over the HORIX letters), `width` wide.
-pub fn lockup(width: f32) -> egui::Image<'static> {
-    egui::Image::from_bytes("bytes://horix-lockup.svg", include_bytes!("horix_lockup.svg").as_slice())
-        .fit_to_exact_size(egui::vec2(width, width * 1107.0 / 1334.0))
-}
-
 pub fn url_for("""),
     ])
-    consts = "".join(f"const {n.upper().replace('-', '_')}_ASPECT: f32 = {v:.4f};\n" for n, v in aspect.items())
-    edit(root, "crates/ui-egui/src/links.rs", [("/// HORIX: one line of Arabic", consts + "\n" + DESKTOP_BUTTONS + "/// HORIX: one line of Arabic")])
-    # PhotoCraft 0.21+ rebuilt the start screen (canvas/start_screen.rs: a rail with Learn / Website /
-    # Discord / GitHub, and the first-run drop area). HORIX shows its own Home instead (patches/
-    # 80-horix-home.diff), so this code is never drawn: it only has to compile and carry no
-    # ArtCraft / Discord links. The title and the drop hint are renamed with everything else.
+    # Upstream's own Home (canvas/start_screen.rs) is never drawn: HORIX shows its own (patches/
+    # 80-horix-home.diff). Its code only has to compile and carry no ArtCraft / Discord links.
     edit(root, "crates/ui-egui/src/canvas/start_screen.rs", [
-        ("""    render_rail_link(app, ui, rail_w, tl!("Discord"), "message-square", crate::links::DISCORD);
-    render_rail_link(app, ui, rail_w, tl!("GitHub"), "link-2", crate::links::GITHUB);""",
-         """    render_rail_link(app, ui, rail_w, tl!("Saber Group Academy"), "message-square", crate::links::DISCORD);"""),
-    ])
-    edit(root, "crates/ui-egui/src/dialogs.rs", [
-        ('ui.label(tl!("PhotoCraft — an open-source, native image editor written in Rust."));',
-         'ui.vertical_centered(|ui| ui.add(crate::links::logo(64.0)));\n'
-         '            ui.add_space(6.0);\n'
-         '            ui.label(tl!("PhotoCraft — the visionary AI editor by Saber Group."));'),
-        ('ui.weak("egui · wgpu · photocraft-engine");',
-         'ui.weak("Built on open-source software (MIT / Apache-2.0). Licence texts ship with the app.");'),
+        ("fn footer_links() -> [StartLink; 3] {", "fn footer_links() -> [StartLink; 2] {"),
+        ("""        StartLink::url(tl!("Discord"), Some(IconId::new("note")), crate::links::DISCORD),
+        StartLink::url(tl!("GitHub"), Some(IconId::new("link_layers")), crate::links::GITHUB),
+""", """        StartLink::url(tl!("Saber Group Academy"), Some(IconId::new("note")), crate::links::DISCORD),
+"""),
     ])
 
 
 def theme(root: Path) -> None:
+    """HORIX's dark theme: PhotoCraft's complete Pro layout in HORIX's own colours, the default.
+
+    Since PhotoCraft 0.24 a theme is an id of the shared Craft framework, and it is drawn twice: the
+    app's own parts from `Tokens::for_palette` (theme.rs), the framework's widgets (title bar,
+    dialogs, menus, Preferences) from the framework's resolved tokens of the same id. So HORIX is a
+    theme of its own, `horix.dark`: a palette here, and the same colours as a framework theme file
+    (theme/horix-dark.json) the palette carries. Upstream's own themes stay as they are, except
+    Studio (Dark), whose colours HORIX took: it is not offered and old files that name it (or `pro`,
+    HORIX's name until 0.9) get HORIX."""
+    ui = root / "crates/ui-egui/src"
+    shutil.copyfile(HERE / "theme/horix-dark.json", ui / "theme/horix_dark.json")
+    shutil.copyfile(HERE / "theme/horix_appearance.rs", ui / "prefs/prefs_ui/horix_appearance.rs")
     rel = "crates/ui-egui/src/theme.rs"
     edit(root, rel, [
-        # HORIX uses the complete Pro shell, recoloured with the quieter Studio palette.  The
-        # legacy Studio shell remains deserializable for compatibility but is hidden and migrated.
-        ("    Pro,\n    /// Photoshop's default (second) interface brightness: #535353 panels, #282828 canvas (default).\n    #[default]\n    ProMedium,",
-         "    #[default]\n    Pro,\n    /// Photoshop's default (second) interface brightness: #535353 panels, #282828 canvas.\n    ProMedium,"),
-        ('ThemeKind::Pro => "Pro (Dark)",', 'ThemeKind::Pro => "HORIX (Dark)",'),
-        ('ThemeKind::Studio => "Studio (Dark)",', 'ThemeKind::Studio => "HORIX (Legacy)",'),
-        ('"pro" | "prodark" | "photoshop" | "dark" =>', '"pro" | "prodark" | "photoshop" | "dark" | "horix" | "horixpro" =>'),
-        ('"studio" | "studiodark" => Some(ThemeKind::Studio),', '"studio" | "studiodark" => Some(ThemeKind::Pro),'),
-        ('unwrap_or_else(|| Tokens::for_kind(ThemeKind::Studio))', 'unwrap_or_else(|| Tokens::for_kind(ThemeKind::Pro))'),
-    ])
-    # PhotoCraft 0.20 moved theme.rs's tests to theme/tests.rs.
-    edit(root, "crates/ui-egui/src/theme/tests.rs", [
-        ('assert_eq!(ThemeKind::from_name("studio"), Some(ThemeKind::Studio));',
-         'assert_eq!(ThemeKind::from_name("studio"), Some(ThemeKind::Pro));\n'
-         '    assert!(!ThemeKind::ALL.contains(&ThemeKind::Studio));'),
-    ])
-    # Studio leaves the selectable list (structural: the list length is upstream's to change).
-    path = root / rel
-    text = path.read_text(encoding="utf-8")
-    m = re.search(r"pub const ALL: \[ThemeKind; (\d+)\] = \[\n((?:        ThemeKind::\w+,\n)+)    \];", text)
-    if not m or "        ThemeKind::Studio,\n" not in m.group(2):
-        sys.exit("rebrand: theme.rs: ThemeKind::ALL list not found")
-    kinds = m.group(2).replace("        ThemeKind::Studio,\n", "")
-    text = text[:m.start()] + f"pub const ALL: [ThemeKind; {int(m.group(1)) - 1}] = [\n{kinds}    ];" + text[m.end():]
-    # The fully featured Pro shell gets the exact visual palette of the preferred Studio theme.
-    # Keep `pro: true`, plus opaque tab/row colours, because those drive the complete panel UI.
-    start = text.index("            ThemeKind::Pro => Tokens {")
-    end = text.index("            ThemeKind::Studio => Tokens {")
-    horix = """            ThemeKind::Pro => Tokens {
-                kind,
+        ("enum Palette {\n", "enum Palette {\n    /// HORIX: the Pro layout in HORIX's own colours (default).\n    Horix,\n"),
+        ("panels, #282828 canvas (default).", "panels, #282828 canvas."),
+        ("    const ALL: [Palette; 14] = [\n", "    const ALL: [Palette; 15] = [\n        Palette::Horix,\n"),
+        ("pub fn all() -> [AppTheme; 14] {", "pub fn all() -> [AppTheme; 15] {"),
+        ('            Palette::ProMedium => ("craft.artcraft", true),', '            Palette::Horix => (HORIX_ID, true),\n            Palette::ProMedium => ("craft.artcraft", true),'),
+        ('            Palette::Pro => "Pro (Dark)",', '            Palette::Horix => "HORIX (Dark)",\n            Palette::Pro => "Pro (Dark)",'),
+        # HORIX first in the Dark Theme row; Studio no longer offered.
+        ("[Palette::ProMedium, Palette::Pro, Palette::Studio, Palette::SolarizedDark,", "[Palette::Horix, Palette::ProMedium, Palette::Pro, Palette::SolarizedDark,"),
+        ("/// Photoshop's four interface brightnesses, darkest first.\n    const BRIGHTNESSES: [Palette; 4] = [Palette::Pro,",
+         "/// Photoshop's four interface brightnesses, darkest (HORIX) first.\n    const BRIGHTNESSES: [Palette; 4] = [Palette::Horix,"),
+        ("    /// The suite default, Pro (Medium Gray).\n    fn default() -> Self {\n        Self::from(Palette::ProMedium)",
+         "    /// HORIX.\n    fn default() -> Self {\n        Self::from(Palette::Horix)"),
+        ("tokens: Tokens::for_palette(palette), library: None }",
+         "tokens: Tokens::for_palette(palette), library: (palette == Palette::Horix).then(|| Arc::clone(horix_def())) }"),
+        ("palette_themes! {\n", "palette_themes! {\n    horix => Horix,\n"),
+        ("unwrap_or_else(|| AppTheme::studio().tokens())", "unwrap_or_else(|| Tokens::for_palette(Palette::Horix))"),
+        ("/// PhotoCraft's own palettes:", """/// HORIX's theme id: the Craft framework's own ids start with `craft.`.
+pub const HORIX_ID: &str = "horix.dark";
+
+/// HORIX's theme file, the framework's form of `Palette::Horix`.
+pub const HORIX_THEME: &[u8] = include_bytes!("theme/horix_dark.json");
+
+/// [`HORIX_THEME`] read once: the framework's widgets resolve their tokens from it.
+pub fn horix_def() -> &'static Arc<ThemeDef> {
+    static DEF: std::sync::LazyLock<Arc<ThemeDef>> = std::sync::LazyLock::new(|| {
+        Arc::new(craft::theme::format::parse(HORIX_THEME).map(|parsed| parsed.theme).unwrap_or_else(|errors| panic!("horix_dark.json: {errors:?}")))
+    });
+    &DEF
+}
+
+/// PhotoCraft's own palettes:"""),
+        ("    fn for_palette(kind: Palette) -> Self {\n        match kind {\n", """    fn for_palette(kind: Palette) -> Self {
+        match kind {
+            // The HORIX UI kit's colours; `pro` keeps the complete panel layout.
+            Palette::Horix => Tokens {
+                dark: kind.is_dark(),
                 chrome: Color32::from_rgb(20, 20, 21),
                 canvas: Color32::from_rgb(14, 14, 15),
-                canvas_dot: Color32::from_rgb(46, 46, 50),
                 dock: Color32::from_rgb(17, 17, 18),
                 card: Color32::from_rgb(26, 26, 28),
                 card_border: Color32::from_rgb(40, 40, 44),
@@ -333,7 +283,6 @@ def theme(root: Path) -> None:
                 radius_lg: 6.0,
                 bevel: false,
                 pro: true,
-                round_chips: false,
                 tab_strip: Color32::from_rgb(20, 20, 21),
                 row_selected: Color32::from_rgb(44, 44, 48),
                 histogram_bg: Color32::from_rgb(14, 14, 15),
@@ -342,82 +291,68 @@ def theme(root: Path) -> None:
                 caption_close_text: Color32::WHITE,
                 scrim: Color32::from_black_alpha(110),
             },
-"""
-    text = text[:start] + horix + text[end:]
-    path.write_text(text, encoding="utf-8")
-    # Display face for headlines: Barlow Condensed ExtraBold (OFL), falling back to Inter.
-    shutil.copyfile(HERE / "assets/fonts/BarlowCondensed-ExtraBold.ttf", root / "crates/ui-egui/src/horix_display.ttf")
-    edit(root, rel, [
-        ('    let mono = add(&mut fonts, "JetBrainsMono", photocraft_text::fonts::JETBRAINS_MONO_REGULAR.as_slice());\n',
-         '    let mono = add(&mut fonts, "JetBrainsMono", photocraft_text::fonts::JETBRAINS_MONO_REGULAR.as_slice());\n'
-         '    let display = add(&mut fonts, "HorixDisplay", include_bytes!("horix_display.ttf").as_slice());\n'),
-        ('for (fam, primary) in [("medium", medium), ("semibold", semibold)] {',
-         'for (fam, primary) in [("medium", medium), ("semibold", semibold), ("display", display)] {'),
-        ("pub fn mono(size: f32) -> FontId {",
-         "/// HORIX: the brand's display face (condensed, heavy) for headlines.\n"
-         "pub fn display(size: f32) -> FontId {\n    FontId::new(size, FontFamily::Name(\"display\".into()))\n}\n"
-         "pub fn mono(size: f32) -> FontId {"),
+"""),
     ])
-    # Preferences: HORIX (Pro) is the default dark theme; `studio` still loads (old files) but is
-    # no longer offered, and maps to HORIX.
-    prefs = "crates/engine/src/prefs.rs"
-    edit(root, prefs, [
-        ('SoftDark = "softDark", SoftLight = "softLight" } default ProMedium);', 'SoftDark = "softDark", SoftLight = "softLight" } default Pro);'),
-        ('BreezeDark = "breezeDark", SoftDark = "softDark" } default ProMedium);', 'BreezeDark = "breezeDark", SoftDark = "softDark" } default Pro);'),
-        ("            theme: Theme::ProMedium,", "            theme: Theme::Pro,"),
-        ("            dark_theme: DarkTheme::ProMedium,", "            dark_theme: DarkTheme::Pro,"),
-    ])
-    # PhotoCraft 0.20 moved the choice lists to prefs/validate.rs (a child module of prefs.rs).
-    edit(root, "crates/engine/src/prefs/validate.rs", [
-        ('        "interface.theme" => Theme::NAMES,', '        "interface.theme" => &super::HORIX_THEME_NAMES,'),
-        ('        "interface.darkTheme" => DarkTheme::NAMES,', '        "interface.darkTheme" => &super::HORIX_DARK_THEME_NAMES,'),
-        # (DarkTheme was imported for that line only.)
-        ("ColorPicker, DarkTheme, ExportLocation,", "ColorPicker, ExportLocation,"),
-    ])
-    path = root / prefs
-    text = path.read_text(encoding="utf-8")
-    for enum, const in (("Theme", "HORIX_THEME_NAMES"), ("DarkTheme", "HORIX_DARK_THEME_NAMES")):
-        m = re.search(rf"^choice!\({enum} \{{ (.*?) \}} default Pro\);$", text, re.M)
-        if not m:
-            sys.exit(f"rebrand: prefs.rs: choice!({enum} ...) not found")
-        names = [v for v in re.findall(r'= "(\w+)"', m.group(1)) if v != "studio"]
-        decl = f"\n// HORIX: `studio` remains deserializable for old files, but is no longer selectable.\nconst {const}: [&str; {len(names)}] = [{', '.join(repr(n).replace(chr(39), chr(34)) for n in names)}];"
-        text = text[:m.end()] + decl + text[m.end():]
-    path.write_text(text, encoding="utf-8")
-    edit(root, "crates/ui-egui/src/state.rs", [
-        ("            theme: crate::theme::ThemeKind::ProMedium,", "            theme: crate::theme::ThemeKind::Pro,"),
-    ])
-    # PhotoCraft 0.20: prefs/prefs_ui/appearance.rs.
-    edit(root, "crates/ui-egui/src/prefs/prefs_ui/appearance.rs", [
-        # Existing preferences can still contain `studio`: load it into the HORIX shell.
-        ("            DarkTheme::Studio => ThemeKind::Studio,", "            DarkTheme::Studio => ThemeKind::Pro,"),
-        # HORIX first in the Dark Theme list; Studio no longer offered.
-        ('    ("proMedium", ThemeKind::ProMedium),\n    ("pro", ThemeKind::Pro),\n    ("studio", ThemeKind::Studio),\n',
-         '    ("pro", ThemeKind::Pro),\n    ("proMedium", ThemeKind::ProMedium),\n'),
-    ])
+    edit(root, "crates/ui-egui/src/app/framework.rs", [
+        ('/// PhotoCraft\'s theme in the dark mode when nobody chose one: Pro (Medium Gray).\nconst DEFAULT_DARK: &str = "craft.artcraft";',
+         '/// The theme in the dark mode when nobody chose one: HORIX.\nconst DEFAULT_DARK: &str = crate::theme::HORIX_ID;'),
+        ("Pro (Medium Gray) in the dark\n/// mode,", "HORIX in the dark\n/// mode,"),
+        ("            suite: SuiteClient::memory(),", "            suite: horix_suite(),"),
+        # HORIX's palette carries a definition, so the fallback can't be told by having none.
+        ("            && shown.library().is_none()\n", "            && (shown.library().is_none() || default == crate::theme::HORIX_ID)\n"),
+        ("fn build_host(", """/// The theme selection: in memory, with HORIX's theme in its library. (HORIX's preferences hold the
+/// choice; see `open_suite`.)
+fn horix_suite() -> SuiteClient {
+    let mut suite = SuiteClient::memory();
+    suite.watch().request(craft::theme_store::Op::Import { bytes: Arc::from(crate::theme::HORIX_THEME), as_copy: false });
+    suite.sync();
+    suite
+}
 
-
-def full_tool_options(root: Path) -> None:
-    """Every theme gets the full tool options bar.
-
-    Upstream only builds the complete options (blend mode, opacity, feather, gradient type, crop
-    ratio, align buttons...) for the Pro themes; the Studio and Classic themes get a one-line hint
-    such as "Drag to draw a gradient". The guards become a constant, so the full arms always win.
-    Since 0.20 (panels/options_bar.rs) only the Brush and Eraser arms are still Pro-only; upstream
-    gives the selection, crop and move tools their full options in every theme itself."""
-    rel = "crates/ui-egui/src/panels/options_bar.rs"
-    path = root / rel
-    text = path.read_text(encoding="utf-8")
-    n = text.count(" if t.pro => ")
-    if n < 1:
-        sys.exit(f"rebrand: {rel}: no Pro-only option arms found")
-    text = text.replace(" if t.pro => ", " if FULL_TOOL_OPTIONS => ")
-    marker = "pub fn options_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {"
-    if marker not in text:
-        sys.exit(f"rebrand: {rel}: options_bar not found")
-    text = text.replace(marker, "/// SG - PS: show the full tool options in every theme, not only the Pro ones.\n"
-                                "const FULL_TOOL_OPTIONS: bool = true;\n\n" + marker, 1)
-    path.write_text(text, encoding="utf-8")
+fn build_host("""),
+        # The shared folder (.../ArtCraft/themes) belongs to the ArtCraft apps: there their theme
+        # choice would replace HORIX's, and HORIX would create the folder on every computer.
+        ("""        // A nightly keeps its in-memory suite; never open the stable shared theme store.
+        if !crate::os_window::stable_services_allowed() {
+            return;
+        }
+""", """        // HORIX keeps its in-memory suite: the shared folder is the ArtCraft apps' own, and a theme
+        // chosen in one of them would replace HORIX's here.
+        if !OPEN_SHARED_SUITE {
+            return;
+        }
+"""),
+        ("impl Default for Framework {", "/// HORIX does not follow the ArtCraft apps' shared theme choice (`Framework::open_suite`).\nconst OPEN_SHARED_SUITE: bool = false;\n\nimpl Default for Framework {"),
+    ])
+    edit(root, "crates/engine-core/src/prefs.rs", [
+        ('            dark_theme: "craft.artcraft".into(),', '            dark_theme: "horix.dark".into(),'),
+    ])
+    edit(root, "crates/engine-core/src/prefs/theme_ids.rs", [
+        ('        "pro" | "prodark" | "photoshop" | "dark" => ("craft.pro", true),',
+         '        // HORIX was named `pro` until 0.9; Studio (Dark) is HORIX\'s look and no longer offered.\n'
+         '        "horix" | "horixpro" | "horixdark" | "pro" | "prodark" | "photoshop" | "dark" | "studio" | "studiodark" => ("horix.dark", true),'),
+        ('        "studio" | "studiodark" => ("craft.studio", true),\n', ""),
+    ])
+    # The Appearance rows of Preferences > Interface: HORIX's own (theme/horix_appearance.rs). The
+    # framework's page lists its built-in themes by their suite names (one is "ArtCraft") without
+    # HORIX, and has Contrast and Motion rows whose choice PhotoCraft never saves.
+    edit(root, "crates/ui-egui/src/prefs/prefs_ui/custom_rows.rs", [
+        ("let out = AppearancePage::new(&self.suite, Bind::bound(&mut change)).favorites(&favorites).text_size(false).system_dark(system_dark).show(ui);",
+         "let toggled = super::horix_appearance::rows(ui, &mut change, &favorites, system_dark);"),
+        ("if let Some(id) = out.favorite_toggled {", "if let Some(id) = toggled {"),
+        ("use craft::theme_store::ui::AppearancePage;\n", ""),
+        ("use craft::theme_store::{SelectionChange, SuiteView};", "use craft::theme_store::SelectionChange;"),
+        ("pub(super) struct PrefsCustom {\n    suite: SuiteView,\n", "pub(super) struct PrefsCustom {\n"),
+        ("            suite: app.framework.suite().view(),\n", ""),
+    ])
+    edit(root, "crates/ui-egui/src/app/framework.rs", [
+        ("    /// The suite: the Preferences window's theme rows read it, and tests put themes in its library.\n",
+         "    /// The suite: tests put themes in its library.\n    #[cfg_attr(not(test), allow(dead_code))] // HORIX: Preferences reads theme.rs instead\n"),
+    ])
+    edit(root, "crates/ui-egui/src/prefs/prefs_ui.rs", [
+        ("mod appearance;\n", "mod appearance;\nmod horix_appearance;\n"),
+    ])
+    edit(root, "apps/photocraft-web/src/web.rs", [("AppTheme::pro()", "AppTheme::horix()")])
 
 
 SUBJECT_PRIOR = '''    for v in &mut out {
@@ -521,8 +456,7 @@ KEYBOARD_SCRIPT = """  <script>
       }, true);
       // Ctrl+wheel and pinch zoom the canvas, not the page.
       window.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false, capture: true });
-      // Closing or reloading the tab asks first, so unsaved work isn't lost by a stray key.
-      window.addEventListener('beforeunload', function (e) { e.preventDefault(); e.returnValue = ''; });
+      // (Closing the tab with unsaved work asks first: the app does that itself.)
       // One-time hint about F11.
       var HINT = 'sgps.hint.fullscreen';
       function showHint() {
@@ -669,8 +603,7 @@ WAITLIST_SCRIPT = """  <div id="sgps_wl" dir="rtl" hidden>
     </div>
   </div>
   <script>
-    // HORIX waitlist form: the start screen's early-access button calls sgpsOpenWaitlist('early');
-    // /?waitlist=early opens it too (desktop app links; the old ?waitlist=SG-AI links as well).
+    // HORIX waitlist form: /?waitlist=early opens it (the old ?waitlist=SG-AI links as well).
     (function () {
       var WHATSAPP = '__WHATSAPP__';
       var NAMES = { 'early': 'بدائل After Effects و Premiere' };
@@ -767,8 +700,8 @@ def device_fonts(root: Path) -> None:
     Registering a font moves upstream's shared font generation, so the font menus refresh."""
     # PhotoCraft 0.20 moved the Type tool to tools/type_tool.rs (still `photocraft_ui_egui::type_tool`).
     edit(root, "crates/ui-egui/src/tools/type_tool.rs", [(
-        "pub use fonts::{families, style_label, styles, sync_font_names, warm_fonts};\n",
-        """pub use fonts::{families, style_label, styles, sync_font_names, warm_fonts};
+        "pub use fonts::{families, style_label, styles, warm_fonts};\n",
+        """pub use fonts::{families, style_label, styles, warm_fonts};
 
 /// HORIX: set by Type > Load Device Fonts; the web shell picks it up and asks the browser.
 pub static DEVICE_FONTS_REQUESTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -778,7 +711,7 @@ pub fn register_font(bytes: Vec<u8>) -> Vec<String> {
     photocraft_text::shared().lock().map(|mut e| e.fonts.register_font_data(bytes)).unwrap_or_default()
 }
 """)])
-    edit(root, "crates/engine/src/shell_commands.rs", [
+    edit(root, "crates/engine-core/src/shell_commands.rs", [
         ('    ("edit.search", "Search…", &["Edit"], Some("Cmd+F")),',
          '    ("edit.search", "Search…", &["Edit"], Some("Cmd+F")),\n'
          '    ("type.loadDeviceFonts", "Load Device Fonts…", &["Type"], None),'),
@@ -805,24 +738,17 @@ pub fn register_font(bytes: Vec<u8>) -> Vec<String> {
         ("""        self.serve_fonts(ctx);
         self.app.logic_frame(ctx, frame);""", """        self.serve_fonts(ctx);
         if photocraft_ui_egui::type_tool::DEVICE_FONTS_REQUESTED.swap(false, std::sync::atomic::Ordering::Relaxed) {
-            call_page("sgpsLoadDeviceFonts", None);
-        }
-        let waitlist = photocraft_ui_egui::links::WAITLIST_REQUEST.lock().unwrap_or_else(|e| e.into_inner()).take();
-        if let Some(product) = waitlist {
-            call_page("sgpsOpenWaitlist", Some(&product));
+            call_page("sgpsLoadDeviceFonts");
         }
         self.app.logic_frame(ctx, frame);"""),
-        ("fn query() -> String {", """/// HORIX: calls `window[name](arg)` defined by the page (index.html), if it exists.
-fn call_page(name: &str, arg: Option<&str>) {
+        ("fn query() -> String {", """/// HORIX: calls `window[name]()` defined by the page (index.html), if it exists.
+fn call_page(name: &str) {
     use wasm_bindgen::JsCast;
     let Some(window) = web_sys::window() else { return };
     if let Ok(f) = js_sys::Reflect::get(&window, &name.into())
         && let Some(f) = f.dyn_ref::<js_sys::Function>()
     {
-        let _ = match arg {
-            Some(a) => f.call1(&window, &a.into()),
-            None => f.call0(&window),
-        };
+        let _ = f.call0(&window);
     }
 }
 
@@ -873,19 +799,27 @@ def web(root: Path) -> None:
       download or come from a different version of this page. <a href="">Reload</a> to try again; the browser
       console lists what failed.</p>""",
          """    <p id="photocraft_stalled">التحميل واقف من شوية. اتأكد من النت و<a href="">اعمل Reload</a>، ولو فضلت المشكلة كلّمنا.</p>"""),
-        ("  </style>\n</head>", loader_css + "  </style>\n</head>"),
+        ("  </style>\n  <noscript>\n", loader_css + "  </style>\n  <noscript>\n"),
+        ("<p>PhotoCraft needs JavaScript to run. Allow JavaScript for this site, then <a href=\"\">Reload</a> to start.</p>",
+         "<p dir=\"rtl\">HORIX محتاج JavaScript عشان يشتغل. اسمح بيه للموقع ده وبعدين <a href=\"\">اعمل Reload</a>.</p>"),
+        # The app reveals this message when it stops (0.24); until then HORIX had its own overlay.
+        ("""    <p><strong>PhotoCraft stopped.</strong></p>
+    <p>Changes since the last save in this tab can't be recovered. <a href="">Reload</a> to start again.</p>
+""", f"""    <p dir="rtl"><strong>البرنامج وقف بسبب مشكلة</strong></p>
+    <p dir="rtl">التعديلات من بعد آخر حفظ مش هترجع. <a href="">اعمل Reload</a> وكمّل. لو المشكلة اتكررت صوّر الرسالة دي و<a href="{WHATSAPP}" target="_blank" rel="noopener">ابعتهالنا على واتساب</a> عشان نصلّحها.</p>
+"""),
+        ("background: rgba(38, 38, 38, 0.92);", "background: rgba(14, 14, 15, 0.94);"),
         ("</body>", loader_script + "</body>"),
     ])
     edit(root, "apps/photocraft-web/src/web.rs", [(
         '"<p>PhotoCraft failed to start: {e:?}</p><p>A browser with WebGPU or WebGL2 is required.</p>"',
         '"<p>HORIX مقدرش يشتغل على المتصفح ده. جرّب آخر نسخة من Chrome أو Edge (محتاج WebGPU أو WebGL2).</p><p dir=\\"ltr\\">{e:?}</p>"',
     )])
-    for rel in ("apps/photocraft-web/index.html", "apps/photocraft-web/src/web.rs", "apps/photocraft-web/src/main.rs"):
+    for rel in ("apps/photocraft-web/index.html", "apps/photocraft-web/src/web.rs", "apps/photocraft-web/src/main.rs",
+                "apps/photocraft-web/src/diagnostics.rs"):
         path = root / rel
         text = path.read_text(encoding="utf-8")
-        for old, new in (("photocraft_canvas", "sgps_canvas"), ("photocraft_loading", "sgps_loading"),
-                         ("photocraft_stalled", "sgps_stalled"), ("photocraft-stalled", "sgps-stalled")):
-            text = text.replace(old, new)
+        text = re.sub(r"photocraft([_-])(canvas|loading|stalled|stopped)", r"sgps\1\2", text)
         path.write_text(text, encoding="utf-8")
 
 
@@ -934,7 +868,8 @@ def desktop(root: Path) -> None:
         ('.set("OriginalFilename", "photocraft.exe")', '.set("OriginalFilename", "HORIX.exe")'),
         ('.set("InternalName", "photocraft")', '.set("InternalName", "HORIX")'),
     ])
-    edit(root, "apps/photocraft/src/app_dirs.rs", [
+    # PhotoCraft 0.24 shares the folder rules with photocraft-cli (crates/automation).
+    edit(root, "crates/automation/src/app_dirs.rs", [
         ('pub const PORTABLE_DATA_DIR: &str = "PhotoCraftData";', 'pub const PORTABLE_DATA_DIR: &str = "HORIX-Data";'),
         ("""    let platform = platform_dir(&env);
     let Some((exe_dir, marker)) = exe_dir.and_then(|d| portable_marker(d).map(|m| (d, m))) else {
@@ -960,23 +895,13 @@ def desktop(root: Path) -> None:
         ("JetBrains Mono font — SIL Open Font License 1.1", root / "assets/fonts/OFL-JetBrainsMono.txt"),
         ("Lucide icons — ISC License", root / "assets/icons/LICENSE-lucide.txt"),
         ("SCOWL dictionaries", root / "assets/dict/LICENSE-SCOWL.txt"),
-        ("Barlow Condensed font — SIL Open Font License 1.1", HERE / "assets/fonts/OFL-BarlowCondensed.txt"),
     ]
     licence_text = "HORIX OPEN-SOURCE LICENCES AND NOTICES\n\n" + "\n\n".join(
         f"{'=' * 72}\n{title}\n{'=' * 72}\n\n{path.read_text(encoding='utf-8').strip()}"
         for title, path in notices
     ) + "\n"
     (root / "crates/ui-egui/src/horix_licenses.txt").write_text(licence_text, encoding="utf-8")
-    edit(root, "crates/ui-egui/src/dialogs.rs", [
-        ('            ui.weak("Built on open-source software (MIT / Apache-2.0). Licence texts ship with the app.");',
-         '            ui.weak("Built on open-source software. Required licence texts are included in the app.");\n'
-         '            ui.add_space(6.0);\n'
-         '            ui.collapsing("Open-source licences", |ui| {\n'
-         '                egui::ScrollArea::vertical().max_height(260.0).show(ui, |ui| {\n'
-         '                    ui.add(egui::Label::new(egui::RichText::new(include_str!("horix_licenses.txt")).font(crate::theme::mono(10.0))).selectable(true));\n'
-         '                });\n'
-         '            });'),
-    ])
+    # (About's Licenses tab shows it: links().)
     # PhotoCraft 0.20 keeps the app id in the UI crate (os_window.rs), for its extra windows too.
     edit(root, "crates/ui-egui/src/os_window.rs", [
         ('pub const APP_ID: &str = "ai.storyteller.photocraft";', 'pub const APP_ID: &str = "com.sabergroup.sgps";'),
@@ -999,6 +924,7 @@ def i18n(root: Path) -> int:
     commit's locales/ar/{common,photocraft}.tsv (tools/pack_i18n.sh makes it), unpacked to
     <tree>/.craft-i18n, where build.rs now looks when CRAFT_I18N_DIR is unset. Their rows get the
     same HORIX rename as the code, and the rows of the removed ArtCraft / Discord items go. The
+    HORIX's own strings get their Arabic from i18n/ar-extra.tsv. The
     language registry offers English and Arabic only, so Preferences lists just those two; the
     other translations stay in craft-i18n, untouched, for the day they are wanted."""
     rev = (root / "craft-i18n.rev").read_text(encoding="utf-8").strip()
@@ -1017,6 +943,15 @@ def i18n(root: Path) -> int:
         keep = [NAME_RE.sub(APP_NAME, l) for l in lines if not re.search(r"ArtCraft|Discord", l)]
         dropped += len(lines) - len(keep)
         path.write_text("\n".join(keep), encoding="utf-8")
+    # HORIX's own rows (i18n/ar-extra.tsv), where upstream has none.
+    app = dest / "locales/ar/photocraft.tsv"
+    have = {tuple(l.split("\t")[:2]) for p in dest.glob("locales/ar/*.tsv") for l in p.read_text(encoding="utf-8").split("\n")}
+    extra = [l for l in (HERE / "i18n/ar-extra.tsv").read_text(encoding="utf-8").splitlines() if l and not l.startswith("#")]
+    bad = [l for l in extra if len(l.split("\t")) != 3]
+    if bad:
+        sys.exit(f"rebrand: i18n/ar-extra.tsv: not three columns: {bad}")
+    app.write_text(app.read_text(encoding="utf-8").rstrip("\n") + "\n"
+                   + "".join(l + "\n" for l in extra if tuple(l.split("\t")[:2]) not in have), encoding="utf-8")
     edit(root, "crates/ui-egui/build.rs", [(
         'match std::env::var_os("CRAFT_I18N_DIR").filter(|d| !d.is_empty()) {',
         'match std::env::var_os("CRAFT_I18N_DIR").filter(|d| !d.is_empty()).or_else(|| {\n'
@@ -1071,66 +1006,17 @@ def selection_quality(root: Path) -> None:
     )])
 
 
-CRASH_SCRIPT = """  <script>
-    // SG - PS: if the app stops (an internal error or the browser running out of memory), say so
-    // instead of leaving a frozen canvas, and show the technical details to send to the team.
-    (function () {
-      var shown = false;
-      function show(detail) {
-        if (shown) return; shown = true;
-        var d = document.createElement('div');
-        d.id = 'sgps_crash'; d.dir = 'rtl';
-        d.innerHTML = '<div class="box"><h2>البرنامج وقف بسبب مشكلة 😕</h2>' +
-          '<p>اعمل <b>Reload</b> للصفحة وكمّل. لو المشكلة اتكررت صوّر الرسالة دي وابعتهالنا على واتساب عشان نصلّحها.</p>' +
-          '<pre></pre><div class="row"><button type="button" data-r>Reload</button><a target="_blank" rel="noopener">كلّمنا على واتساب</a></div></div>';
-        d.querySelector('pre').textContent = String(detail || '').slice(0, 1500);
-        d.querySelector('[data-r]').onclick = function () { location.reload(); };
-        d.querySelector('a').href = '__WHATSAPP__';
-        document.body.appendChild(d);
-      }
-      var origError = console.error;
-      console.error = function () {
-        try {
-          var text = Array.prototype.join.call(arguments, ' ');
-          if (/panicked at/.test(text)) show(text);
-        } catch (e) {}
-        return origError.apply(console, arguments);
-      };
-      function fatal(e) {
-        var msg = (e && (e.message || e.reason && e.reason.message)) || '';
-        var stack = (e && (e.error && e.error.stack || e.reason && e.reason.stack)) || '';
-        if (/RuntimeError|unreachable|out of memory|Out of memory/i.test(msg + ' ' + stack)) show(msg + '\\n' + stack);
-      }
-      window.addEventListener('error', fatal);
-      window.addEventListener('unhandledrejection', fatal);
-    })();
-  </script>
-  <style>
-    #sgps_crash { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
-      padding: 16px; background: rgba(0,0,0,.7); font: 14px/1.6 Inter, system-ui, 'Segoe UI', Tahoma, sans-serif; color: #F3EFE8; }
-    #sgps_crash .box { width: min(520px, 100%); background: #2A2727; border: 1px solid #443D3A; border-radius: 12px; padding: 20px 22px; }
-    #sgps_crash h2 { margin: 0 0 6px; font-size: 20px; color: #F3EFE8; }
-    #sgps_crash p { margin: 0 0 10px; color: #C4BDB4; }
-    #sgps_crash pre { direction: ltr; text-align: left; max-height: 160px; overflow: auto; white-space: pre-wrap; word-break: break-all;
-      background: #141314; border: 1px solid #443D3A; border-radius: 8px; padding: 8px; font-size: 11px; color: #ff8a70; }
-    #sgps_crash .row { display: flex; gap: 10px; }
-    #sgps_crash button, #sgps_crash a { flex: 1; padding: 10px; border-radius: 8px; border: 0; background: #D63C32; color: #F3EFE8;
-      font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
-    #sgps_crash a { background: #3A3535; }
-  </style>
-"""
-
-
 def stability(root: Path) -> None:
     """Crash safety on the web and desktop. (Upstream 0.9 commits an open Free Transform before other
     edits and deletes the layer on Delete, which HORIX used to patch in here.)"""
     # (The web History budget cap HORIX added here, 1536 MB, is upstream's own since 0.20:
     # `WASM_MEMORY_USAGE_CAP_MB` in prefs.rs.)
-    edit(root, "crates/engine/src/prefs.rs", [
-        # Desktop crash recovery loses at most a few minutes of work.
-        ("            autosave_minutes: 10,", "            autosave_minutes: 3,"),
+    edit(root, "crates/engine-core/src/prefs.rs", [
+        # Desktop crash recovery loses at most a few minutes of work (since 0.24 the choices are
+        # 5, 10, 15, 30 and 60 minutes; a saved 3 reads as 5).
+        ("            autosave_minutes: 10,", "            autosave_minutes: 5,"),
     ])
-    edit(root, "apps/photocraft-web/index.html", [("</body>", CRASH_SCRIPT.replace("__WHATSAPP__", WHATSAPP) + "</body>")])
+    # (The message a stopped page shows is upstream's own since 0.24, in Arabic: web().)
 
 
 def version(root: Path) -> None:
@@ -1140,8 +1026,8 @@ def version(root: Path) -> None:
     v = (HERE / "VERSION").read_text(encoding="utf-8").strip()
     if not re.fullmatch(r"\d+\.\d+", v):
         sys.exit(f"rebrand: VERSION must look like 0.2, not {v!r}")
-    edit(root, "crates/engine/src/build_info.rs", [(
-        "pub fn long_version() -> String {\n    format_long(VERSION, short_sha(), build_date())\n}",
+    edit(root, "crates/engine-core/src/build_info.rs", [(
+        "/// `0.1.0 (3f2a9c1d0, 2026-10-01)`; a dev build",
         f"/// HORIX's version (apps/sg-ps/VERSION); CI adds its build number: `{v}.57`.\n"
         f"pub const HORIX_VERSION: &str = \"{v}\";\n\n"
         "/// `0.2.57`, or `0.2` for a build without a build number.\n"
@@ -1151,7 +1037,16 @@ def version(root: Path) -> None:
         "        None => HORIX_VERSION.to_string(),\n"
         "    }\n"
         "}\n\n"
-        "pub fn long_version() -> String {\n    format_long(&horix_version(), short_sha(), build_date())\n}",
+        "/// `0.1.0 (3f2a9c1d0, 2026-10-01)`; a dev build",
+    ), (
+        "        Some(s) => format_long(VERSION, Some(s), build_date()),\n"
+        "        None => format_dev(VERSION, CHECKOUT",
+        "        Some(s) => format_long(&horix_version(), Some(s), build_date()),\n"
+        "        None => format_dev(&horix_version(), CHECKOUT",
+    ), (
+        # Where the memory-error texts send people for the desktop or 64-bit app.
+        'pub const RELEASES: &str = "https://github.com/storytold/photocraft/releases";',
+        f'pub const RELEASES: &str = "{DOWNLOADS_PAGE}";',
     )])
     # (The version line on the old start card is gone with the card: HORIX Home shows it.)
 
@@ -1172,33 +1067,107 @@ def exe_version(root: Path) -> None:
 
 
 def no_upstream_updates(root: Path) -> None:
-    """PhotoCraft 0.16+ checks GitHub for PhotoCraft releases (Help > Check for Updates, and on
-    start-up) and can replace the running app with one (craft-update). HORIX's desktop builds are
-    installed and updated by HORIX Launcher from HORIX's own releases, so the desktop app gets no
-    update service: the check, its menu item and its preference are gone, and nothing can offer
-    or install a PhotoCraft release in place of HORIX."""
-    edit(root, "apps/photocraft/src/services.rs", [
-        ("        check_updates: Some(crate::updates::service()),\n",
-         "        // HORIX: HORIX Launcher installs and updates HORIX; upstream's checker would offer\n"
-         "        // (and install) PhotoCraft's own releases.\n"
-         "        check_updates: None,\n"),
+    """PhotoCraft checks GitHub for PhotoCraft releases at every start and from Help > Check for
+    Updates, and can replace the running app with one. HORIX's desktop builds are installed and
+    updated by HORIX Launcher from HORIX's own releases, so the app has no updater at all: nothing
+    is checked at start whatever a preferences file says, the preference is hidden, and Help >
+    Check for Updates opens HORIX's downloads page."""
+    edit(root, "crates/ui-egui/src/updates_ui.rs", [
+        ("""            updater: stable_updater(crate::os_window::selected_identity(), || {
+                craft::update::updater::Updater::new(&crate::UPDATE_APP, photocraft_engine::build_info::VERSION)
+            }),
+""", """            // HORIX: HORIX Launcher installs and updates HORIX; upstream's updater would offer (and
+            // install) PhotoCraft's own releases.
+            updater: None,
+"""),
+        ("/// Help ▸ Check for Updates: starts a check whose outcome the result window shows.\n",
+         "/// Help ▸ Check for Updates: starts a check whose outcome the result window shows.\n"
+         "/// HORIX: not called; the menu item opens the downloads page (links.rs).\n#[allow(dead_code)]\n"),
+        ("/// Update checks need a desktop install.\n", "/// Update checks need a desktop install.\n#[allow(dead_code)]\n"),
+        ('{ "Update checks are not available here" } else { "Nightly updates are managed by ArtCraft Launcher" }',
+         '{ "Update checks are not available here" } else { "HORIX Launcher keeps HORIX up to date" }'),
     ])
-    edit(root, "apps/photocraft/src/updates.rs", [
-        ("pub fn service() -> CheckFn {", "#[allow(dead_code)] // HORIX: not wired up (services.rs), see rebrand.py\npub fn service() -> CheckFn {"),
+    edit(root, "crates/ui-egui/src/menus/invoke.rs", [
+        ("""    if id == "help.checkForUpdates" {
+        return Some(crate::updates_ui::check(app, ctx, params.clone()));
+    }
+""", ""),
     ])
-    edit(root, "crates/engine/src/cmd/updates_cmds.rs", [
-        ("""            id: "help.checkForUpdates",
-            label: "Check for Updates…",
-            menu: &["Help"],""", """            id: "help.checkForUpdates",
-            label: "Check for Updates…",
-            // HORIX: not in the Help menu; HORIX Launcher keeps HORIX up to date.
-            menu: &[],"""),
+    edit(root, "crates/ui-egui/src/links.rs", [
+        ('("help.download", DOWNLOAD), ', '("help.download", DOWNLOAD), ("help.checkForUpdates", DOWNLOAD), '),
+    ])
+    edit(root, "crates/engine-core/src/prefs.rs", [
+        ("            automatically_check_updates: true,", "            automatically_check_updates: false,"),
     ])
     edit(root, "crates/ui-egui/src/prefs/prefs_ui/fields.rs", [
-        ("""        || (cfg!(target_arch = "wasm32") && path == "performance.lowLatencyDrawing")""",
-         """        || (cfg!(target_arch = "wasm32") && path == "performance.lowLatencyDrawing")
+        ("""    for path in [
+        "interface.theme",
+""", """    for path in [
         // HORIX: no update checks (HORIX Launcher updates the app), so no preference for them.
-        || path == "general.automaticallyCheckUpdates\""""),
+        "general.automaticallyCheckUpdates",
+        "interface.theme",
+"""),
+    ])
+
+
+def agents(root: Path) -> None:
+    """AI agents in the open window: PhotoCraft 0.24 hands the switch to ArtCraft Launcher, which
+    HORIX users do not have. HORIX keeps what it had: Preferences > Integrations with Allow Agent
+    Control and the Control Port (the framework's page without the launcher's switch), and the
+    `--control` launch flags."""
+    edit(root, "apps/photocraft/src/main.rs", [
+        ("""            // Agents in the open window. Behind the suite's AI-MCP flag the ArtCraft Launcher's
+            // switch (Settings › AI agents) is the one consent; without it, as before, a Control
+            // Port saved in the preferences.""", """            // Agents in the open window: Allow Agent Control and a Control Port in the preferences
+            // (HORIX has no launcher switch for them)."""),
+        ("""                app.services.agent_switch = Some(craft::automation::agents::AgentSwitch::watch(photocraft_automation::agent_link::LAUNCHER_APP_ID, {
+                    let ctx = cc.egui_ctx.clone();
+                    move || ctx.request_repaint()
+                }));
+""", ""),
+    ])
+    edit(root, "crates/ui-egui/src/prefs/prefs_ui/agents.rs", [
+        # Upstream reads a port as consent only in files older than its switch.
+        ("    let legacy = integrations.connect_agents;\n",
+         "    // HORIX: the port alone, as the page says (0 = off); Allow Agent Control still decides.\n"
+         "    let legacy = integrations.connect_agents || integrations.agents.control_port != 0;\n"),
+        ("//! Agents in the open window: the agent link follows Preferences › Integrations and the ArtCraft\n//! Launcher's switch without a restart.",
+         "//! Agents in the open window: the agent link follows Preferences › Integrations without a restart."),
+    ])
+
+
+def unfinished_generative_mode(root: Path) -> None:
+    """PhotoCraft 0.24 gave the Remove tool a "Generative AI mode" button whose only working choice
+    is Off (no generative fill is wired up): hidden until it does something."""
+    edit(root, "crates/ui-egui/src/tools/retouch_ui/bar/heal.rs", [
+        ("    Divider::vertical().show(ui);\n    generative_mode(ui, app);\n",
+         "    Divider::vertical().show(ui);\n"
+         "    if GENERATIVE_MODE {\n        generative_mode(ui, app);\n    }\n"),
+        ("/// Whether the Remove tool's Generative AI mode popup is open,",
+         "/// HORIX: the Generative AI mode button stays hidden while no generative fill exists behind it.\n"
+         "const GENERATIVE_MODE: bool = false;\n\n"
+         "/// Whether the Remove tool's Generative AI mode popup is open,"),
+    ])
+
+
+def profile_names(root: Path) -> None:
+    """The built-in ICC profiles come from craft-libs since 0.24 (craft-cms), named after PhotoCraft
+    ("PhotoCraft Coated CMYK (...)", the default CMYK profile). Their names are changed where they
+    are shown: the status bar, New Document and the profile questions. The profiles themselves, and
+    what files embed, keep the library's names."""
+    edit(root, "crates/ui-egui/src/panels/chrome_ui.rs", [
+        ('        return crate::i18n::fmt(tl!("Unnamed {mode} profile"), &[("mode", tl!(mode))]);\n    }\n    name.to_owned()\n}\n',
+         '        return crate::i18n::fmt(tl!("Unnamed {mode} profile"), &[("mode", tl!(mode))]);\n    }\n    shown_profile_name(name)\n}\n\n'
+         "/// A colour profile's name as HORIX shows it: craft-cms names its own profiles after its first app.\n"
+         'pub(crate) fn shown_profile_name(name: &str) -> String {\n    name.replace(concat!("Photo", "Craft"), "HORIX")\n}\n'),
+    ])
+    edit(root, "crates/ui-egui/src/dialogs/open_prompt.rs", [
+        ('let text = |key: &str| q.get(key).and_then(Value::as_str).unwrap_or("?").to_owned();',
+         'let text = |key: &str| crate::panels::chrome_ui::shown_profile_name(q.get(key).and_then(Value::as_str).unwrap_or("?"));'),
+    ])
+    edit(root, "crates/ui-egui/src/dialogs/new_doc_ui.rs", [
+        ("ColorProfiles::new(*dialog_mode, app.session.color().working(*mode).description.clone(), others)",
+         "ColorProfiles::new(*dialog_mode, crate::panels::chrome_ui::shown_profile_name(&app.session.color().working(*mode).description), others)"),
     ])
 
 
@@ -1240,7 +1209,6 @@ def main() -> None:
     title_bar(root)
     logo(root)
     theme(root)
-    full_tool_options(root)
     better_select_subject(root)
     web(root)
     web_page_behaviour(root)
@@ -1253,6 +1221,9 @@ def main() -> None:
     version(root)
     exe_version(root)
     no_upstream_updates(root)
+    agents(root)
+    unfinished_generative_mode(root)
+    profile_names(root)
     home(root)
     apply_patches(root)
     check(root)

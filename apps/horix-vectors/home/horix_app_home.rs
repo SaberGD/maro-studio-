@@ -1,44 +1,17 @@
 //! Horix Vectors' Home screen: the shared HORIX Home (horix_home.rs) with Horix Vectors' names,
-//! recent files and commands. It replaces the old welcome screen and covers the window
+//! recent files and commands. It replaces upstream's start screen and covers the window
 //! below the app bar, as Photoshop's Home does; closing it leaves the empty workspace.
-
-use std::cell::Cell;
+//! Whether it shows is `menus::home_showing` (patches/80-horix-home.diff).
 
 use crate::VectorcraftApp;
 use crate::horix_home as home;
 use serde_json::json;
 
-type Key = (Option<u64>, usize);
-
-thread_local! {
-    /// The documents when the person left Home for the workspace: Home stays away while they are
-    /// the same, and comes back with the Home button.
-    static DISMISSED: Cell<Option<Key>> = const { Cell::new(None) };
-}
-
-/// Is Home up?
-pub fn showing(app: &mut VectorcraftApp) -> bool {
-    let key = crate::menus::home_key(app);
-    // A document that opened, closed or became active since Home was chosen replaces it.
-    if app.ui.home.is_some_and(|k| k != key) {
-        app.ui.home = None;
-    }
-    if DISMISSED.get().is_some_and(|d| d != key) {
-        DISMISSED.set(None);
-    }
-    crate::menus::home_showing(app) && DISMISSED.get() != Some(key)
-}
-
-/// The Home button: Home over the documents (or the empty workspace), or back to them.
-pub fn toggle(app: &mut VectorcraftApp) {
-    let key = crate::menus::home_key(app);
-    if showing(app) {
-        app.ui.home = None;
-        DISMISSED.set(Some(key));
-    } else {
-        DISMISSED.set(None);
-        app.ui.home = Some(key);
-    }
+/// Leave Home for the documents, or with none open for the empty workspace: it stays away while the
+/// documents are the same, and comes back with the Home button.
+pub fn leave(app: &mut VectorcraftApp) {
+    app.ui.home = None;
+    app.dock_rt.home_left = Some(crate::menus::home_key(app));
 }
 
 const TOOLS: &[home::Tool<'static>] = &[
@@ -47,7 +20,8 @@ const TOOLS: &[home::Tool<'static>] = &[
     home::Tool { icon: home::Icon::Files, title: "Open your files", text: "Illustrator, EPS, PDF and SVG." },
 ];
 
-pub fn show(app: &mut VectorcraftApp, ui: &mut egui::Ui) {
+/// Home over all of `ui`.
+pub(crate) fn show(app: &mut VectorcraftApp, ui: &mut egui::Ui) {
     let paths: Vec<String> = if cfg!(target_arch = "wasm32") { Vec::new() } else { crate::io::recent_files(app).iter().take(12).cloned().collect() };
     let recent: Vec<home::Recent> = paths
         .iter()
@@ -89,10 +63,7 @@ pub fn show(app: &mut VectorcraftApp, ui: &mut egui::Ui) {
                 let _ = crate::io::open_reporting(app, path);
             }
         }
-        Some(home::Action::Workspace) => {
-            app.ui.home = None;
-            DISMISSED.set(Some(crate::menus::home_key(app)));
-        }
+        Some(home::Action::Workspace) => leave(app),
         Some(home::Action::Url(url)) => app.open_url(&url),
         None => {}
     }

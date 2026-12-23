@@ -6,43 +6,10 @@ use crate::PhotocraftApp;
 use crate::horix_home as home;
 use serde_json::json;
 
-/// The document count when the person left Home for the empty workspace: Home stays away while
-/// the documents are the same, and comes back with the Home button.
-fn dismissed_id() -> egui::Id {
-    egui::Id::new("horix-home-dismissed")
-}
-
-/// Is Home up?
-pub fn showing(app: &mut PhotocraftApp, ctx: &egui::Context) -> bool {
-    if !app.jobs.opens.is_empty() {
-        return false;
-    }
+/// The options bar's Home button: Home over the documents (or the empty workspace), or back to them.
+pub fn toggle(app: &mut PhotocraftApp) {
     let n = app.session.documents().len();
-    let auto = app.session.prefs().general.auto_show_home_screen;
-    let base = app.ui.chrome.shows_home(n, auto);
-    let dismissed: Option<usize> = ctx.data(|d| d.get_temp(dismissed_id()));
-    if dismissed.is_some_and(|d| d != n) {
-        ctx.data_mut(|d| d.remove::<usize>(dismissed_id()));
-        return base;
-    }
-    base && dismissed != Some(n)
-}
-
-/// The Home button: Home over the documents (or the empty workspace), or back to them.
-pub fn toggle(app: &mut PhotocraftApp, ctx: &egui::Context) {
-    let n = app.session.documents().len();
-    if showing(app, ctx) {
-        leave(app, ctx);
-    } else {
-        ctx.data_mut(|d| d.remove::<usize>(dismissed_id()));
-        app.ui.chrome.home = Some(n);
-    }
-}
-
-fn leave(app: &mut PhotocraftApp, ctx: &egui::Context) {
-    let n = app.session.documents().len();
-    app.ui.chrome.home = None;
-    ctx.data_mut(|d| d.insert_temp(dismissed_id(), n));
+    if app.home_screen_up() { app.ui.chrome.dismiss_home(n) } else { app.ui.chrome.reveal_home(n) }
 }
 
 const TOOLS: &[home::Tool<'static>] = &[
@@ -108,7 +75,7 @@ pub fn show(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
                 app.open_failed(&crate::file_open::display_name(&path), &e);
             }
         }
-        Some(home::Action::Workspace) => leave(app, &ctx),
+        Some(home::Action::Workspace) => app.ui.chrome.dismiss_home(app.session.documents().len()),
         Some(home::Action::Url(url)) => {
             crate::links::open(app, &ctx, &url);
         }

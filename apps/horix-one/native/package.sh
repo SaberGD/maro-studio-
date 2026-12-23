@@ -40,6 +40,11 @@ PIXEL="$WORK/pixel"
 VECTOR="$WORK/vector"
 LAYOUT="$WORK/layout"
 
+# The Vector persona's typefaces must be inside the program, as in Horix Vectors' own packages.
+fonts_inside() {
+  LC_ALL=C grep -aqF "vectorcraft-font-folder-id:embedded" "$1" || { echo "error: $1 was built without Vector's typefaces" >&2; exit 1; }
+}
+
 licences() {
   cp "$PIXEL/LICENSE-MIT" "$1/LICENSE.txt"
   cp "$PIXEL/LICENSE-APACHE" "$1/LICENSE-APACHE.txt"
@@ -81,7 +86,12 @@ case "$OS" in
     export HORIX_PORTABLE=1
     # The exe reports this version, which HORIX Launcher checks after unpacking.
     export HORIX_VERSION="$VERSION"
+    # Three apps' interfaces compile side by side here: with one codegen unit each and ThinLTO they
+    # need more than the hosted Windows machine's 16 GB (rustc: "out of memory").
+    export CARGO_PROFILE_RELEASE_LTO="${CARGO_PROFILE_RELEASE_LTO:-false}"
+    export CARGO_PROFILE_RELEASE_CODEGEN_UNITS="${CARGO_PROFILE_RELEASE_CODEGEN_UNITS:-16}"
     (cd "$PIXEL" && cargo build --release --locked -p photocraft --target "$T")
+    fonts_inside "$TARGET_DIR/$T/release/photocraft.exe"
     PKG="$WORK/pkg/win"
     mkdir -p "$PKG"
     cp "$TARGET_DIR/$T/release/photocraft.exe" "$PKG/$ID.exe"
@@ -107,7 +117,9 @@ PYEOF
     ;;
   macos)
     export MACOSX_DEPLOYMENT_TARGET=11.0
-    (cd "$PIXEL" && cargo build --release --locked -p photocraft --target aarch64-apple-darwin --target x86_64-apple-darwin)
+    "$REPO/apps/horix-common/pinned-rust.sh" "$PIXEL" aarch64-apple-darwin x86_64-apple-darwin
+    "$REPO/apps/horix-common/mac-build.sh" "$PIXEL" photocraft
+    for t in aarch64 x86_64; do fonts_inside "$TARGET_DIR/$t-apple-darwin/release/photocraft"; done
     BUNDLE="$WORK/pkg/$NAME.app"
     mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources" "$BUNDLE/Contents/Frameworks"
     lipo -create -output "$BUNDLE/Contents/MacOS/$NAME" \

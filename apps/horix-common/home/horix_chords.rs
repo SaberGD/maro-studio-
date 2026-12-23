@@ -162,6 +162,30 @@ fn name_combo(response: &egui::Response) {
     response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::ComboBox, true, "Colour chord"));
 }
 
+/// The section's header: the disclosure triangle and the title, a click on either folds the section.
+/// The triangle is drawn, not typed: not every app's interface font has the glyph.
+fn header(ui: &mut Ui, folded: bool, tip: &str) -> egui::Response {
+    ui.horizontal(|ui| {
+        let (r, arrow) = ui.allocate_exact_size(vec2(8.0, ui.text_style_height(&egui::TextStyle::Body)), Sense::click());
+        let c = r.center();
+        let points = if folded {
+            vec![c + vec2(-2.0, -4.0), c + vec2(3.0, 0.0), c + vec2(-2.0, 4.0)]
+        } else {
+            vec![c + vec2(-4.0, -2.0), c + vec2(4.0, -2.0), c + vec2(0.0, 3.0)]
+        };
+        ui.painter().add(egui::Shape::convex_polygon(points, ui.visuals().strong_text_color(), Stroke::NONE));
+        let title = ui.add(egui::Label::new(egui::RichText::new("Colour Chords").strong()).sense(Sense::click()));
+        arrow.union(title).on_hover_text(tip)
+    })
+    .inner
+}
+
+/// The chord menu's style: the panel's own colours, where an app gives the section others than egui's.
+fn menu_style(v: &egui::Visuals) -> egui::style::StyleModifier {
+    let v = v.clone();
+    egui::style::StyleModifier::new(move |style| style.visuals = v.clone())
+}
+
 /// What the person did in the section.
 #[derive(Clone, Debug, PartialEq)]
 pub enum ChordAction {
@@ -183,19 +207,15 @@ pub fn section(ui: &mut Ui, id: &str, base: [f32; 3], swatches: bool) -> Option<
     let faint = v.weak_text_color();
 
     // Header: the disclosure and the title, as the apps' collapsible sections.
-    let head = ui.horizontal(|ui| {
-        let arrow = if !folded { "⏷" } else { "⏵" };
-        let r = ui.add(egui::Label::new(egui::RichText::new(format!("{arrow}  Colour Chords")).strong()).sense(Sense::click()));
-        r.on_hover_text("Colours that go with the current colour, by colour theory")
-    });
-    if head.inner.clicked() {
+    let head = header(ui, folded, "Colours that go with the current colour, by colour theory");
+    if head.clicked() {
         folded = !folded;
     }
     if !folded {
         ui.add_space(4.0);
         let chord = Chord::ALL[chord_i.min(Chord::ALL.len() - 1)];
         ui.horizontal(|ui| {
-            let combo = egui::ComboBox::from_id_salt(key.with("chord")).width(ui.available_width().min(170.0)).selected_text(chord.name()).show_ui(ui, |ui| {
+            let combo = egui::ComboBox::from_id_salt(key.with("chord")).width(ui.available_width().min(170.0)).popup_style(menu_style(&v)).selected_text(chord.name()).show_ui(ui, |ui| {
                 for (i, c) in Chord::ALL.iter().enumerate() {
                     ui.selectable_value(&mut chord_i, i, c.name());
                 }
@@ -267,18 +287,14 @@ pub fn grading_section(ui: &mut Ui, id: &str, base_hue: f32) -> Option<Vec<(usiz
     let (mut chord_i, mut folded) = ui.ctx().data_mut(|d| *d.get_persisted_mut_or_default::<(usize, bool)>(key));
     let mut out = None;
     let v = ui.visuals().clone();
-    let head = ui.horizontal(|ui| {
-        let arrow = if !folded { "⏷" } else { "⏵" };
-        ui.add(egui::Label::new(egui::RichText::new(format!("{arrow}  Colour Chords")).strong()).sense(Sense::click()))
-            .on_hover_text("Hues that go together by colour theory, for the Shadows, Midtones and Highlights wheels")
-    });
-    if head.inner.clicked() {
+    let head = header(ui, folded, "Hues that go together by colour theory, for the Shadows, Midtones and Highlights wheels");
+    if head.clicked() {
         folded = !folded;
     }
     if !folded {
         ui.add_space(4.0);
         let chord = HUE_CHORDS[chord_i.min(HUE_CHORDS.len() - 1)];
-        let combo = egui::ComboBox::from_id_salt(key.with("chord")).width(ui.available_width().min(170.0)).selected_text(chord.name()).show_ui(ui, |ui| {
+        let combo = egui::ComboBox::from_id_salt(key.with("chord")).width(ui.available_width().min(170.0)).popup_style(menu_style(&v)).selected_text(chord.name()).show_ui(ui, |ui| {
             for (i, c) in HUE_CHORDS.iter().enumerate() {
                 ui.selectable_value(&mut chord_i, i, c.name());
             }

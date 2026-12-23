@@ -11,7 +11,8 @@
 //!
 //! Each persona keeps its own documents, preferences, fonts and style: switching puts the shown
 //! one's fonts and style back on the context ([`PhotocraftApp::horix_one_restyle`]). Only the shown
-//! persona runs its frame. Quitting asks about Layout's unsaved documents, then Vector's, then
+//! persona runs its frame, and only its interface runtime reads the window's keys and pointer
+//! ([`Gates`]). Quitting asks about Layout's unsaved documents, then Vector's, then
 //! Pixel's.
 
 use horix_layout_app as layout;
@@ -20,6 +21,8 @@ use photocraft_ui_egui::PhotocraftApp;
 
 /// The bar's height in points.
 const BAR: f32 = 34.0;
+/// How near the window's top edge a drag of the bar resizes the window, in points.
+const EDGE: f32 = 4.0;
 /// How long a hand-off message stays up, in seconds.
 const NOTE_SECONDS: f64 = 4.0;
 /// The persona shown last, in eframe's storage.
@@ -56,24 +59,102 @@ impl Persona {
     }
 }
 
+/// Keeps the window's input from the interface runtime of the persona that is not shown.
+///
+/// Pixel has its own Craft runtime on the window's context; Vector and Layout share another one. Both are egui
+/// plugins that read every input, whichever persona shows: a shortcut pressed in one persona was kept as a command
+/// for the other, and ran in it when it showed (Ctrl+N in Vector opened New Document in Pixel). egui runs plugins in
+/// the order they were added, so a gate before, between and after the two takes the events away from the hidden one
+/// and puts them back after it.
+pub struct Gates(std::sync::Arc<std::sync::Mutex<GateState>>);
+
+#[derive(Default)]
+struct GateState {
+    /// Whether Vector or Layout shows.
+    shared_shown: bool,
+    /// What the hidden runtime does not see.
+    held: Option<Held>,
+}
+
+struct Held {
+    events: Vec<egui::Event>,
+    hovered: Vec<egui::HoveredFile>,
+    dropped: Vec<egui::DroppedFileHandle>,
+}
+
+impl Gates {
+    /// Before Pixel installs its runtime.
+    pub fn new(ctx: &egui::Context) -> Self {
+        let gates = Self(Default::default());
+        ctx.add_plugin(Gate::<0>(gates.0.clone()));
+        gates
+    }
+}
+
+/// The gate before Pixel's runtime (0), between it and the shared one (1), and after both (2).
+struct Gate<const AT: u8>(std::sync::Arc<std::sync::Mutex<GateState>>);
+
+impl GateState {
+    fn hold(&mut self, input: &mut egui::RawInput) {
+        // The window's own facts stay: a runtime follows its focus and the system's theme while hidden.
+        let kept = input.events.iter().filter(|e| matches!(e, egui::Event::WindowFocused(_) | egui::Event::SystemTheme(_))).cloned().collect();
+        self.held = Some(Held {
+            events: std::mem::replace(&mut input.events, kept),
+            hovered: std::mem::take(&mut input.hovered_files),
+            dropped: std::mem::take(&mut input.dropped_files),
+        });
+    }
+
+    fn release(&mut self, input: &mut egui::RawInput) {
+        // What the hidden runtime added to the input is for its own interface, which does not run.
+        if let Some(held) = self.held.take() {
+            input.events = held.events;
+            input.hovered_files = held.hovered;
+            input.dropped_files = held.dropped;
+        }
+    }
+}
+
+impl<const AT: u8> egui::Plugin for Gate<AT> {
+    fn debug_name(&self) -> &'static str {
+        "horix_one.gate"
+    }
+
+    fn input_hook(&mut self, _ctx: &egui::Context, input: &mut egui::RawInput) {
+        let mut state = self.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        match AT {
+            0 if state.shared_shown => state.hold(input),
+            1 if state.shared_shown => state.release(input),
+            1 => state.hold(input),
+            2 => state.release(input),
+            _ => {}
+        }
+    }
+}
+
 pub struct One {
-    pixel: PhotocraftApp,
+    gates: Gates,
+    pixel: Box<PhotocraftApp>,
     vector: vectors::App,
     layout: layout::Persona,
     persona: Persona,
+    /// Whether HORIX draws the window's frame, so that the bar holds its top edge.
+    draws_frame: bool,
     /// A message from the last hand-off and when it went up (the context's time).
     note: Option<(String, f64)>,
 }
 
 impl One {
-    pub fn new(cc: &eframe::CreationContext<'_>, pixel: PhotocraftApp, custom_titlebar: bool, opened_files: bool) -> Self {
+    pub fn new(cc: &eframe::CreationContext<'_>, pixel: Box<PhotocraftApp>, custom_titlebar: bool, opened_files: bool, gates: Gates) -> Self {
+        cc.egui_ctx.add_plugin(Gate::<1>(gates.0.clone()));
         let vector = vectors::horix_one_persona(cc, custom_titlebar);
-        let layout = layout::horix_one_persona(custom_titlebar);
+        let layout = layout::horix_one_persona(cc, custom_titlebar);
+        cc.egui_ctx.add_plugin(Gate::<2>(gates.0.clone()));
         // Files from the command line or the OS open in Pixel; otherwise the persona shown last.
         let saved = cc.storage.and_then(|s| s.get_string(PERSONA_KEY)).and_then(|k| Persona::from_key(&k));
         let persona = if opened_files { Persona::Pixel } else { saved.unwrap_or(Persona::Pixel) };
         // Pixel's start-up styled nothing yet; Vector and Layout style themselves on their first frame.
-        let mut one = Self { pixel, vector, layout, persona: Persona::Pixel, note: None };
+        let mut one = Self { gates, pixel, vector, layout, persona: Persona::Pixel, draws_frame: custom_titlebar, note: None };
         one.switch(persona);
         one
     }
@@ -84,6 +165,7 @@ impl One {
             return;
         }
         self.persona = to;
+        self.gates.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner).shared_shown = to != Persona::Pixel;
         match to {
             Persona::Pixel => self.pixel.horix_one_restyle(),
             Persona::Vector => self.vector.app().horix_one_restyle(),
@@ -201,8 +283,12 @@ impl One {
                 // The bar's free space moves the window, and a double click maximizes it.
                 let whole = ui.max_rect();
                 let drag = ui.interact(whole, ui.scope_id().with("drag"), egui::Sense::click_and_drag());
+                let edge = self.top_edge(ui.ctx());
+                if edge.is_some() && drag.hovered() {
+                    ui.ctx().set_cursor_icon(egui::CursorIcon::ResizeVertical);
+                }
                 if drag.drag_started_by(egui::PointerButton::Primary) {
-                    ui.ctx().send_viewport_cmd(egui::ViewportCommand::StartDrag);
+                    ui.ctx().send_viewport_cmd(edge.map_or(egui::ViewportCommand::StartDrag, egui::ViewportCommand::BeginResize));
                 }
                 if drag.double_clicked() {
                     let max = ui.ctx().input(|i| i.viewport().maximized.unwrap_or(false));
@@ -239,6 +325,19 @@ impl One {
                     });
                 });
             });
+    }
+
+    /// The window's top edge when the pointer's press (or the pointer) is on it: the bar covers the edge the
+    /// persona's own title bar holds in its own app. AppKit resizes its windows itself.
+    fn top_edge(&self, ctx: &egui::Context) -> Option<egui::ResizeDirection> {
+        if !self.draws_frame || cfg!(target_os = "macos") {
+            return None;
+        }
+        ctx.input(|i| {
+            let fixed = i.viewport().maximized.unwrap_or(false) || i.viewport().fullscreen.unwrap_or(false);
+            let at = i.pointer.press_origin().or(i.pointer.hover_pos())?;
+            (!fixed && at.y < i.viewport_rect().top() + EDGE).then_some(egui::ResizeDirection::North)
+        })
     }
 
     fn note(&mut self, ctx: &egui::Context) {
@@ -301,6 +400,11 @@ impl eframe::App for One {
     }
 
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
+        // The bar is the window's own: the personas place their menus, dialogs and full-window views in
+        // `content_rect`, which starts below it. Their other windows have no bar.
+        if raw_input.viewport_id == egui::ViewportId::ROOT {
+            raw_input.safe_area_insets = Some(egui::SafeAreaInsets(egui::epaint::MarginF32 { top: BAR, ..Default::default() }));
+        }
         match self.persona {
             Persona::Pixel => self.pixel.raw_input_hook(ctx, raw_input),
             Persona::Vector | Persona::Layout => {
@@ -319,11 +423,13 @@ impl eframe::App for One {
 
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         self.bar(ui);
-        match self.persona {
+        // A persona fills the `max_rect` it is given, which for the window's own `Ui` includes the bar.
+        let room = ui.available_rect_before_wrap();
+        ui.scope_builder(egui::UiBuilder::new().id_salt(self.persona.key()).max_rect(room), |ui| match self.persona {
             Persona::Pixel => self.pixel.ui(ui, frame),
             Persona::Vector => self.vector.ui(ui, frame),
             Persona::Layout => self.layout.ui(ui, frame),
-        }
+        });
         self.note(ui.ctx());
     }
 
@@ -348,6 +454,35 @@ mod tests {
         assert_eq!(file_stem("C:\\work\\photo.final.psd"), "photo.final");
         assert_eq!(file_stem("Untitled-1"), "Untitled-1");
         assert_eq!(file_stem(".svg"), "untitled");
+    }
+
+    #[test]
+    fn only_the_shown_personas_runtime_reads_the_keys() {
+        /// Stands for a runtime: counts the text it reads.
+        struct Runtime<const N: u8>(std::sync::Arc<std::sync::Mutex<usize>>);
+        impl<const N: u8> egui::Plugin for Runtime<N> {
+            fn debug_name(&self) -> &'static str {
+                "runtime"
+            }
+            fn input_hook(&mut self, _: &egui::Context, input: &mut egui::RawInput) {
+                *self.0.lock().unwrap() += input.events.iter().filter(|e| matches!(e, egui::Event::Text(_))).count();
+            }
+        }
+        let ctx = egui::Context::default();
+        let (pixel, shared) = (std::sync::Arc::new(std::sync::Mutex::new(0)), std::sync::Arc::new(std::sync::Mutex::new(0)));
+        let gates = Gates::new(&ctx);
+        ctx.add_plugin(Runtime::<0>(pixel.clone()));
+        ctx.add_plugin(Gate::<1>(gates.0.clone()));
+        ctx.add_plugin(Runtime::<1>(shared.clone()));
+        ctx.add_plugin(Gate::<2>(gates.0.clone()));
+        for (shared_shown, expected) in [(false, (1, 0)), (true, (1, 1))] {
+            gates.0.lock().unwrap().shared_shown = shared_shown;
+            let mut reached = 0;
+            let input = egui::RawInput { events: vec![egui::Event::Text("b".into())], ..Default::default() };
+            ctx.run_ui(input, |ui| reached = ui.input(|i| i.events.len())).drop_without_applying_deltas();
+            assert_eq!((*pixel.lock().unwrap(), *shared.lock().unwrap()), expected);
+            assert_eq!(reached, 1, "the shown persona's interface reads the key");
+        }
     }
 
     #[test]

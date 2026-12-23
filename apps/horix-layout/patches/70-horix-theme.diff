@@ -1,0 +1,365 @@
+diff --git a/crates/ui-egui/src/appearance.rs b/crates/ui-egui/src/appearance.rs
+index f41b94d..2ac3b6e 100644
+--- a/crates/ui-egui/src/appearance.rs
++++ b/crates/ui-egui/src/appearance.rs
+@@ -27,6 +27,9 @@ use crate::theme::{Brightness, Tokens};
+ /// The app id whose `apps.<id>` overrides apply: the host's (`framework_host.rs`), so the framework applies the same.
+ pub const APP_ID: &str = "horix-layout";
+ 
++/// The HORIX theme (horix_theme.json, from Horix Layout's rebrand): the default in the dark mode.
++const HORIX: &str = "horix.layout";
++const HORIX_JSON: &[u8] = include_bytes!("horix_theme.json");
+ const PRO: &str = "craft.pro";
+ const ARTCRAFT: &str = "craft.artcraft";
+ const PRO_LIGHT_GRAY: &str = "craft.pro-light-gray";
+@@ -39,11 +42,28 @@ fn theme_id(id: &str) -> ThemeId {
+     ThemeId::parse(id).unwrap_or_else(|_| ThemeId::suite_default())
+ }
+ 
+-/// What Horix Layout shows for every field nobody chose: ArtCraft in the dark mode (InDesign's Medium Dark), Pro in
+-/// the light mode, the dark mode, Compact.
++/// The HORIX theme, compiled in.
++fn horix() -> Option<&'static ThemeDef> {
++    static THEME: OnceLock<Option<ThemeDef>> = OnceLock::new();
++    THEME.get_or_init(|| craft_theme::format::parse(HORIX_JSON).map(|file| file.theme).map_err(|e| log::error!("the HORIX theme: {e}")).ok()).as_ref()
++}
++
++/// The themes this build has without a library, the HORIX theme first: what the Appearance menu lists.
++pub(crate) fn built_in_themes() -> &'static [ThemeDef] {
++    static THEMES: OnceLock<Vec<ThemeDef>> = OnceLock::new();
++    THEMES.get_or_init(|| horix().into_iter().chain(craft_theme::builtins()).cloned().collect())
++}
++
++/// Theme `id` among [`built_in_themes`].
++fn built_in(id: &ThemeId) -> Option<ThemeDef> {
++    built_in_themes().iter().find(|t| t.id == *id).cloned()
++}
++
++/// What Horix Layout shows for every field nobody chose: HORIX in the dark mode, Pro in the light mode, the dark
++/// mode, Compact.
+ pub fn defaults() -> AppDefaults {
+     AppDefaults {
+-        theme: ThemePair { light: theme_id(PRO), dark: theme_id(ARTCRAFT) },
++        theme: ThemePair { light: theme_id(PRO), dark: theme_id(HORIX) },
+         mode: ModeChoice::Dark,
+         size: Size::Compact,
+         sizes: Default::default(),
+@@ -51,8 +71,8 @@ pub fn defaults() -> AppDefaults {
+     }
+ }
+ 
+-/// The suite fields an old brightness level stands for. `None` for Medium Dark: it was everyone's default, so a saved
+-/// one can't be told from no choice.
++/// The suite fields an old brightness level stands for. `None` for Dark: it was Horix Layout's default (and its own
++/// colours), so a saved one can't be told from no choice.
+ fn level_fields(level: Brightness) -> Option<SelectionChange> {
+     let dark = |id: &str, contrast| SelectionChange {
+         theme_dark: Some(theme_id(id)),
+@@ -67,18 +87,18 @@ fn level_fields(level: Brightness) -> Option<SelectionChange> {
+         ..SelectionChange::default()
+     };
+     match level {
+-        Brightness::Dark => Some(dark(PRO, ContrastChoice::Standard)),
+-        Brightness::MediumDark => None,
++        Brightness::Dark => None,
++        Brightness::MediumDark => Some(dark(ARTCRAFT, ContrastChoice::Standard)),
+         Brightness::MediumLight => Some(light(PRO_LIGHT_GRAY)),
+         Brightness::Light => Some(light(PRO)),
+         Brightness::HighContrast => Some(dark(PRO, ContrastChoice::High)),
+     }
+ }
+ 
+-/// The suite pick `window.brightness` makes for `level`: Medium Dark picks ArtCraft in the dark mode.
++/// The suite pick `window.brightness` makes for `level`: Dark picks HORIX in the dark mode.
+ pub fn level_pick(level: Brightness) -> SelectionChange {
+     level_fields(level).unwrap_or_else(|| SelectionChange {
+-        theme_dark: Some(theme_id(ARTCRAFT)),
++        theme_dark: Some(theme_id(HORIX)),
+         mode: Some(ModeChoice::Dark),
+         contrast: Some(ContrastChoice::Standard),
+         ..SelectionChange::default()
+@@ -86,13 +106,13 @@ pub fn level_pick(level: Brightness) -> SelectionChange {
+ }
+ 
+ /// The old level nearest to what shows, which `ui.json` keeps in `brightness` for earlier Horix Layout versions and the
+-/// level swatches and menu checks read: Medium Dark for a theme that is none of the four.
++/// level swatches and menu checks read: Medium Dark for a theme that is none of these.
+ pub fn nearest_level(theme: &ThemeId, mode: Mode, contrast: Contrast) -> Brightness {
+     if contrast == Contrast::High {
+         return Brightness::HighContrast;
+     }
+     match (theme.as_str(), mode) {
+-        (PRO, Mode::Dark) => Brightness::Dark,
++        (HORIX | PRO, Mode::Dark) => Brightness::Dark,
+         (PRO_LIGHT_GRAY, _) => Brightness::MediumLight,
+         (PRO, Mode::Light) => Brightness::Light,
+         _ => Brightness::MediumDark,
+@@ -225,7 +245,7 @@ impl ThemeRecord {
+         self.motion = choice_name(&choice.motion);
+     }
+ 
+-    /// Reads an old `brightness` once: a level other than Medium Dark becomes the fields it stands for. Nothing goes to
++    /// Reads an old `brightness` once: a level other than Dark becomes the fields it stands for. Nothing goes to
+     /// the suite; the fields fill only what the suite hasn't chosen.
+     pub fn migrate(&mut self, level: Brightness) {
+         if self.theme_migrated {
+@@ -331,8 +351,17 @@ struct Rules {
+ }
+ 
+ impl Rules {
+-    fn of(r: &Resolved) -> Rules {
++    fn of(id: &ThemeId, r: &Resolved) -> Rules {
+         let c = &r.tokens;
++        // The HORIX theme sets these itself; the ruler is as dark as the panels' ground.
++        if id.as_str() == HORIX {
++            return Rules {
++                selected: c.color(ColorToken::StateSelected),
++                canvas: c.color(ColorToken::SurfaceCanvas),
++                pressed: c.color(ColorToken::StatePressed),
++                ruler: c.color(ColorToken::SurfaceBackground),
++            };
++        }
+         let (p, a, t) = (c.color(ColorToken::SurfacePanel), c.color(ColorToken::AccentIndicator), c.color(ColorToken::TextNormal));
+         if r.variant_used == Mode::Dark {
+             Rules { selected: mix(p, a, 0.35), canvas: mix(p, t, 0.06), pressed: mix(p, BLACK, 0.42), ruler: mix(p, BLACK, 0.6) }
+@@ -375,13 +404,13 @@ pub fn resolve_look(sel: &Selection, system: SystemAppearance, lookup: &mut dyn
+     });
+     let def = found
+         .filter(|def| def.id == shown.theme)
+-        .or_else(|| craft_theme::builtins().iter().find(|t| t.id == shown.theme).cloned())
++        .or_else(|| built_in(&shown.theme))
+         .or_else(|| craft_theme::builtins().first().cloned());
+     let appearance = shown.appearance;
+     let mode = shown.resolved.variant_used;
+     let (def, resolved, ruler) = match (&app, def) {
+         (Some(app), Some(def)) if appearance.contrast == Contrast::Standard => {
+-            let rules = Rules::of(&shown.resolved);
++            let rules = Rules::of(&def.id, &shown.resolved);
+             let def = rules.pinned(&def, mode, app);
+             let resolved = resolve_sized(&def, appearance, Some(app), &defaults.sizes);
+             (Some(def), resolved, rules.ruler)
+@@ -414,7 +443,7 @@ pub fn tokens_of_stored(json: Option<&str>, system_dark: bool) -> Tokens {
+     let record: ThemeRecord = json.and_then(|j| serde_json::from_str(j).ok()).unwrap_or_default();
+     let sel = selection(&record.choice());
+     let system = SystemAppearance { mode: Some(if system_dark { Mode::Dark } else { Mode::Light }), ..SystemAppearance::default() };
+-    resolve_look(&sel, system, &mut |id| craft_theme::builtins().iter().find(|t| t.id == *id).cloned()).tokens
++    resolve_look(&sel, system, &mut built_in).tokens
+ }
+ 
+ /// The look of an old brightness level on the built-in themes: the level swatches, and kits and tests that pick a
+@@ -426,7 +455,7 @@ pub fn level_look(level: Brightness) -> &'static Look {
+             .iter()
+             .map(|&b| {
+                 let sel = selection(&level_pick(b).applied_to(&SuiteChoice::default()));
+-                resolve_look(&sel, SystemAppearance::default(), &mut |id| craft_theme::builtins().iter().find(|t| t.id == *id).cloned())
++                resolve_look(&sel, SystemAppearance::default(), &mut built_in)
+             })
+             .collect()
+     });
+@@ -461,6 +490,8 @@ pub struct Appearance {
+     draft: Option<AppearanceDraft>,
+     /// Horix Layout's own choice and favourites from `ui.json` have gone to the suite this run.
+     carried: bool,
++    /// The HORIX theme has been looked for in the library this run ([`Appearance::list_horix`]).
++    horix_listed: bool,
+     /// Horix Layout held a choice of its own at the last sync.
+     had_own: bool,
+     /// The group changed the draft: the next look it brings is not announced (the group says it itself).
+@@ -494,6 +525,7 @@ impl Appearance {
+             system: SystemAppearance::default(),
+             draft: None,
+             carried: false,
++            horix_listed: false,
+             had_own: false,
+             quiet: false,
+             announced: None,
+@@ -501,7 +533,8 @@ impl Appearance {
+         }
+     }
+ 
+-    /// Opens the suite folder this machine shares with the other Craft apps. A nightly and a portable install stay
++    /// Opens the suite folder this machine shares with the other HORIX apps (not ArtCraft's, whose choice would
++    /// replace the HORIX theme). A nightly and a portable install stay
+     /// in memory, apart from the installed apps' choice; so does a run with `CRAFT_SUITE_DIR` set empty.
+     #[cfg(not(target_arch = "wasm32"))]
+     pub fn open(ctx: &egui::Context) -> Self {
+@@ -509,6 +542,11 @@ impl Appearance {
+         let ctx = ctx.clone();
+         let options = StoreOptions::new(concat!("designcraft ", env!("CARGO_PKG_VERSION")));
+         let dir = SuiteDir::resolve(crate::channel::is_nightly() || designcraft_engine::profile::is_portable());
++        // `<local config>/ArtCraft/themes` upstream; a folder given by `CRAFT_SUITE_DIR` stays as given.
++        let dir = match dir.path().and_then(|p| p.parent()?.parent()) {
++            Some(base) if dir.source() == craft_theme_store::DirSource::Platform => SuiteDir::at(base.join("HORIX").join("themes")),
++            _ => dir,
++        };
+         Self::with_client(SuiteClient::new(SuiteWatch::open(&dir, options, move || ctx.request_repaint())))
+     }
+ 
+@@ -548,6 +586,21 @@ impl Appearance {
+         self.follow.take_dropped(output);
+     }
+ 
++    /// Adds the HORIX theme to the suite's library, once a run and only when it isn't there: the library is what
++    /// Preferences' theme list shows after the built-ins, and what a choice of a theme may name.
++    fn list_horix(&mut self) {
++        let client = self.client();
++        if self.horix_listed || !client.selection_read() || !client.snapshot().listed {
++            return;
++        }
++        let listed = client.in_library(&theme_id(HORIX));
++        self.horix_listed = true;
++        if !listed {
++            let op = craft_theme_store::Op::Import { bytes: HORIX_JSON.into(), as_copy: false, show_in_apps: true };
++            self.client_mut().watch().request(op);
++        }
++    }
++
+     /// Hands the suite Horix Layout's own choice and favourites from `ui.json`, once a run, when the suite has been
+     /// read. A suite on disk keeps them from then on, so the record lets them go; a suite in memory forgets them at
+     /// quit, so the record keeps them for the next start.
+@@ -592,6 +645,7 @@ impl Appearance {
+     /// changed. Returns whether the look changed.
+     pub fn sync(&mut self, record: &mut ThemeRecord, system: SystemAppearance) -> bool {
+         self.system = system;
++        self.list_horix();
+         self.carry_own(record);
+         self.follow.sync();
+         // Until the suite's selection is read, nobody's choice is known: the record shows.
+@@ -635,9 +689,9 @@ impl Appearance {
+         let client = self.client();
+         // A draft may pick any library theme, loaded for the apps or not.
+         let look = if self.draft.is_some() {
+-            resolve_look(&key.0, system, &mut |id| client.preview(id))
++            resolve_look(&key.0, system, &mut |id| client.preview(id).or_else(|| built_in(id)))
+         } else {
+-            resolve_look(&key.0, system, &mut |id| client.theme(id))
++            resolve_look(&key.0, system, &mut |id| client.theme(id).or_else(|| built_in(id)))
+         };
+         self.resolved_for = Some(key);
+         self.snapshot = Some(snapshot);
+@@ -797,7 +851,7 @@ impl Appearance {
+     /// can't be picked.
+     fn known_theme(&self, id: &str) -> Result<ThemeDef, String> {
+         let parsed = ThemeId::parse(id).map_err(|_| format!("`{id}` is not a theme id"))?;
+-        if let Some(def) = self.client().preview(&parsed) {
++        if let Some(def) = self.client().preview(&parsed).or_else(|| built_in(&parsed)) {
+             return Ok(def);
+         }
+         let problem = self.client().problems().iter().find_map(|p| match p {
+@@ -1076,6 +1130,29 @@ mod tests {
+         assert_one_path(&mut app, "library theme");
+     }
+ 
++    /// The HORIX theme: its own colours, readable, and in the library, so Preferences lists it and a choice may name it.
++    #[test]
++    fn the_horix_theme_is_the_default_and_listed() {
++        let mut app = app();
++        app.appearance.sync(&mut app.ui.theme, SystemAppearance::default());
++        let look = app.appearance.look().clone();
++        assert_eq!(look.theme.as_str(), HORIX);
++        assert!(look.resolved.warnings.is_empty(), "every pair is readable: {:?}", look.resolved.warnings);
++        let rgb = |v: u32| egui::Color32::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8);
++        let t = look.tokens;
++        assert_eq!((t.accent, t.accent_strong), (rgb(0xea993f), rgb(0xd63c32)), "Vision Amber and Horix Red");
++        assert_eq!((t.panel, t.pasteboard, t.row_selected, t.ruler), (rgb(0x1a1a1c), rgb(0x0e0e0f), rgb(0x38383e), rgb(0x111112)));
++        assert_one_path(&mut app, "HORIX");
++        let id = theme_id(HORIX);
++        assert!(app.appearance.client().in_library(&id));
++        assert!(app.appearance.view(&app.ui.theme).snapshot.app_themes().iter().any(|t| t.id == id));
++        // Picked back after another theme, for the app alone: the choice is kept.
++        app.run("window.theme", json!({"theme": PRO, "scope": "app"})).expect("another theme");
++        app.run("window.theme", json!({"theme": HORIX, "scope": "app"})).expect("HORIX again");
++        assert_eq!(app.appearance.own().theme_dark, Some(id));
++        assert_eq!(app.appearance.look().tokens, look.tokens);
++    }
++
+     #[test]
+     fn the_suite_knows_designcraft_by_its_app_id() {
+         assert_eq!(designcraft().as_str(), APP_ID);
+@@ -1102,7 +1179,7 @@ mod tests {
+     #[test]
+     fn a_saved_level_shows_as_its_theme_and_nothing_goes_to_the_suite() {
+         for (level, theme, mode, contrast) in [
+-            (Brightness::Dark, PRO, Mode::Dark, Contrast::Standard),
++            (Brightness::Dark, HORIX, Mode::Dark, Contrast::Standard),
+             (Brightness::MediumDark, ARTCRAFT, Mode::Dark, Contrast::Standard),
+             (Brightness::MediumLight, PRO_LIGHT_GRAY, Mode::Light, Contrast::Standard),
+             (Brightness::Light, PRO, Mode::Light, Contrast::Standard),
+@@ -1122,7 +1199,8 @@ mod tests {
+         let mut ui = crate::UiState::from_preferences_json(b"{}").expect("an empty ui.json reads");
+         let mut appearance = Appearance::memory();
+         appearance.sync(&mut ui.theme, SystemAppearance::default());
+-        assert_eq!(appearance.look().level(), Brightness::MediumDark);
++        assert_eq!(appearance.look().level(), Brightness::Dark);
++        assert_eq!((appearance.look().theme.as_str(), appearance.look().name.as_str()), (HORIX, "HORIX"));
+     }
+ 
+     #[test]
+diff --git a/crates/ui-egui/src/dialogs/preferences.rs b/crates/ui-egui/src/dialogs/preferences.rs
+index 22e07e2..fea1f1e 100644
+--- a/crates/ui-egui/src/dialogs/preferences.rs
++++ b/crates/ui-egui/src/dialogs/preferences.rs
+@@ -681,6 +681,14 @@ mod tests {
+         app
+     }
+ 
++    /// The Interface page over a built-in theme: the theme list scrolls to the theme shown, and HORIX, the default, is
++    /// further down, among the installed ones.
++    fn with_built_in_theme() -> DesignApp {
++        let mut app = with_preferences("interface");
++        app.run("window.theme", json!({"theme": "craft.artcraft", "scope": "app"})).unwrap();
++        app
++    }
++
+     /// The app's dialog host with the framework installed, as the desktop shell runs it.
+     fn open(app: DesignApp) -> Window {
+         open_at(app, 1.0)
+@@ -810,7 +818,7 @@ mod tests {
+     /// `PaintUi::face_with`). The pointer comes in from the page's right edge, where its scroll bar is, at 2x.
+     #[test]
+     fn hovering_the_theme_lists_heading_paints_no_undeclared_part() {
+-        let mut h = open_at(with_preferences("interface"), 2.0);
++        let mut h = open_at(with_built_in_theme(), 2.0);
+         h.set_size(vec2(1100.0, 520.0));
+         steps(&mut h, 4);
+         let heading = h.query_all_by_label("Built-in").next().expect("the theme list's Built-in heading").rect();
+@@ -860,7 +868,7 @@ mod tests {
+     #[test]
+     fn an_appearance_pick_shows_at_once_cancel_goes_back_and_ok_writes_the_app_or_the_suite_choice_with_the_tools_columns() {
+         use craft_theme_store::Scope;
+-        let mut h = open(with_preferences("interface"));
++        let mut h = open(with_built_in_theme());
+         for label in ["Appearance", "Apply to", "All Apps", "Panels", "Tools Panel:"] {
+             assert!(shows(&h, label), "{label}");
+         }
+@@ -876,7 +884,7 @@ mod tests {
+         steps(&mut h, 2);
+         assert_eq!(h.state().appearance.look().theme, opened, "Cancel goes back to the theme Preferences opened with");
+ 
+-        let mut h = open(with_preferences("interface"));
++        let mut h = open(with_built_in_theme());
+         steps(&mut h, 3);
+         pick_theme(&mut h, name);
+         pick(&mut h, "Tools Panel:", "Double Column");
+@@ -887,7 +895,7 @@ mod tests {
+         assert_ne!(h.state().appearance.client().accepted().entry(&app), accepted.entry(&app), "OK writes Horix Layout's own choice");
+         assert!(h.state().ui.tools_double_column);
+ 
+-        let mut h = open(with_preferences("interface"));
++        let mut h = open(with_built_in_theme());
+         steps(&mut h, 3);
+         let suite = h.state().appearance.client().accepted().suite.clone();
+         let at = h.query_all_by_label("All Apps").last().expect("Apply to › All Apps").rect().center();
+diff --git a/crates/ui-egui/src/menus/tree.rs b/crates/ui-egui/src/menus/tree.rs
+index 0a0d041..b6bfa43 100644
+--- a/crates/ui-egui/src/menus/tree.rs
++++ b/crates/ui-egui/src/menus/tree.rs
+@@ -114,7 +114,7 @@ pub fn appearance_items() -> Vec<Item> {
+         out
+     }
+     let shown = craft_theme::SuiteChoice::default().with_defaults(&crate::appearance::defaults());
+-    tidy(ThemeMenu::of(craft_theme::builtins(), &shown).items(&ThemeLabels::default()).into_iter().filter_map(item).collect())
++    tidy(ThemeMenu::of(crate::appearance::built_in_themes(), &shown).items(&ThemeLabels::default()).into_iter().filter_map(item).collect())
+ }
+ 
+ /// The whole menu tree (InDesign order).

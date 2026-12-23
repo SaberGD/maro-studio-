@@ -12,11 +12,11 @@
 
 | البرنامج | الإصدار الأساسي | مجال الاستخدام | مبني على | المكان |
 |---|---|---|---|---|
-| HORIX | 0.9 | تعديل الصور | PhotoCraft 0.23.1 | [HORIX](apps/sg-ps/README.md) |
-| Horix Vectors | 0.8 | الرسم بالفيكتور | VectorCraft 0.24.1 | [Horix Vectors](apps/horix-vectors/README.md) |
-| Horix Light | 0.7 | مكتبة الصور وتطوير RAW | LightCraft 0.22.0 | [Horix Light](apps/horix-light/README.md) |
-| Horix Layout | 0.7 | تنسيق الصفحات والنشر | DesignCraft 0.22.0 | [Horix Layout](apps/horix-layout/README.md) |
-| HORIX One | 0.9 | Vector وPixel وLayout في نافذة واحدة | HORIX وHorix Vectors وHorix Layout | [HORIX One](apps/horix-one/README.md) |
+| HORIX | 0.10 | تعديل الصور | PhotoCraft 0.24.6 | [HORIX](apps/sg-ps/README.md) |
+| Horix Vectors | 0.9 | الرسم بالفيكتور | VectorCraft 0.27.0 | [Horix Vectors](apps/horix-vectors/README.md) |
+| Horix Light | 0.8 | مكتبة الصور وتطوير RAW | LightCraft 0.23.0 | [Horix Light](apps/horix-light/README.md) |
+| Horix Layout | 0.8 | تنسيق الصفحات والنشر | DesignCraft 0.23.0 | [Horix Layout](apps/horix-layout/README.md) |
+| HORIX One | 0.10 | Vector وPixel وLayout في نافذة واحدة | HORIX وHorix Vectors وHorix Layout | [HORIX One](apps/horix-one/README.md) |
 | HORIX Launcher | 1.0.7 | تثبيت برامج HORIX وتحديثها | craft-launcher 0.4.1 | [HORIX Launcher](apps/horix-launcher/README.md) |
 
 كلهم بنفس الطريقة: الكود الأصلي محفوظ في `archive/`، و`rebrand.py` بيغيّر الاسم واللوجو والألوان والروابط وقت البناء. الأدوات المشتركة بين Horix Vectors وHorix Light وHorix Layout في `apps/horix-common/`.

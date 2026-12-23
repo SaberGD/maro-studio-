@@ -49,17 +49,25 @@ fi
 AUTH="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["auth_key"])' "$c")"
 REST="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["rest_auth_key"])' "$c")"
 
-# upload <local file> <path inside public_html>: TUS create, then the bytes in one PATCH.
+# upload <local file> <path inside public_html>: TUS create, then the bytes in 64 MB PATCH requests
+# (as upload-file.sh): the host may refuse a whole wasm of over 100 MB in one.
+PART="$(mktemp)"
+trap 'rm -rf "$SITE" "$PART"' EXIT
 upload() {
-  local n off
+  local n off=0 got
   n="$(size "$1")"
   curl -fsS -o /dev/null -X POST "${URL%/}/$2?override=true" \
     -H "X-Auth: $AUTH" -H "X-Auth-Rest: $REST" -H "Tus-Resumable: 1.0.0" \
     -H "Upload-Length: $n" -H "Upload-Offset: 0"
-  off="$(curl -fsS -D - -o /dev/null -X PATCH "${URL%/}/$2?override=true" \
-    -H "X-Auth: $AUTH" -H "X-Auth-Rest: $REST" -H "Tus-Resumable: 1.0.0" \
-    -H "Content-Type: application/offset+octet-stream" -H "Upload-Offset: 0" \
-    --data-binary "@$1" | tr -d '\r' | awk 'tolower($1)=="upload-offset:" {print $2}')"
+  while [ "$off" -lt "$n" ]; do
+    dd if="$1" of="$PART" bs=1048576 skip=$((off / 1048576)) count=64 status=none
+    got="$(curl -fsS -D - -o /dev/null -X PATCH "${URL%/}/$2?override=true" \
+      -H "X-Auth: $AUTH" -H "X-Auth-Rest: $REST" -H "Tus-Resumable: 1.0.0" \
+      -H "Content-Type: application/offset+octet-stream" -H "Upload-Offset: $off" \
+      --data-binary "@$PART" | tr -d '\r' | awk 'tolower($1)=="upload-offset:" {print $2}')"
+    [ -n "$got" ] && [ "$got" -gt "$off" ] || { echo "error: $2 upload stalled at $off of $n bytes" >&2; exit 1; }
+    off="$got"
+  done
   [ "$off" = "$n" ] || { echo "error: $2 upload incomplete ($off of $n bytes)" >&2; exit 1; }
   echo "  $2 ($n bytes)"
 }

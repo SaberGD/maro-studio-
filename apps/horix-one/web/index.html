@@ -47,9 +47,10 @@
     #home:hover { color: var(--ivory); }
     #language { min-height: 36px; padding-inline: 7px; border: 0; border-radius: 6px; background: transparent; cursor: pointer; }
     #language:hover { color: var(--ivory); background: var(--hover); }
-    /* The personas: each app in its own frame, loaded the first time it is shown. */
-    iframe { position: fixed; top: var(--bar); left: 0; width: 100%; height: calc(100% - var(--bar)); border: 0; display: none; background: var(--ink); }
-    iframe.on { display: block; }
+    /* The personas: each app in its own frame, loaded the first time it is shown. A hidden one keeps its
+       size (visibility, not display): PhotoCraft 0.24 panics when its canvas shrinks to nothing. */
+    iframe { position: fixed; top: var(--bar); left: 0; width: 100%; height: calc(100% - var(--bar)); border: 0; visibility: hidden; background: var(--ink); }
+    iframe.on { visibility: visible; }
     #toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); max-width: min(560px, 92vw); padding: 10px 16px; border-radius: 8px;
       background: var(--field); border: 1px solid var(--line-2); color: var(--ivory); font: 700 13px/1.6 "Cairo", var(--body);
       text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 3; }
