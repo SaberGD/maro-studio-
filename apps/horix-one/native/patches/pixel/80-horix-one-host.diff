@@ -1,42 +1,8 @@
-diff --git a/Cargo.toml b/Cargo.toml
-index e54a0c5..a6515d4 100644
---- a/Cargo.toml
-+++ b/Cargo.toml
-@@ -42,7 +42,7 @@ photocraft-ipp = { path = "crates/ipp" }
- craft-print = { git = "https://github.com/storytold/craft-libs", rev = "6e03f65bf45181db77ba6229716e6624db9eb25b" }
- # HEIC/HEIF: the shared decoder (replaces crates/heif; craft-libs#784).
- craft-heif = { git = "https://github.com/storytold/craft-libs", rev = "081078bb1b44aeedfa5bef3d4f13d978dc77510a" }
--craft-pdf = { git = "https://github.com/storytold/craft-libs", rev = "6e03f65bf45181db77ba6229716e6624db9eb25b", features = ["raster"] }
-+craft-pdf = { git = "https://github.com/storytold/craft-libs", rev = "33be35625e252cc4f06aa375b3b428521faea37d", features = ["raster"] }
- craft-docpath = { version = "0.1.0", git = "https://github.com/storytold/craft-libs", rev = "6e03f65bf45181db77ba6229716e6624db9eb25b" }
- craft-jpeg = { git = "https://github.com/storytold/craft-libs", rev = "6e03f65bf45181db77ba6229716e6624db9eb25b" }
- craft-pcraft-format = { git = "https://github.com/storytold/craft-libs", rev = "b8f7d93b00dfb8f172938f3d2d796ae62dcfe123" }
-@@ -210,8 +210,15 @@ eframe = { git = "https://github.com/storytold/egui.git", rev = "6d518fc79968157
- egui_demo_lib = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a" }
- egui_inspection = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a" }
- winit = { git = "https://github.com/storytold/winit.git", rev = "a517b3846ee8457d84ee4975110bfda6797c44dc" }
--# craft-pdf's vendored Hayro trees: consumers patch the same craft-libs revision (crates/pdf README).
--hayro = { git = "https://github.com/storytold/craft-libs", rev = "6e03f65bf45181db77ba6229716e6624db9eb25b" }
--hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "6e03f65bf45181db77ba6229716e6624db9eb25b" }
--hayro-interpret = { git = "https://github.com/storytold/craft-libs", rev = "6e03f65bf45181db77ba6229716e6624db9eb25b" }
--hayro-jbig2 = { git = "https://github.com/storytold/craft-libs", rev = "6e03f65bf45181db77ba6229716e6624db9eb25b" }
-+# Shared PDF and software rendering patches from the newest persona's craft-libs (Layout).
-+# Cargo ignores the [patch] tables of path dependencies, so One applies them here.
-+hayro = { git = "https://github.com/storytold/craft-libs", rev = "33be35625e252cc4f06aa375b3b428521faea37d" }
-+hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "33be35625e252cc4f06aa375b3b428521faea37d" }
-+hayro-interpret = { git = "https://github.com/storytold/craft-libs", rev = "33be35625e252cc4f06aa375b3b428521faea37d" }
-+hayro-jbig2 = { git = "https://github.com/storytold/craft-libs", rev = "33be35625e252cc4f06aa375b3b428521faea37d" }
-+krilla = { git = "https://github.com/storytold/craft-libs", rev = "33be35625e252cc4f06aa375b3b428521faea37d" }
-+hayro-cmap = { git = "https://github.com/storytold/craft-libs", rev = "33be35625e252cc4f06aa375b3b428521faea37d" }
-+hayro-postscript = { git = "https://github.com/storytold/craft-libs", rev = "33be35625e252cc4f06aa375b3b428521faea37d" }
-+linesweeper = { git = "https://github.com/storytold/craft-libs", rev = "33be35625e252cc4f06aa375b3b428521faea37d" }
-+vello_common = { git = "https://github.com/storytold/craft-libs", rev = "33be35625e252cc4f06aa375b3b428521faea37d" }
-+vello_cpu = { git = "https://github.com/storytold/craft-libs", rev = "33be35625e252cc4f06aa375b3b428521faea37d" }
 diff --git a/apps/photocraft/Cargo.toml b/apps/photocraft/Cargo.toml
-index 05241e4..03aa41b 100644
+index 19f5423..8cf093e 100644
 --- a/apps/photocraft/Cargo.toml
 +++ b/apps/photocraft/Cargo.toml
-@@ -40,6 +40,10 @@ clap = { workspace = true }
+@@ -45,6 +45,10 @@ clap = { workspace = true }
  thiserror = { workspace = true }
  
  [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
@@ -45,18 +11,18 @@ index 05241e4..03aa41b 100644
 +# HORIX One: Horix Layout, the Layout persona.
 +horix-layout-app = { package = "designcraft", path = "../../../layout/apps/designcraft" }
  tempfile = "=3.27.0"
- roxmltree = "0.21"
+ craft-xml = { workspace = true }
  craft-update = { workspace = true }
 diff --git a/apps/photocraft/build.rs b/apps/photocraft/build.rs
-index 7aa02f1..f899b41 100644
+index 124b598..f866083 100644
 --- a/apps/photocraft/build.rs
 +++ b/apps/photocraft/build.rs
-@@ -27,12 +27,12 @@ fn main() {
+@@ -69,12 +69,12 @@ fn main() {
          res.set("ProductVersion", &v).set("FileVersion", &v);
      }
-     res.set_icon("../../assets/app-icon/photocraft.ico")
--        .set("ProductName", "HORIX")
--        .set("FileDescription", "HORIX image editor")
+     res.set_icon(build_channel::windows_icon_path(nightly))
+-        .set("ProductName", if nightly { "HORIX Nightly" } else { "HORIX" })
+-        .set("FileDescription", if nightly { "HORIX Nightly image editor" } else { "HORIX image editor" })
 +        .set("ProductName", "HORIX One")
 +        .set("FileDescription", "HORIX One: Vector, Pixel and Layout")
          .set("CompanyName", "Saber Group Academy")
@@ -65,22 +31,22 @@ index 7aa02f1..f899b41 100644
 -        .set("InternalName", "HORIX");
 +        .set("OriginalFilename", "horix-one.exe")
 +        .set("InternalName", "HORIX One");
-     if let Err(e) = res.compile() {
-         if std::env::var_os("PHOTOCRAFT_REQUIRE_WINRES").is_some() {
-             panic!("embedding Windows resources failed: {e}");
+     if nightly {
+         // Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.
+         res.set("ProductVersion", &built_version);
 diff --git a/apps/photocraft/src/main.rs b/apps/photocraft/src/main.rs
-index cdc4da0..84fff59 100644
+index ea4f22b..195bc15 100644
 --- a/apps/photocraft/src/main.rs
 +++ b/apps/photocraft/src/main.rs
-@@ -42,6 +42,7 @@ mod crash_guard;
+@@ -41,6 +41,7 @@ mod caps_lock;
+ mod crash_guard;
  mod cursor;
- mod file_dialog_probe;
  mod gpu_startup;
 +mod horix_one;
- #[cfg(target_os = "linux")]
- mod icon_theme;
  mod launch_args;
-@@ -377,6 +378,9 @@ fn main() -> eframe::Result {
+ mod launch_profile;
+ #[cfg(target_os = "macos")]
+@@ -541,6 +542,9 @@ fn main() -> eframe::Result {
          automation,
          mut launch_options,
      } = launch;
@@ -88,54 +54,43 @@ index cdc4da0..84fff59 100644
 +    // would only ever hold Pixel's).
 +    let in_window_menus = in_window_menus || cfg!(target_os = "macos");
  
-     attach_log_file(logger);
- 
-@@ -496,7 +500,7 @@ fn main() -> eframe::Result {
-     let created_in_callback = app_created.clone();
-     let started_sentinel = sentinel.clone();
+     // Imported ICC profiles (Edit › Color Settings › Load…, `edit.importProfile`) live next to
+     // the other settings and stay available as working spaces, proofs and printer profiles.
+@@ -701,7 +705,7 @@ fn main() -> eframe::Result {
+         move || nightly_session::finish_once(&shared, shown.load(std::sync::atomic::Ordering::Relaxed))
+     };
      let result = eframe::run_native(
--        "HORIX",
+-        os_window::name_for(os_window::identity()),
 +        "HORIX One",
          options,
          Box::new(move |cc| {
              created_in_callback.store(true, std::sync::atomic::Ordering::Relaxed);
-@@ -697,7 +701,8 @@ fn main() -> eframe::Result {
-             if let Some(w) = &app_dirs::current().warning {
-                 photocraft_ui_egui::notices::post(&mut app, "Portable mode is off", vec![w.clone()], false, None);
+@@ -922,7 +926,8 @@ fn main() -> eframe::Result {
+             if let Some(ControlNotice { title, lines }) = control_warning {
+                 photocraft_ui_egui::notices::post(&mut app, title, lines, craft::theme::variant::Tone::Neutral, None);
              }
--            Ok(Box::new(app))
+-            Ok(app)
 +            // HORIX One: this window shows Horix Vectors and Horix Layout too, as personas.
-+            Ok(Box::new(horix_one::One::new(cc, app, custom_titlebar, !files.is_empty())))
++            Ok(Box::new(horix_one::One::new(cc, app, integrated_frame, !files.is_empty())))
          }),
      );
-     // The window is gone: refuse further files and free the lock, so a launch that is waiting (or
-diff --git a/crates/io/src/pdf_import.rs b/crates/io/src/pdf_import.rs
-index b55da30..11c7deb 100644
---- a/crates/io/src/pdf_import.rs
-+++ b/crates/io/src/pdf_import.rs
-@@ -178,6 +178,7 @@ pub fn import(name: &str, bytes: &[u8], opts: &ImportOptions, ctl: &Interrupt) -
-         // on a later page after the page that first hit it.
-         let cache = RenderCache::new();
-         let options = raster::Options {
-+            max_coverage: None,
-             scale: [(dpi / 72.0) as f32; 2],
-             size: Some([width, height]),
-             offset: [0.0, 0.0],
+     // This is a controlled return, even for a handled startup error or CPU relaunch. Release
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index 214bcca..55a605b 100644
+index 25590a4..d9035bd 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
-@@ -246,6 +246,16 @@ impl PhotocraftApp {
+@@ -293,6 +293,17 @@ impl PhotocraftApp {
      }
  }
  
 +impl PhotocraftApp {
 +    /// HORIX One: its window shows another persona's interface too, with that persona's fonts and
-+    /// style. Before this one shows again, its fonts and style go back on the context (from the
-+    /// next frame, as on the first).
++    /// style. Before this one shows again, its fonts and style go back on the context (the fonts
++    /// from the next frame).
 +    pub fn horix_one_restyle(&mut self) {
-+        self.styled = false;
-+        self.fonts_ready = false;
++        let ctx = self.ctx().clone();
++        crate::theme::install_fonts(&ctx);
++        crate::theme::apply(&ctx, &self.ui.theme);
 +    }
 +}
 +
