@@ -13,8 +13,8 @@ rebranded tree. Made against LightCraft 0.23.0 (`v0.23.0`).
   `rebrand.py` with `../home/horix_app_home.rs`). It covers the window below the top bar
   (`app/shell.rs`: Home takes the framework shell's body, and the tool strip is left out), as
   Photoshop's Home does; the Home button (`panels/topbar.rs`) brings it back.
-  Home also lists the recent libraries and opens one, so upstream's start-up library chooser
-  (`Launch::Ask`) is never seen: Home covers it.
+  Home also lists the recent libraries and opens one. Upstream's start-up library chooser
+  (`Launch::Ask`) and its library error window are modal and still drawn over Home (`app/frame.rs`).
 - `85-horix-chords`: Colour Chords under Color Grading (`panels/edit/grading.rs`), from the
   highlights' (else midtones', shadows') hue, set on the wheels in one step.
 - `90-horix-languages`: Arabic and English only. The Settings row and the browser's
