@@ -30,8 +30,18 @@ tar ${TAR_LOCAL[@]+"${TAR_LOCAL[@]}"} -xzf "$LAYOUT_TGZ" -C "$WORK/layout" --str
 "$PY" -I "$REPO/apps/horix-vectors/rebrand.py" "$WORK/vector"
 "$PY" -I "$REPO/apps/horix-layout/rebrand.py" "$WORK/layout"
 
+# Pixel's craft-libs, at the revision PhotoCraft pins, as a local copy that HORIX One can change
+# (pixel_craft_libs.py says why).
+LIBS_REV="$("$PY" -I "$HERE/pixel_craft_libs.py" --rev "$WORK/pixel")"
+if [ "$(git -C "$WORK/craft-libs" rev-parse HEAD 2>/dev/null || true)" != "$LIBS_REV" ]; then
+  rm -rf "$WORK/craft-libs"
+  git -c init.defaultBranch=main init -q "$WORK/craft-libs"
+  git -C "$WORK/craft-libs" fetch -q --depth 1 https://github.com/storytold/craft-libs "$LIBS_REV"
+fi
+git -C "$WORK/craft-libs" -c core.autocrlf=false -c core.longpaths=true checkout -q -f "$LIBS_REV"
+
 # HORIX One's changes on top.
-for side in vector layout pixel; do
+for side in craft-libs vector layout pixel; do
   "$PY" -I - "$REPO/apps/horix-common" "$WORK/$side" "$HERE/patches/$side" <<'PYEOF'
 import sys
 from pathlib import Path
@@ -40,6 +50,7 @@ import horix_rebrand as hx
 hx.apply_patches(Path(sys.argv[2]), Path(sys.argv[3]))
 PYEOF
 done
+"$PY" -I "$HERE/pixel_craft_libs.py" "$WORK/pixel" "$WORK/craft-libs"
 cp "$HERE/horix_one.rs" "$WORK/pixel/apps/photocraft/src/horix_one.rs"
 cp "$HERE/Cargo.lock" "$WORK/pixel/Cargo.lock"
 # HORIX One's icon where HORIX's was (the window, the Windows exe, the Linux desktop entry).

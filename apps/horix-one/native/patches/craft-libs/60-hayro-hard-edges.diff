@@ -1,0 +1,13 @@
+diff --git a/crates/pdf/src/raster.rs b/crates/pdf/src/raster.rs
+--- a/crates/pdf/src/raster.rs
++++ b/crates/pdf/src/raster.rs
+@@ -149,6 +149,9 @@
+     let rs = hayro::RenderSettings {
+         color_replacement: options.color_replacement,
+         max_coverage: options.max_coverage,
++        // HORIX One: the newer hayro of the other personas has these; the values are its defaults.
++        hard_edges: false,
++        output_pixel: 1.0,
+         x_scale: options.scale[0],
+         y_scale: options.scale[1],
+         width: Some(width as u16),
