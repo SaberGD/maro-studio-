@@ -81,6 +81,17 @@ jobs:
           restore-keys: |
             horix-${{ matrix.app }}-${{ runner.os }}-${{ hashFiles(format('archive/{0}/*.tar.gz', matrix.up)) }}-
 
+      # wasm-opt on the largest personas needs more memory than the runner has: without this the
+      # machine goes down in the middle of the build.
+      - name: Memory for wasm-opt
+        if: matrix.app != 'light'
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          sudo fallocate -l 12G /horix-swap && sudo chmod 600 /horix-swap
+          sudo mkswap /horix-swap >/dev/null && sudo swapon /horix-swap
+          echo "BINARYEN_CORES=2" >> "$GITHUB_ENV"
+          free -h; df -h /
+
       - name: Build
         run: apps/horix-${{ matrix.app }}/build.sh
 
