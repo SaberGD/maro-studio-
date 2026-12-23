@@ -1,8 +1,8 @@
 diff --git a/apps/photocraft-web/Cargo.toml b/apps/photocraft-web/Cargo.toml
-index e1e154c..534aeac 100644
+index 2df319e..5f012fb 100644
 --- a/apps/photocraft-web/Cargo.toml
 +++ b/apps/photocraft-web/Cargo.toml
-@@ -37,7 +37,7 @@ wasm-bindgen = "0.2"
+@@ -38,7 +38,7 @@ wasm-bindgen = "0.2"
  serde_json = { workspace = true }
  wasm-bindgen-futures = "0.4"
  js-sys = "0.3"
@@ -10,12 +10,12 @@ index e1e154c..534aeac 100644
 +web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "DomRect", "HtmlAnchorElement", "Blob", "BlobPropertyBag", "Url", "Location", "CssStyleDeclaration", "Storage", "Event", "EventTarget", "MouseEvent", "PointerEvent", "BeforeUnloadEvent", "AbortController", "AbortSignal", "DomException", "Response", "IdbFactory", "IdbOpenDbRequest", "IdbDatabase", "IdbRequest", "IdbTransaction", "IdbTransactionMode", "IdbObjectStore", "IdbCursor", "IdbCursorWithValue", "RequestInit", "RequestMode", "Navigator", "ErrorEvent", "PromiseRejectionEvent", "ClipboardEvent", "DataTransfer"] }
  
  [dev-dependencies]
- serde_json = { workspace = true }
+ photocraft-paint = { workspace = true }
 diff --git a/apps/photocraft-web/src/web.rs b/apps/photocraft-web/src/web.rs
-index 47608f5..03daa16 100644
+index ee80863..a51216f 100644
 --- a/apps/photocraft-web/src/web.rs
 +++ b/apps/photocraft-web/src/web.rs
-@@ -536,6 +536,8 @@ thread_local! {
+@@ -587,6 +587,8 @@ thread_local! {
      /// HORIX One: files the page opens ([`horix_open`]).
      static OPENS: std::cell::RefCell<Vec<(String, Vec<u8>)>> = const { std::cell::RefCell::new(Vec::new()) };
      static CTX: std::cell::RefCell<Option<egui::Context>> = const { std::cell::RefCell::new(None) };
@@ -24,7 +24,7 @@ index 47608f5..03daa16 100644
  }
  
  fn wake() {
-@@ -562,14 +564,51 @@ pub fn horix_open(name: String, bytes: Vec<u8>) {
+@@ -613,14 +615,51 @@ pub fn horix_open(name: String, bytes: Vec<u8>) {
      wake();
  }
  
@@ -68,7 +68,7 @@ index 47608f5..03daa16 100644
 +                listen_for_svg_pastes();
              }
          });
-+        photocraft_ui_egui::horix_paste_as::set_typing(ctx.egui_wants_keyboard_input());
++        photocraft_ui_egui::horix_paste_as::set_typing(ctx.text_edit_focused());
 +        for svg in PASTES.with(|q| std::mem::take(&mut *q.borrow_mut())) {
 +            photocraft_ui_egui::horix_paste_as::open(&mut self.app, svg);
 +            ctx.request_repaint();
@@ -76,64 +76,63 @@ index 47608f5..03daa16 100644
          let opens = OPENS.with(|q| std::mem::take(&mut *q.borrow_mut()));
          if !opens.is_empty() {
              self.inbox.lock().unwrap_or_else(|e| e.into_inner()).extend(opens);
+diff --git a/crates/ui-egui/src/app/clipboard.rs b/crates/ui-egui/src/app/clipboard.rs
+index 6c26a62..e91c25d 100644
+--- a/crates/ui-egui/src/app/clipboard.rs
++++ b/crates/ui-egui/src/app/clipboard.rs
+@@ -69,13 +69,18 @@ impl PhotocraftApp {
+             self.ui.status_error = true;
+             error
+         })?;
++        self.hold_os_svg(clip);
++        Ok(true)
++    }
++
++    /// Makes `clip`, read from the SVG on the OS clipboard, the session's clip.
++    pub(crate) fn hold_os_svg(&mut self, clip: photocraft_engine::edit_cmds::Clip) {
+         self.os_clip_sig = Some(svg_clip_signature(&clip));
+         self.os_clip_svg = clip.svg.clone();
+         *self.session.clipboard = Some(clip);
+         self.clip_external = true;
+         self.clip_unmirrored = false;
+         self.drop_os_clipboard_export();
+-        Ok(true)
+     }
+ 
+     /// Refuses reading the clipboard while a Copy job is still replacing the session clip: the
 diff --git a/crates/ui-egui/src/app/commands.rs b/crates/ui-egui/src/app/commands.rs
-index 200f094..9900dd1 100644
+index 76bfcf8..f8c166a 100644
 --- a/crates/ui-egui/src/app/commands.rs
 +++ b/crates/ui-egui/src/app/commands.rs
-@@ -7,6 +7,10 @@ impl PhotocraftApp {
-     /// Run an engine command, reporting errors in the status bar.
-     pub fn run(&mut self, id: &str, params: Value) -> Result<Value, String> {
-         let params = if id == "select.findLayers" { crate::layer_filter_ui::find::params_for_run(self, params) } else { params };
+@@ -22,6 +22,10 @@ impl PhotocraftApp {
+             let next = photocraft_engine::brush_key_cmds::hardness_step(self.session.tools.brush.hardness, id == "tools.increaseBrushHardness");
+             return self.run_command("tools.setBrush", json!({"hardness": next}));
+         }
 +        // HORIX: vector art on the clipboard asks how to paste it, as in Photoshop.
 +        if let Some(result) = crate::horix_paste_as::intercept(self, id, &params) {
 +            return result;
 +        }
-         // HORIX: a group with layers in it asks what goes (before the trash confirmation).
-         if let Some(result) = crate::group_delete_prompt::intercept(self, id, &params) {
+         if let Some(result) = crate::delete_group_alert::intercept(self, id, &params) {
              return result;
+         }
 diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
-index c79b92f..b40f2ce 100644
+index 1d68191..3805d23 100644
 --- a/crates/ui-egui/src/dialogs.rs
 +++ b/crates/ui-egui/src/dialogs.rs
-@@ -331,6 +331,7 @@ fn command_body(app: &mut PhotocraftApp, ui: &mut egui::Ui, d: &Dialog, fields:
-         _ if crate::new_layer_ui::owns(fields) => crate::new_layer_ui::body(ui, fields),
-         _ if crate::mask_trash_prompt::owns(fields) => crate::mask_trash_prompt::body(ui, fields),
-         _ if crate::group_delete_prompt::owns(fields) => crate::group_delete_prompt::body(ui, fields),
-+        _ if crate::horix_paste_as::owns(fields) => crate::horix_paste_as::body(ui, fields),
-         _ if crate::rasterize_prompt::owns(fields) => crate::rasterize_prompt::body(ui, fields),
-         _ if crate::duplicate_layer_ui::owns(fields) => crate::duplicate_layer_ui::body(app, ui, fields),
-         _ if crate::stack_dialog::owns(fields) => crate::stack_dialog::body(app, ui, fields, d.id),
-@@ -574,6 +575,8 @@ fn ok_label(d: &Dialog) -> &'static str {
-         tl!("Delete")
-     } else if crate::analysis_ui::owns_delete_note(&d.fields) || live_shape_prompt::owns(&d.fields) {
-         tl!("Yes")
-+    } else if crate::horix_paste_as::owns(&d.fields) {
-+        tl!("Paste")
-     } else if crate::disk_change_prompt::owns(&d.fields) || crate::replace_prompt::owns(&d.fields) {
-         tl!("Replace")
-     } else if d.fields.contains_key("__export") {
-@@ -934,6 +937,7 @@ const ROUTES: &[fn(&Fields) -> bool] = &[
-     crate::new_group_ui::owns,
-     crate::mask_trash_prompt::owns,
-     crate::group_delete_prompt::owns,
-+    crate::horix_paste_as::owns,
-     crate::rasterize_prompt::owns,
-     crate::duplicate_layer_ui::owns,
-     crate::stack_dialog::owns,
-@@ -1156,6 +1160,7 @@ fn confirm_command(app: &mut PhotocraftApp, d: Dialog) -> Result<Value, String>
-         _ if crate::new_layer_ui::owns(&d.fields) => crate::new_layer_ui::confirm(app, &d.fields),
-         _ if crate::mask_trash_prompt::owns(&d.fields) => crate::mask_trash_prompt::confirm(app, &d.fields),
-         _ if crate::group_delete_prompt::owns(&d.fields) => crate::group_delete_prompt::confirm(app, &d.fields),
-+        _ if crate::horix_paste_as::owns(&d.fields) => crate::horix_paste_as::confirm(app, &d.fields),
-         _ if crate::rasterize_prompt::owns(&d.fields) => crate::rasterize_prompt::confirm(app, &d.fields),
-         _ if crate::duplicate_layer_ui::owns(&d.fields) => crate::duplicate_layer_ui::confirm(app, &d.fields),
-         _ if crate::stack_dialog::owns(&d.fields) => crate::stack_dialog::confirm(app, &d.fields),
+@@ -595,6 +595,7 @@ pub(crate) const TAKERS: &[fn(&mut PhotocraftApp, &egui::Context)] = &[
+     crate::file_open::take_open_alerts,
+     discard_ui::take,
+     delete_group_alert::take,
++    crate::horix_paste_as::take,
+     open_prompt::take,
+     credits::take,
+     crate::file_info_ui::take,
 diff --git a/crates/ui-egui/src/horix_paste_as.rs b/crates/ui-egui/src/horix_paste_as.rs
 new file mode 100644
-index 0000000..46b63c0
+index 0000000..b3a28f1
 --- /dev/null
 +++ b/crates/ui-egui/src/horix_paste_as.rs
-@@ -0,0 +1,150 @@
+@@ -0,0 +1,250 @@
 +//! HORIX: pasting vector art asks how to paste it, as Photoshop does for art copied in Illustrator
 +//! ("Paste As: Smart Object, Pixels, Path, Shape Layer"). It comes up for a plain Edit › Paste
 +//! (⌘V) when the system clipboard holds SVG markup: art copied in Horix Vectors (HORIX One's
@@ -144,19 +143,99 @@ index 0000000..46b63c0
 +//! The prompt is an ordinary dialog: `ui.dialog.set` with `"mode"` (`smart`, `pixels`, `path`,
 +//! `shape`) then `ui.dialog.confirm` pastes, `ui.dialog.cancel` pastes nothing.
 +
-+use std::sync::{Arc, Mutex};
++use std::sync::Arc;
 +
-+use serde_json::{Map, Value, json};
++use craft::ui::choice::{Radio, RadioGroup};
++use craft::ui::contract::{Bind, Props as _, Show as _, ShowContainer as _};
++use craft::ui::dialog::{DialogId, DialogResult, DialogStack, StackDialog};
++use craft::ui::patterns::form_dialogs::FormDialog;
++use craft::ui::runtime::env::Label;
++use serde_json::{Value, json};
 +
 +use crate::PhotocraftApp;
-+use crate::state::DialogKind;
 +
-+const MARK: &str = "__horixPasteAs";
 +/// The layer name of a pasted smart object, as in Photoshop.
 +const SMART_NAME: &str = "Vector Smart Object.svg";
 +
-+/// The SVG the open prompt pastes (kept out of the dialog's fields, which are copied each frame).
-+static PENDING: Mutex<Option<Arc<Vec<u8>>>> = Mutex::new(None);
++/// How the art is pasted.
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
++pub enum Mode {
++    #[default]
++    Smart,
++    Pixels,
++    Path,
++    Shape,
++}
++
++impl Mode {
++    const ALL: [Mode; 4] = [Mode::Smart, Mode::Pixels, Mode::Path, Mode::Shape];
++
++    fn id(self) -> &'static str {
++        match self {
++            Mode::Smart => "smart",
++            Mode::Pixels => "pixels",
++            Mode::Path => "path",
++            Mode::Shape => "shape",
++        }
++    }
++
++    fn label(self) -> &'static str {
++        match self {
++            Mode::Smart => tl!("Smart Object"),
++            Mode::Pixels => tl!("Pixels"),
++            Mode::Path => tl!("Path"),
++            Mode::Shape => tl!("Shape Layer"),
++        }
++    }
++}
++
++/// The Paste dialog, with the SVG it pastes.
++pub struct PasteAs {
++    svg: Arc<Vec<u8>>,
++    mode: Mode,
++}
++
++impl StackDialog for PasteAs {
++    type Result = (Arc<Vec<u8>>, Mode);
++
++    fn id(&self) -> DialogId {
++        craft::ui::dialog::dialog_id("horixPasteAs")
++    }
++
++    fn show(&mut self, ui: &mut egui::Ui, _stack: &DialogStack) -> Option<DialogResult<Self::Result>> {
++        let shown = FormDialog::new(Label::from(tl!("Paste")), Bind::bound(&mut self.mode)).show(ui, |ui, _, mode| {
++            RadioGroup::new(tl!("Paste As:").to_owned(), Bind::bound(mode)).show(ui, |ui, _| {
++                for m in Mode::ALL {
++                    Radio::new(m).label(m.label().to_owned()).show(ui);
++                }
++            });
++            true
++        });
++        match (shown.accepted, shown.closed) {
++            (Some(mode), _) => Some(DialogResult::Ok((self.svg.clone(), mode))),
++            (None, Some(_)) => Some(DialogResult::Cancel),
++            (None, None) => None,
++        }
++    }
++
++    fn confirm(&mut self, _ctx: &egui::Context) -> Option<Self::Result> {
++        Some((self.svg.clone(), self.mode))
++    }
++
++    fn json_fields(&self) -> Option<Value> {
++        Some(json!({"mode": self.mode.id()}))
++    }
++
++    fn set_json_field(&mut self, ctx: &egui::Context, field: &str, value: Value) -> Result<(), String> {
++        if field != "mode" {
++            return Err(format!("the Paste dialog has no field `{field}`"));
++        }
++        let mode = value.as_str().and_then(|id| Mode::ALL.into_iter().find(|m| m.id() == id));
++        self.mode = mode.ok_or_else(|| format!("field `mode` takes smart, pixels, path or shape, got {value}"))?;
++        ctx.request_repaint();
++        Ok(())
++    }
++}
 +
 +/// Whether a text field had the keyboard on the last frame (the web page's paste goes to it then).
 +static TYPING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -167,10 +246,6 @@ index 0000000..46b63c0
 +
 +pub fn typing() -> bool {
 +    TYPING.load(std::sync::atomic::Ordering::Relaxed)
-+}
-+
-+pub fn owns(fields: &Map<String, Value>) -> bool {
-+    fields.contains_key(MARK)
 +}
 +
 +/// Whether `bytes` look like SVG markup (an XML preamble or comments may come first).
@@ -190,6 +265,11 @@ index 0000000..46b63c0
 +    app.session.active()?;
 +    let get = app.services.clipboard_get_svg.as_mut()?;
 +    let svg = get().ok().flatten().filter(|s| is_svg(s))?;
++    // A copy made here after this SVG was pasted is newer than it, though the system clipboard
++    // may still hold the SVG (the copy reaches it in the background, or not at all).
++    if app.session.clipboard.is_some() && !app.clip_external && app.os_clip_svg.as_deref() == Some(&svg) {
++        return None;
++    }
 +    Some(Ok(open(app, svg)))
 +}
 +
@@ -202,42 +282,38 @@ index 0000000..46b63c0
 +            Err(e) => json!({"error": e}),
 +        };
 +    }
-+    *PENDING.lock().unwrap_or_else(|e| e.into_inner()) = Some(Arc::new(svg));
-+    if let Some(d) = app.ui.dialogs.iter().find(|d| owns(&d.fields)) {
-+        return json!({"dialog": d.id, "pastePending": true});
++    let svg = Arc::new(svg);
++    if let Some(open) = app.framework.dialogs.get_mut::<PasteAs>() {
++        open.svg = svg;
++        return json!({"dialog": open.id().value(), "pastePending": true});
 +    }
-+    let fields = json!({MARK: true, "__label": "Paste", "mode": "smart"});
-+    let id = app.ui.open_dialog(DialogKind::Command, fields.as_object().cloned().unwrap_or_default());
-+    json!({"dialog": id, "pastePending": true})
++    let id = app.framework.dialogs.open(PasteAs { svg, mode: Mode::Smart });
++    json!({"dialog": id.value(), "pastePending": true})
 +}
 +
-+pub fn body(ui: &mut egui::Ui, fields: &mut Map<String, Value>) {
-+    let mut mode = fields.get("mode").and_then(Value::as_str).unwrap_or("smart").to_string();
-+    ui.label(egui::RichText::new(tl!("Paste As:")).strong());
-+    ui.add_space(4.0);
-+    for (value, label) in [("smart", tl!("Smart Object")), ("pixels", tl!("Pixels")), ("path", tl!("Path")), ("shape", tl!("Shape Layer"))] {
-+        ui.radio_value(&mut mode, value.to_string(), label);
++/// Pastes what the dialog answered (the `TAKERS` entry).
++pub(crate) fn take(app: &mut PhotocraftApp, _ctx: &egui::Context) {
++    let Some(DialogResult::Ok((svg, mode))) = app.framework.dialogs.take::<PasteAs>() else { return };
++    if let Err(error) = paste(app, &svg, mode) {
++        crate::dialogs::alerts::report_error(app, error);
 +    }
-+    fields.insert("mode".into(), json!(mode));
 +}
 +
-+/// Paste the pending SVG the chosen way.
-+pub fn confirm(app: &mut PhotocraftApp, fields: &Map<String, Value>) -> Result<Value, String> {
-+    let svg = PENDING.lock().unwrap_or_else(|e| e.into_inner()).take().ok_or(tl!("Nothing to paste"))?;
-+    match fields.get("mode").and_then(Value::as_str).unwrap_or("smart") {
-+        "smart" => {
-+            let r = photocraft_engine::file_cmds::place_bytes(&mut app.session, SMART_NAME, svg.to_vec(), None, &json!({"smartObject": true}))
-+                .map_err(|e| e.to_string());
-+            app.sync_views();
-+            r
++/// Paste `svg` the chosen way.
++fn paste(app: &mut PhotocraftApp, svg: &[u8], mode: Mode) -> Result<Value, String> {
++    let clip = photocraft_engine::edit_cmds::clip_from_svg(svg).map_err(|e| e.to_string());
++    if mode == Mode::Smart {
++        if let Ok(clip) = clip {
++            app.hold_os_svg(clip);
 +        }
-+        mode @ ("pixels" | "path" | "shape") => {
-+            // The engine's own Paste As, from this SVG (the clipboard may have changed since).
-+            app.session.clipboard = Some(photocraft_engine::edit_cmds::Clip::from_svg(&svg).map_err(|e| e.to_string())?);
-+            app.run_command("edit.paste", json!({"as": mode}))
-+        }
-+        other => Err(format!("unknown paste mode `{other}`")),
++        let r = photocraft_engine::file_cmds::place_bytes(&mut app.session, SMART_NAME, svg.to_vec(), None, &json!({"smartObject": true}))
++            .map_err(|e| e.to_string());
++        app.sync_views();
++        return r;
 +    }
++    // The engine's own Paste As, from this SVG (the clipboard may have changed since).
++    app.hold_os_svg(clip?);
++    app.run_command("edit.paste", json!({"as": mode.id()}))
 +}
 +
 +#[cfg(test)]
@@ -246,7 +322,7 @@ index 0000000..46b63c0
 +
 +    const SVG: &[u8] = br##"<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><rect width="4" height="4" fill="#ff0000"/></svg>"##;
 +
-+    fn app() -> PhotocraftApp {
++    fn app() -> Box<PhotocraftApp> {
 +        let services = crate::Services { clipboard_get_svg: Some(Box::new(|| Ok(Some(SVG.to_vec())))), ..Default::default() };
 +        let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), services);
 +        app.run("file.new", json!({"width": 8, "height": 8})).unwrap();
@@ -263,14 +339,37 @@ index 0000000..46b63c0
 +            let mut app = app();
 +            let before = layers(&app);
 +            let r = app.run("edit.paste", json!({})).unwrap();
-+            let dialog = r["dialog"].as_u64().expect("the prompt opens");
++            assert!(r["dialog"].is_u64(), "the prompt opens");
++            let ctx = app.ctx().clone();
++            let dialog = app.framework.dialogs.get::<PasteAs>().expect("the prompt is open").id();
 +            assert_eq!(layers(&app), before, "nothing pasted before OK");
-+            app.ui.dialog_mut(dialog).unwrap().fields.insert("mode".into(), json!(mode));
-+            crate::dialogs::confirm(&mut app, dialog).unwrap();
++            app.framework.dialogs.set_json_field(&ctx, dialog, "mode", json!(mode)).unwrap();
++            crate::dialogs::confirm(&mut app, &ctx, dialog).unwrap();
 +            assert_eq!(layers(&app), before + 1, "{mode} pasted one layer");
 +            let st = app.session.active().unwrap();
 +            let layer = st.doc.layer(st.active_layer.unwrap()).unwrap();
 +            assert_eq!(matches!(layer.content, photocraft_doc::LayerContent::Smart(_)), smart, "{mode}");
++        }
++    }
++
++    #[test]
++    fn a_copy_made_after_the_svg_was_pasted_is_what_the_next_paste_takes() {
++        for mode in ["smart", "pixels"] {
++            let mut app = app();
++            let ctx = app.ctx().clone();
++            app.run("edit.paste", json!({})).unwrap();
++            let dialog = app.framework.dialogs.get::<PasteAs>().expect("the prompt is open").id();
++            app.framework.dialogs.set_json_field(&ctx, dialog, "mode", json!(mode)).unwrap();
++            crate::dialogs::confirm(&mut app, &ctx, dialog).unwrap();
++            // The same SVG again still asks.
++            let r = app.run("edit.paste", json!({})).unwrap();
++            assert!(r["dialog"].is_u64(), "{mode}: the prompt opens again");
++            let dialog = app.framework.dialogs.get::<PasteAs>().expect("the prompt is open").id();
++            crate::dialogs::cancel(&mut app, &ctx, dialog).unwrap();
++            app.run("select.all", json!({})).unwrap();
++            app.run("edit.copy", json!({})).unwrap();
++            let r = app.run("edit.paste", json!({})).unwrap();
++            assert!(r.get("dialog").is_none(), "{mode}: the newer copy is pasted: {r}");
 +        }
 +    }
 +
@@ -285,15 +384,15 @@ index 0000000..46b63c0
 +    }
 +}
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 0888557..d8016d3 100644
+index 51a2c49..5a9f0d6 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
-@@ -43,6 +43,8 @@ pub mod gpu_memo;
- pub mod gpu_status;
- pub mod group_delete_prompt;
- pub mod home_recent_ui;
+@@ -49,6 +49,8 @@ mod gpu_tests {
+ }
+ mod blur_handles;
+ mod history_keys;
 +/// HORIX: Paste As (Smart Object, Pixels, Path, Shape Layer) for vector art on the clipboard.
 +pub mod horix_paste_as;
  pub mod horix_ux;
+ pub mod home_recent_ui;
  pub mod i18n;
- mod icon_data;

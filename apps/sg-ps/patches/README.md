@@ -1,6 +1,30 @@
-# HORIX patches for PhotoCraft 0.23.1
+# HORIX patches for PhotoCraft 0.24.6
 
-Diffs here apply in name order after `rebrand.py`, against the rebranded 0.23.1 tree.
+Diffs here apply in name order after `rebrand.py`, against the rebranded 0.24.6 tree.
+
+PhotoCraft 0.24 rebuilt its interface on the shared Craft framework (storytold/craft-libs, one
+revision for every crate: see `Cargo.toml`) and split the engine into `engine-core`, `engine-paint`
+and `engine-vector`. What each patch does is unchanged unless said here:
+- chrome regions and panels are memoised (`MemoView`, `panels/region_versions.rs`): what HORIX draws
+  in one must be part of its props or version, or it goes stale.
+- dialogs live on the framework's host (`app.framework.dialogs`). HORIX's own (`horix_paste_as.rs`,
+  `dialogs/delete_group_alert.rs`) are `StackDialog`s with a `TAKERS` row in `dialogs.rs`; Path
+  Blur's points are a `Param::custom` row (`dialogs/filter_dialog/rows.rs`) and a canvas component.
+- `60`: the group-delete prompt replaces upstream's two-button one with Group and Contents, Group
+  Only and Contents Only, for several groups at once too. "Ask when opening a mismatched profile"
+  is off by default through a preference key of its own (`askOnOpenMismatch`).
+- `80`: upstream's own Home state (`chrome.shows_home`, Escape) decides when Home shows; HORIX Home
+  draws in its place (`canvas/document_area.rs`) and the Home button also opens it over documents.
+- `85`: the Color panel fills its rectangle, so its foot (Eyedropper button, Colour Chords) has a
+  rectangle of its own under it (`panels/color.rs`).
+- the theme is no longer a patch of upstream's Pro palette but a theme of its own, `horix.dark`
+  (`rebrand.py`, `theme()`; `../theme/`).
+
+Dropped when moving from 0.23.1 to 0.24.6, because upstream now does them:
+- `60`: Ungroup in the layer's context menu.
+- `rebrand.py`: full tool options in every theme; asking before closing the page (upstream asks when
+  there is unsaved work); the crash page (upstream's own, with HORIX's words).
+- the first position of Path Blur's dialog (beside the picture): the framework places dialogs.
 
 PhotoCraft 0.21-0.23 changed several things these patches (and `rebrand.py`) had to follow:
 - the interface translations left the source tree: they are in storytold/craft-i18n at the commit

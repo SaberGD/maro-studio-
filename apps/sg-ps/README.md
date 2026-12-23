@@ -18,8 +18,8 @@
 |---|---|---|
 | اسم البرنامج (العنوان، شاشة البداية، About، القوايم، الترجمات، تبويب المتصفح) | الاسم الأصلي | `HORIX` |
 | اللوجو | أيقونة البرنامج الأصلي | صقر HORIX: اللوجو الكامل (`assets/horix-lockup.svg`) على شاشة البداية وشاشة التحميل، والصقر لوحده (`assets/horix-symbol.svg`) في About، و`assets/horix-favicon.svg` في تبويب المتصفح. كلهم متولّدين من `brand/horix-master.svg` من غير أي تعديل في الرسمة |
-| الثيم الافتراضي | رمادي بلون أزرق | **HORIX (Dark)**: بنية الـPro الكاملة التي تعرض كل البانلز وخيارات الأدوات، بألوان الـStudio الداكنة الهادئة، والنص Falcon Ivory `#F3EFE8` والحالة النشطة Vision Amber `#EA993F` |
-| خط العناوين | Inter | **Barlow Condensed ExtraBold** (`assets/fonts/`، ترخيص OFL): خط condensed grotesk تقيل زي ما دليل الهوية طالب. خط الواجهة لسه Inter |
+| الثيم الافتراضي | رمادي بلون أزرق | **HORIX (Dark)**: ثيم مستقل (`theme/horix-dark.json`) بمقاسات الـPro وكل البانلز وخيارات الأدوات، بألوان الـStudio الداكنة الهادئة، والنص Falcon Ivory `#F3EFE8` والحالة النشطة Vision Amber `#EA993F` |
+| خط العناوين | Inter | **Barlow Condensed ExtraBold** (`assets/fonts/`، ترخيص OFL): خط condensed grotesk تقيل زي ما دليل الهوية طالب، في شاشة Home وصفحة التحميل. خط الواجهة لسه Inter |
 | زرار Discord وروابط المطور الأصلي | موجودة في الشريط العلوي وشاشة البداية وHelp | اتشالت. الروابط بقت لـ `sabergroupacademy.com` و`sabergroupacademy.com/horix` |
 | أسماء ملفات البرنامج على السيرفر | باسم البرنامج الأصلي | `sg-ps-<hash>.js` و `sg-ps-<hash>_bg.wasm` |
 

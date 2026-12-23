@@ -1,66 +1,39 @@
-diff --git a/crates/ui-egui/src/app/frame.rs b/crates/ui-egui/src/app/frame.rs
-index 234b348..8a24546 100644
---- a/crates/ui-egui/src/app/frame.rs
-+++ b/crates/ui-egui/src/app/frame.rs
-@@ -302,8 +302,9 @@ impl PhotocraftApp {
-         if (chrome || tabbed_in) && self.ui.panels.menu_bar {
-             panels::title_bar(self, ui);
-         }
--        // Home is only the menu bar and the Home content; the saved panel prefs are untouched.
--        let home = self.home_screen_up();
-+        // HORIX Home covers everything below the title bar, as Photoshop's does; the saved panel
-+        // prefs are untouched.
-+        let home = chrome && crate::horix_app_home::showing(self, &ctx);
-         if ((chrome && self.ui.panels.options_bar) || tabbed_in) && !home {
-             panels::options_bar(self, ui);
+diff --git a/crates/ui-egui/src/canvas/document_area.rs b/crates/ui-egui/src/canvas/document_area.rs
+index 2ef10be..8a2a291 100644
+--- a/crates/ui-egui/src/canvas/document_area.rs
++++ b/crates/ui-egui/src/canvas/document_area.rs
+@@ -16,7 +16,6 @@ use craft::ui::tabs::{Tab, TabPartEvent};
+ use egui::Rect;
+ 
+ use super::document_display::CanvasHost;
+-use super::start_screen::start_screen;
+ use super::tabs::{self, document_index, main_canvas_document};
+ use super::textures::retain_gpu_documents;
+ use super::{PhotocraftApp, canvas_view};
+@@ -45,7 +44,8 @@ pub fn document_area(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+             app.dock_drop_rect = None;
+             app.drop_canvas_rect = None;
+             app.ui.task_bar_shown = None;
+-            start_screen(app, ui);
++            // HORIX Home (the family's own page) in place of upstream's `start_screen`.
++            crate::horix_app_home::show(app, ui);
          } else {
-@@ -346,7 +347,11 @@ impl PhotocraftApp {
-                 let t = theme::Tokens::get(&ctx);
-                 let backdrop = if chrome { prefs_ui::pasteboard_color(self).unwrap_or(t.canvas) } else { egui::Color32::BLACK };
-                 egui::CentralPanel::default().frame(egui::Frame::NONE.fill(backdrop)).show(ui, |ui| {
--                    canvas::document_area(self, ui);
-+                    if home {
-+                        crate::horix_app_home::show(self, ui);
-+                    } else {
-+                        canvas::document_area(self, ui);
-+                    }
-                 });
-                 if !home {
-                     panels::properties_window(self, &ctx);
+             crate::panels::region_versions::show_canvas(app, ui, documents);
+         }
 diff --git a/crates/ui-egui/src/canvas/start_screen.rs b/crates/ui-egui/src/canvas/start_screen.rs
-index f87b61f..ad2ae8b 100644
+index b376ea5..4582ed7 100644
 --- a/crates/ui-egui/src/canvas/start_screen.rs
 +++ b/crates/ui-egui/src/canvas/start_screen.rs
-@@ -1,6 +1,7 @@
- use super::tabs::{open_on_double_click, paint_dots};
- use super::{PhotocraftApp, Rect, Sense};
+@@ -18,6 +18,7 @@ const HOME_CARD_ZOOM: f32 = 1.65;
  
-+#[allow(dead_code)] // HORIX Home replaced it (horix_app_home.rs).
+ /// The Home screen in the document area. The recent list is empty on the web, which has no paths to reopen, and with
+ /// Show Home Recent Files off.
++#[cfg_attr(not(test), allow(dead_code))] // HORIX Home replaced it (horix_app_home.rs).
  pub(super) fn start_screen(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
-     let area = ui.available_rect_before_wrap();
-     paint_dots(ui, area, app.session.prefs().interface.show_canvas_dots);
-diff --git a/crates/ui-egui/src/canvas/tabs.rs b/crates/ui-egui/src/canvas/tabs.rs
-index 6eafa7b..ab46f85 100644
---- a/crates/ui-egui/src/canvas/tabs.rs
-+++ b/crates/ui-egui/src/canvas/tabs.rs
-@@ -1,4 +1,3 @@
--use super::start_screen::start_screen;
- use super::textures::retain_gpu_documents;
- use super::{Color32, PhotocraftApp, Pos2, Rect, Sense, Stroke, TextureOptions, canvas_view, fmt_zoom, json, mode_label, pos2};
- 
-@@ -66,8 +65,8 @@ fn documents(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
-     let n = app.session.documents().len();
-     // Files opening in the background (#210) have tabs before they have documents.
-     let opening = !app.jobs.opens.is_empty();
--    if app.home_screen_up() {
--        start_screen(app, ui);
-+    if !opening && crate::horix_app_home::showing(app, ui.ctx()) {
-+        // HORIX Home is drawn over the whole window instead (horix_app_home.rs).
-         return;
-     }
-     if n == 0 && !opening {
+     let ctx = ui.ctx().clone();
+     let show_recent = !cfg!(target_arch = "wasm32") && app.session.prefs().interface.show_home_recent_files;
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 179ecee..76a9fa7 100644
+index 4caed3e..4bf9c61 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -26,6 +26,9 @@ macro_rules! tl {
@@ -71,44 +44,45 @@ index 179ecee..76a9fa7 100644
 +pub mod horix_app_home;
 +pub mod horix_home;
  pub mod canvas;
- pub mod control;
- pub mod dialogs;
-diff --git a/crates/ui-egui/src/panels/chrome_ui.rs b/crates/ui-egui/src/panels/chrome_ui.rs
-index 0674e37..b038bc8 100644
---- a/crates/ui-egui/src/panels/chrome_ui.rs
-+++ b/crates/ui-egui/src/panels/chrome_ui.rs
-@@ -248,13 +248,10 @@ fn status_message(app: &PhotocraftApp, ui: &mut egui::Ui, t: &Tokens) {
- /// Home button at the very start of Photoshop 2026's options bar: toggles the Home (start)
- /// screen over the open documents, which stay open.
- pub fn home_button(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
--    let n = app.session.documents().len();
--    let auto = app.session.prefs().general.auto_show_home_screen;
--    let on = app.ui.chrome.shows_home(n, auto);
--    // With no documents and auto-show on, Home can't be dismissed (there's nothing behind it).
--    let can_toggle = n > 0 || !auto;
--    if icons::button(ui, "house", 26.0, on && can_toggle, tl!("Home")).clicked() && can_toggle {
--        app.ui.chrome.home = if on { None } else { Some(n) };
-+    // HORIX Home: it can always be left for the (empty) workspace and brought back.
-+    let on = crate::horix_app_home::showing(app, ui.ctx());
-+    if icons::button(ui, "house", 26.0, on, tl!("Home")).clicked() {
-+        crate::horix_app_home::toggle(app, ui.ctx());
-     }
- }
- 
+ mod channel_titles;
+ #[cfg(not(target_arch = "wasm32"))]
 diff --git a/crates/ui-egui/src/panels/options_bar.rs b/crates/ui-egui/src/panels/options_bar.rs
-index 4e40d1e..1bd3d72 100644
+index 2aa37dd..9ffbad6 100644
 --- a/crates/ui-egui/src/panels/options_bar.rs
 +++ b/crates/ui-egui/src/panels/options_bar.rs
-@@ -91,10 +91,8 @@ pub fn options_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
-                 // Include its gutter in the container layout, including right-aligned actions.
-                 egui::Frame::NONE.inner_margin(egui::Margin { right: 2, ..Default::default() }).show(ui, |ui| {
-                     crate::direction::horizontal_centered(ui, |ui| {
--                        if t.pro {
--                            crate::chrome_ui::home_button(app, ui);
--                            widgets::vline(ui, 22.0);
--                        }
-+                        crate::chrome_ui::home_button(app, ui);
-+                        widgets::vline(ui, 22.0);
-                         // The tool preset picker is greyed while warping, as in the reference (#12503).
-                         let warping = app.ui.transform.as_ref().is_some_and(|s| s.warp.is_some());
-                         let tool_icon = ui
+@@ -315,8 +315,8 @@ fn lead(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+     let mut sent = Vec::new();
+     let props = LeadProps {
+         home_on: on,
+-        // Escape can reveal an empty workspace even while auto-show remains on.
+-        home_enabled: documents > 0 || !on,
++        // HORIX Home: it can always be left for the (empty) workspace and brought back.
++        home_enabled: true,
+         tool: app.ui.tool,
+         warping: app.ui.transform.as_ref().is_some_and(|t| t.session.warp().is_some()),
+         picker: tool_preset_picker::PickerProps::of(app),
+@@ -325,7 +325,7 @@ fn lead(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+     let _ = MemoView::new("bar-lead", props, lead_view).show(ui);
+     for event in sent {
+         match event {
+-            LeadEvent::Home => crate::canvas::start_screen::toggle_home(app),
++            LeadEvent::Home => crate::horix_app_home::toggle(app),
+             LeadEvent::Reset(reset) => {
+                 if let Err(e) = crate::menus::invoke(app, ui.ctx(), reset.command(), json!({})) {
+                     app.ui.status = e;
+diff --git a/crates/ui-egui/src/panels/region_versions.rs b/crates/ui-egui/src/panels/region_versions.rs
+index 18c4334..c80139d 100644
+--- a/crates/ui-egui/src/panels/region_versions.rs
++++ b/crates/ui-egui/src/panels/region_versions.rs
+@@ -329,7 +329,10 @@ pub(crate) fn show_canvas(app: &mut PhotocraftApp, ui: &mut egui::Ui, show: fn(&
+ pub(crate) fn canvas_dock(app: &PhotocraftApp) -> u64 {
+     let status = (app.ui.panels.status_bar && !super::status_bar::uses_shell_slot(app)).then(|| status_bar(app));
+     let mut hasher = std::collections::hash_map::DefaultHasher::new();
+-    (canvas(app), status).hash(&mut hasher);
++    // HORIX Home draws with egui itself (its fonts, its recent files' pictures made on a thread), so while it can
++    // show the group runs in every frame there is.
++    let home = (app.ui.chrome.home.is_some() || app.session.documents().is_empty()).then(|| app.ctx().cumulative_frame_nr());
++    (canvas(app), status, home).hash(&mut hasher);
+     hasher.finish()
+ }
+ 

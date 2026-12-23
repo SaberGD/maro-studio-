@@ -1,5 +1,5 @@
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 76a9fa7..0888557 100644
+index 4bf9c61..51a2c49 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -28,6 +28,7 @@ mod brush_mode_menu;
@@ -9,102 +9,132 @@ index 76a9fa7..0888557 100644
 +pub mod horix_chords;
  pub mod horix_home;
  pub mod canvas;
- pub mod control;
-diff --git a/crates/ui-egui/src/panels.rs b/crates/ui-egui/src/panels.rs
-index cd4a39c..acedc07 100644
---- a/crates/ui-egui/src/panels.rs
-+++ b/crates/ui-egui/src/panels.rs
-@@ -67,7 +67,7 @@ pub(super) mod variables_ui;
- 
- #[cfg(test)]
- use color::color_field_height;
--pub(crate) use color::{color_field, color_field_fill_id, field_chips, field_hsva, offer_color_field_fill, srgb_hsva};
-+pub(crate) use color::{color_field, color_field_fill_id, color_tab_chords, field_chips, field_hsva, offer_color_field_fill, srgb_hsva};
- #[cfg(test)]
- pub(crate) use color::{hsva_color32, hsva_srgb, srgb_bytes};
- #[cfg(test)]
+ mod channel_titles;
 diff --git a/crates/ui-egui/src/panels/color.rs b/crates/ui-egui/src/panels/color.rs
-index 1c9d47b..cd1896b 100644
+index 56f2409..a46335b 100644
 --- a/crates/ui-egui/src/panels/color.rs
 +++ b/crates/ui-egui/src/panels/color.rs
-@@ -38,11 +38,56 @@ pub(crate) fn color_field_fill_id() -> egui::Id {
- /// (#6000): a dock calls this with the group body's `ui` before drawing the tab.
- pub(crate) fn offer_color_field_fill(ui: &egui::Ui, pro: bool, group: crate::dock::Group, tab: usize) {
-     if group == crate::dock::Group::Color && group.tabs(pro).get(tab) == Some(&"Color") {
--        let inner = ui.available_height().max(0.0);
--        ui.data_mut(|d| d.insert_temp(color_field_fill_id(), inner));
-+        // HORIX: less the Colour Chords under it (their height last frame; a first guess before
-+        // that) when the field keeps a useful size; a short group shows a button to them instead.
-+        let avail = ui.available_height().max(0.0);
-+        let chords = ui.data(|d| d.get_temp::<f32>(color_chords_height_id())).unwrap_or(130.0);
-+        let room = avail - chords >= 150.0;
-+        let inner = if room { avail - chords } else { avail };
-+        ui.data_mut(|d| {
-+            d.insert_temp(color_field_fill_id(), inner);
-+            d.insert_temp(color_chords_room_id(), room);
-+        });
+@@ -4,7 +4,7 @@
+ use craft::behavior::{EditEvent, IconId};
+ use craft::color_ui::ui::{ColorPanel, ColorPanelAction, ColorPanelCommand, ColorPanelMenu, ColorPanelState, PanelTarget, PickedColor};
+ use craft::theme::Srgba;
+-use craft::ui::buttons::IconButton;
++use craft::ui::buttons::{Button, IconButton};
+ use craft::ui::contract::{Bind, MemoProps, MemoView, Outbox, Props as _, Show as _};
+ use serde_json::json;
+ 
+@@ -19,14 +19,20 @@ pub(crate) fn panel(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+         colors,
+         dynamic: app.session.prefs().interface.dynamic_color_sliders,
+         state: app.ui.color_panel.shown(alpha),
+-        eyedropper: app.ui.tool == crate::state::Tool::Eyedropper,
+         out: Outbox::new(&mut sent),
+     };
+-    let _ = MemoView::new("color-panel", props, color_view).show(ui);
++    // HORIX: the panel fills its rect, so its foot (the Eyedropper button and the Colour Chords) gets one of its own.
++    let area = ui.available_rect_before_wrap();
++    let foot = foot_height(ui, area.height());
++    let body = egui::Rect::from_min_max(area.min, egui::pos2(area.max.x, (area.max.y - foot).max(area.min.y)));
++    ui.scope_builder(egui::UiBuilder::new().id_salt("horix-color-body").max_rect(body), |ui| {
++        let _ = MemoView::new("color-panel", props, color_view).show(ui);
++    });
++    let below = egui::Rect::from_min_max(egui::pos2(area.min.x, body.max.y), area.max);
++    ui.scope_builder(egui::UiBuilder::new().id_salt("horix-color-foot").max_rect(below), |ui| color_foot(app, ui, below.height()));
+     for event in sent {
+         match event {
+             ColorEvent::State(state) => app.ui.color_panel.take(state, alpha),
+-            ColorEvent::Eyedropper => app.ui.tool = crate::state::Tool::Eyedropper,
+             ColorEvent::Edit(target, event) => set_color(app, target, &event),
+             ColorEvent::PickColor(target) => {
+                 crate::color_picker_ui::open(app, target_name(target));
+@@ -42,14 +48,57 @@ pub(crate) fn panel(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
      }
  }
  
-+/// Where the Color tab keeps the height its Colour Chords took last frame, which the field leaves
-+/// free when it stretches over the group.
-+fn color_chords_height_id() -> egui::Id {
++/// The height of the row with the Eyedropper button.
++const FOOT_ROW: f32 = 28.0;
++/// The least useful height of the panel above the Colour Chords.
++const LEAST_PANEL: f32 = 150.0;
++
++fn chords_height_id() -> egui::Id {
 +    egui::Id::unique("horix-color-chords-height")
 +}
 +
-+fn color_chords_room_id() -> egui::Id {
-+    egui::Id::unique("horix-color-chords-room")
++/// The height HORIX's foot takes of a Color tab `avail` high: the button row, and the Colour Chords
++/// under it (their height last frame) when the panel keeps a useful size above them.
++fn foot_height(ui: &egui::Ui, avail: f32) -> f32 {
++    let chords = ui.data(|d| d.get_temp::<f32>(chords_height_id())).unwrap_or(130.0);
++    if avail - FOOT_ROW - chords >= LEAST_PANEL { FOOT_ROW + chords } else { FOOT_ROW }
 +}
 +
-+/// HORIX Colour Chords under the Color tab (also at the top of Swatches), from the foreground.
-+/// When the docked group is too short for them, a button beside the panel opens Swatches, where
-+/// they are too.
-+pub(crate) fn color_tab_chords(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
-+    let room = ui.data(|d| d.get_temp::<bool>(color_chords_room_id())).unwrap_or(true);
-+    if !room {
-+        ui.add_space(4.0);
-+        let b = ui.button("Colour Chords  →").on_hover_text("Colours that go with this one, in the Swatches tab");
-+        if b.clicked() {
-+            if app.ui.docking.is_some() {
-+                let _ = crate::panel_docking::command(app, "window.panel.activate", &serde_json::json!({"panel": "swatches"}));
-+            } else {
-+                let pro = Tokens::get(ui.ctx()).pro;
-+                if let Some(i) = crate::dock::Group::Color.tabs(pro).iter().position(|t| *t == "Swatches") {
-+                    *crate::dock::Group::Color.tab_mut(&mut app.ui.dock_tabs) = i;
-+                }
++/// HORIX's foot of the Color tab. The Eyedropper button (bug #5) picks the Eyedropper tool (I), so the
++/// next click on the canvas sets the foreground colour (⌥-click: the background). Under it the Colour
++/// Chords (also at the top of Swatches), from the foreground; a tab too short for them has a button
++/// that opens Swatches instead.
++fn color_foot(app: &mut PhotocraftApp, ui: &mut egui::Ui, height: f32) {
++    let short = height <= FOOT_ROW;
++    ui.horizontal(|ui| {
++        let picking = app.ui.tool == crate::state::Tool::Eyedropper;
++        let tip = tl!("Pick a color from the image (Eyedropper)");
++        if IconButton::new(IconId::new("eyedropper")).label(tip).tooltip(tip).selected(picking).show(ui).clicked() {
++            app.ui.tool = crate::state::Tool::Eyedropper;
++        }
++        if short {
++            let more = Button::new(tl!("Colour Chords")).tooltip(tl!("Colours that go with this one, in the Swatches tab"));
++            if more.show(ui).clicked() {
++                let _ = crate::panel_docking::show_panel(app, "swatches", Some(true));
 +            }
 +        }
++    });
++    if short {
 +        return;
 +    }
 +    let top = ui.cursor().top();
-+    ui.add_space(8.0);
++    ui.add_space(4.0);
 +    crate::swatches_ui::horix_chords(app, ui);
 +    let h = ui.cursor().top() - top;
-+    ui.data_mut(|d| d.insert_temp(color_chords_height_id(), h));
++    ui.data_mut(|d| d.insert_temp(chords_height_id(), h));
 +}
 +
- /// Height of the Color field: the group body's height (when docked) less the hex/RGB readout,
- /// which folds onto a second line in a narrow dock. 120 pt when nothing sets a height.
- pub(super) fn color_field_height(avail: Option<f32>, width: f32) -> f32 {
-diff --git a/crates/ui-egui/src/panels/color_panel_ui.rs b/crates/ui-egui/src/panels/color_panel_ui.rs
-index c2abdfa..e878d81 100644
---- a/crates/ui-egui/src/panels/color_panel_ui.rs
-+++ b/crates/ui-egui/src/panels/color_panel_ui.rs
-@@ -39,6 +39,8 @@ pub(crate) fn panel(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
-         ColorPanelMode::ColorWheel => wheel(app, ui),
-         mode => sliders(app, ui, mode),
-     }
-+    // HORIX: Colour Chords under the Color tab.
-+    crate::panels::color_tab_chords(app, ui);
-     crate::apply_color::track_focus(ui.ctx());
+ /// Every input of the Color tab's view: the tool colours, the slider option and the panel's settings.
+ #[derive(MemoProps)]
+ struct ColorProps<'a> {
+     colors: [Srgba; 2],
+     dynamic: bool,
+     state: ColorPanelState,
+-    /// HORIX: the Eyedropper tool is active.
+-    eyedropper: bool,
+     out: Outbox<'a, ColorEvent>,
  }
  
+@@ -57,8 +106,6 @@ struct ColorProps<'a> {
+ enum ColorEvent {
+     /// The panel's settings changed.
+     State(ColorPanelState),
+-    /// HORIX: the Eyedropper button was pressed.
+-    Eyedropper,
+     /// A colour edit.
+     Edit(PanelTarget, EditEvent<PickedColor>),
+     /// The Color Picker was asked for.
+@@ -71,12 +118,6 @@ enum ColorEvent {
+ fn color_view(props: &mut ColorProps<'_>, ui: &mut egui::Ui) {
+     let before = props.state;
+     let out = ColorPanel::new(Bind::bound(&mut props.state), props.colors).dynamic_tracks(props.dynamic).show(ui);
+-    // HORIX (bug #5): the Eyedropper tool (I) from the panel, so the next click on the canvas sets the
+-    // foreground colour (⌥-click: the background).
+-    let tip = tl!("Pick a color from the image (Eyedropper)");
+-    if IconButton::new(IconId::new("eyedropper")).label(tip).tooltip(tip).selected(props.eyedropper).show(ui).clicked() {
+-        props.out.send(ColorEvent::Eyedropper);
+-    }
+     if props.state != before {
+         props.out.send(ColorEvent::State(props.state));
+     }
 diff --git a/crates/ui-egui/src/panels/swatches_ui.rs b/crates/ui-egui/src/panels/swatches_ui.rs
-index 09420d4..f623c94 100644
+index 1376594..97e34c1 100644
 --- a/crates/ui-egui/src/panels/swatches_ui.rs
 +++ b/crates/ui-egui/src/panels/swatches_ui.rs
-@@ -59,8 +59,40 @@ pub fn use_swatch(app: &mut PhotocraftApp, name: &str, background: bool) {
-     }
+@@ -70,8 +70,40 @@ fn words(ctx: &egui::Context) -> (std::sync::Arc<SwatchesWords>, std::sync::Arc<
+     (env.words::<SwatchesWords>(), env.words::<PresetWords>())
  }
  
 +/// HORIX Colour Chords (Affinity's, crate::horix_chords) at the top of the Swatches panel, from
@@ -129,7 +159,7 @@ index 09420d4..f623c94 100644
 +            }
 +            if added > 0 {
 +                app.ui.status_error = false;
-+                app.ui.status = format!("Added {added} swatches to \"{group}\"");
++                app.ui.status = crate::i18n::fmt(tl!("Added {n} swatches to “{group}”"), &[("n", &added.to_string()), ("group", &group)]);
 +            }
 +        }
 +        None => {}
@@ -141,6 +171,6 @@ index 09420d4..f623c94 100644
  /// The Swatches panel body.
  pub fn panel(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
 +    horix_chords(app, ui);
-     let lib = &app.session.presets.swatches;
-     let groups: Vec<GroupView> = lib
-         .iter()
+     let foreground = Srgba::from_array(app.session.tools.foreground);
+     let converter = cmyk_converter(app);
+     let out = {

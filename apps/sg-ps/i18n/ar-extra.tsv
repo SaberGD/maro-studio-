@@ -1,0 +1,512 @@
+# Arabic rows HORIX adds to craft-i18n's catalog (rebrand.py, i18n()), same columns:
+# context <TAB> English source text <TAB> translation. A row upstream already has is skipped.
+#
+# HORIX's own strings (patches/ and rebrand.py).
+	Preparing AI tools	جارٍ تجهيز أدوات الذكاء الاصطناعي
+	HORIX AI: finding the subject…	HORIX AI: جارٍ البحث عن الموضوع…
+	HORIX AI: subject selected in {time}	HORIX AI: تم تحديد الموضوع في {time}
+	AI tools are ready	أدوات الذكاء الاصطناعي جاهزة
+	Select Subject, Quick Selection and Object Selection now respond right away.	أصبحت أدوات تحديد الموضوع والتحديد السريع وتحديد الكائنات تستجيب فورًا.
+	HORIX AI unavailable ({reason}): using the classic tool	HORIX AI غير متاح ({reason}): يتم استخدام الأداة التقليدية
+	HORIX AI unavailable ({reason}): using the classic Select Subject	HORIX AI غير متاح ({reason}): يتم استخدام تحديد الموضوع التقليدي
+	HORIX AI: analyzing the image…	HORIX AI: جارٍ تحليل الصورة…
+	HORIX AI: selecting…	HORIX AI: جارٍ التحديد…
+	HORIX AI selection	تحديد HORIX AI
+	AI/GPU ready	الذكاء الاصطناعي وGPU جاهزان
+	AI ready - GPU limited	الذكاء الاصطناعي جاهز - GPU محدود
+	AI ready - CPU fallback	الذكاء الاصطناعي جاهز - يعمل على المعالج
+	GPU connected	GPU متصل
+	GPU limited	GPU محدود
+	CPU fallback	العمل على المعالج
+	AI selection can become very slow without the graphics processor.	قد يصبح التحديد بالذكاء الاصطناعي بطيئًا جدًا بدون GPU.
+	The AI models are unavailable ({reason}). HORIX uses the classic selection tools.	نماذج الذكاء الاصطناعي غير متاحة ({reason}). يستخدم HORIX أدوات التحديد التقليدية.
+	HORIX is getting its AI tools ready in the background (only the first time takes long).	يجهّز HORIX أدوات الذكاء الاصطناعي في الخلفية (المرة الأولى فقط تستغرق وقتًا).
+	Keep working: we'll let you know when Select Subject and Object Selection are ready.	تابع عملك: سنخبرك عندما يصبح تحديد الموضوع وتحديد الكائنات جاهزين.
+	The AI models are not connected. HORIX uses the classic selection tools.	نماذج الذكاء الاصطناعي غير متصلة. يستخدم HORIX أدوات التحديد التقليدية.
+	The AI models are ready, but this graphics processor is limited: heavy selections can be slower.	نماذج الذكاء الاصطناعي جاهزة، لكن GPU محدود: قد تكون التحديدات الثقيلة أبطأ.
+	The AI models and graphics acceleration are active.	نماذج الذكاء الاصطناعي وتسريع الرسومات يعملان.
+	Trying the graphics processor and the AI models again…	جارٍ تجربة GPU ونماذج الذكاء الاصطناعي مرة أخرى…
+	Try the graphics processor and the AI models again	تجربة GPU ونماذج الذكاء الاصطناعي مرة أخرى
+	Restart HORIX to try the graphics processor and the AI models again	أعد تشغيل HORIX لتجربة GPU ونماذج الذكاء الاصطناعي مرة أخرى
+	Your documents are unchanged. Save your work, close HORIX, and open it again.	لم تتغير مستنداتك. احفظ عملك، ثم أغلق HORIX وافتحه من جديد.
+	Graphics: {adapter} - {backend} - {device}	الرسومات: {adapter} - {backend} - {device}
+	Blur Paths	مسارات الضبابية
+	Drag the arrow's points on the image. Click its line to bend it, or an empty spot to add another path.	اسحب نقاط السهم على الصورة. انقر على خطه لثنيه، أو على مكان فارغ لإضافة مسار آخر.
+	Path point {n}	نقطة المسار {n}
+	Delete the group “{group}” and its contents or delete only the group?	هل تريد حذف المجموعة «{group}» ومحتوياتها، أم حذف المجموعة فقط؟
+	Group and Contents	المجموعة والمحتويات
+	Group Only	المجموعة فقط
+	Contents Only	المحتويات فقط
+	Group Only keeps its layers in place; Contents Only keeps the empty group.	«المجموعة فقط» تُبقي طبقاتها في مكانها، و«المحتويات فقط» تُبقي المجموعة فارغة.
+	Answer the open question first, then delete the group again.	أجب عن السؤال المفتوح أولًا، ثم احذف المجموعة مرة أخرى.
+	Paste As:	لصق كـ:
+	Pick a color from the image (Eyedropper)	التقاط لون من الصورة (القطارة)
+	Colour Chords	تناغمات الألوان
+	Colours that go with this one, in the Swatches tab	ألوان تتناسق مع هذا اللون، في تبويب عينات الألوان
+	Added {n} swatches to “{group}”	تمت إضافة {n} عينات إلى «{group}»
+#
+# Strings upstream reworded only in case or in the closing "…" / ":" since its catalog was written
+# (dialog titles named like their menu row, mostly): the catalog's own wording for the old form.
+	File Info	معلومات الملف
+	Assign Profile	تعيين ملف تعريف
+	Lens Correction	تصحيح العدسة
+	Channel Options	خيارات القناة
+	Layer Mask Display Options	خيارات عرض قناع الطبقة
+	New Spot Channel	قناة لون موضعي جديدة
+	pixels/inch	بكسل/بوصة
+	Bit Depth	عمق البت
+	Reset…	إعادة تعيين…
+	Pattern preview	معاينة النقشة
+	Duplicate Layers	تكرار الطبقات
+	Duplicate:	تكرار:
+	Script Events Manager	مدير أحداث البرامج النصية
+	Package	تجميع الحزمة
+	Fill Color	لون التعبئة
+	Color Settings	إعدادات الألوان
+	Eyedroppers	القطارات
+	History Options	خيارات السجل
+	Input	الإدخال
+	Merge Channels	دمج القنوات
+	New Group from Layers	مجموعة جديدة من الطبقات
+	Import Brushes	استيراد الفُرش
+	Dimensions	الأبعاد
+	Batch	دفعة
+	Other...	أخرى...
+	Canvas Extension Color	لون تمديد مساحة الرسم
+	Grid Size	حجم الشبكة
+	16 Bit	16 بت
+	8 Bit	8 بت
+	Mask…	قناع…
+	Data Sets as Files	مجموعات البيانات كملفات
+	Place Embedded	وضع مضمن
+	Select an action first.	حدد إجراءً أولًا.
+	New Set	مجموعة جديدة
+	Insert Stop	إدراج نقطة توقف
+	No document.	لا يوجد مستند.
+	Apply Data Set	تطبيق مجموعة البيانات
+	Canvas Size	حجم مساحة الرسم
+	New Artboard	لوح تصميم جديد
+	Artboard from Group	لوح تصميم من مجموعة
+	Enhance edge	تحسين الحافة
+	Grid View	عرض الشبكة
+	List View	عرض القائمة
+	Remove Variable	إزالة المتغير
+	Sharpen For	زيادة الحدة لـ
+	Pressure Curve	منحنى الضغط
+	Show Crosshair in Brush Tip	إظهار نقطة التصويب في رأس الفرشاة
+	Show Only Crosshair While Painting	إظهار نقطة التصويب فقط أثناء الرسم
+	Brush Preview Color	لون معاينة الفرشاة
+	Dashed Lines	خطوط متقطعة
+	Preset Manager	مدير الإعدادات المسبقة
+	Export/Import Presets	تصدير/استيراد الإعدادات المسبقة
+	Adjustment:	تعديل:
+	Flow:	التدفق:
+	no document open	لا يوجد مستند مفتوح
+	Delete Note	حذف الملاحظة
+	Clone source	مصدر النسخ
+	dodge tool	أداة التفتيح
+	burn tool	أداة التغميق
+	sponge tool	أداة الإسفنجة
+	blur tool	أداة الضبابية
+	sharpen tool	أداة زيادة الحدة
+	smudge tool	أداة التلطيخ
+	brush tool	أداة الفرشاة
+	spot healing brush	فرشاة تصحيح البقع
+	healing brush	فرشاة التصحيح
+	art history brush	فرشاة السجل الفني
+	clone stamp tool	أداة ختم النسخ
+	Color Replacement tool	أداة استبدال اللون
+	Mixer Brush tool	أداة فرشاة المزج
+	gradient tool	أداة التدرج
+	New Crop Preset	إعداد اقتصاص مسبق جديد
+	Delete Crop Preset	حذف إعداد الاقتصاص المسبق
+	Star Ratio	نسبة النجمة
+	Stroke Color	لون الحدود
+	Color Picker	منتقي الألوان
+	Remove background	إزالة الخلفية
+	Sample all layers	أخذ عينات من كل الطبقات
+	Patch	الرقعة
+	Structure	البنية
+	Duplicate layer	تكرار الطبقة
+	Make:	الشركة المصنعة:
+	Selection…	التحديد…
+	Align:	محاذاة:
+	Distribute:	توزيع:
+	pen tool	أداة القلم
+	Control Port	منفذ التحكم
+	Allow Agent Control	السماح بتحكم الوكيل
+	File Path	مسار الملف
+	Sort by Name	فرز حسب الاسم
+	All Layers no Adjustments	كل الطبقات بدون تعديلات
+	Current & Below no Adjustments	الحالية وما تحتها دون تعديلات
+	Day for Night	النهار كأنه ليل
+	Color Picker…	منتقي الألوان…
+	Foreground color	لون المقدمة
+	Background color	لون الخلفية
+	Colors:	الألوان:
+	Assign profile:	تعيين ملف تعريف:
+	Choose	اختيار
+	File name	اسم الملف
+	Brush Settings…	إعدادات الفرشاة…
+	New Brush Preset	إعداد مسبق جديد للفرشاة
+	Delete Brush…	حذف الفرشاة…
+	Current brush load	حمولة الفرشاة الحالية
+	Make Selection…	إنشاء تحديد…
+	Fill Path…	تعبئة المسار…
+	Pattern Fill	تعبئة بنقشة
+	Insert…	إدراج…
+	Top left	أعلى اليسار
+	Top right	أعلى اليمين
+	Bottom left	أسفل اليسار
+	Bottom right	أسفل اليمين
+	Slice Options	خيارات الشريحة
+	Radial...	شعاعي...
+	Sans serif	بدون زوائد
+	Browse	استعراض
+	Show favorite fonts	إظهار الخطوط المفضلة
+	Show similar fonts	إظهار الخطوط المشابهة
+	Show variable fonts	إظهار الخطوط المتغيرة
+	Show styles	إظهار الأنماط
+	Hide styles	إخفاء الأنماط
+	East Asian	شرق آسيوي
+	Tone	الدرجة اللونية
+	Output Channel	قناة الإخراج
+	Output Levels	مستويات الإخراج
+	Shadows up to	الظلال حتى
+	Highlights from	الإضاءات من
+	Midtones from	الدرجات المتوسطة من
+	Midtones to	الدرجات المتوسطة إلى
+	Selection Preview	معاينة التحديد
+	Filter Gallery	معرض الفلاتر
+	This Layer	هذه الطبقة
+	Underlying Layer	الطبقة السفلية
+	Liquify	تمويع
+	Color Space	مساحة الألوان
+	Load Settings	تحميل الإعدادات
+	Lens Blur	ضبابية العدسة
+	Sort By	فرز حسب
+	Select and Mask	تحديد وقناع
+	Selection preview	معاينة التحديد
+	Vanishing Point	نقطة التلاشي
+	Horizontal distortion	تشويه أفقي
+	Vertical distortion	تشويه عمودي
+	Expansion	التوسيع
+	Pin Depth	عمق الدبوس
+	pixel layer	طبقة بكسل
+	group	مجموعة
+	fill layer	طبقة تعبئة
+	type layer	طبقة نص
+	shape layer	طبقة شكل
+	smart object	كائن ذكي
+	artboard	لوح التصميم
+	object	كائن
+	frame	إطار
+	layer	طبقة
+	clipped	مقتطع
+	locked	مقفل
+	layer mask	قناع الطبقة
+	vector mask	قناع متجه
+	effects	التأثيرات
+	Search:	بحث:
+	Shortcut	اختصار
+	press keys	اضغط المفاتيح
+	Import…	استيراد…
+	Based on:	بناءً على:
+	Set name:	اسم المجموعة:
+	Sync with System	المزامنة مع النظام
+	Column Width	عرض العمود
+	Thumbnail size	حجم الصورة المصغرة
+	Print Settings	إعدادات الطباعة
+	Preset name	اسم الإعداد المسبق
+	Save Preset	حفظ الإعداد المسبق
+	Print settings	إعدادات الطباعة
+	Properties…	الخصائص…
+	Light blue	أزرق فاتح
+	No color	بلا لون
+	Show all	إظهار الكل
+	all	الكل
+	any	أي
+	none	بلا
+	Statistics	إحصائيات
+	Variable Font	خط متغير
+	Number:	عدد:
+	Spacing:	التباعد:
+	No matches	لا توجد تطابقات
+	Replace…	استبدال…
+	Subject:	العنصر الرئيسي:
+	Duplicate Style	تكرار النمط
+	Delete Style	حذف النمط
+	UI Font Size	حجم خط الواجهة
+	Comments:	التعليقات:
+	Time:	وقت:
+	Open Link	فتح الرابط
+	Notes:	الملاحظات:
+	Seconds	ثانية
+	Reset to default	إعادة تعيين إلى الافتراضي
+	Panel Menu	قائمة اللوحة
+	Edit Toolbar	تحرير شريط الأدوات
+	Export As	تصدير باسم
+	Constrain Proportions	تقييد النسب
+	New Guide	خط توجيه جديد
+	New Guide Layout	تخطيط خطوط توجيه جديد
+	Preset Details	تفاصيل الإعداد المسبق
+	Registration marks	علامات التسجيل
+	Document profile	ملف تعريف المستند
+	Save for Web (Legacy)	حفظ للويب (قديم)
+	Anchor	نقطة الارتكاز
+	Canvas extension color	لون تمديد مساحة الرسم
+	Delete Current State	حذف الحالة الحالية
+	Create New Snapshot	إنشاء لقطة جديدة
+	Create New Document from Current State	إنشاء مستند جديد من الحالة الحالية
+	Search settings	البحث في الإعدادات
+	Check for Updates	التحقق من التحديثات
+#
+# New in PhotoCraft 0.24 and not in its Arabic catalog yet: what shows in the tool options, the panels
+# and their menus.
+	Delete Anchor Point	حذف نقطة ارتكاز
+	Add Anchor Point	إضافة نقطة ارتكاز
+	Free Transform Points	تحويل حر للنقاط
+	Fill Subpath…	تعبئة المسار الفرعي…
+	Fill Subpaths…	تعبئة المسارات الفرعية…
+	Stroke Subpath…	رسم حدود المسار الفرعي…
+	Stroke Subpaths…	رسم حدود المسارات الفرعية…
+	Hide Contextual Task Bar	إخفاء شريط المهام السياقي
+	Show Contextual Task Bar	إظهار شريط المهام السياقي
+	Drop files to open them	أفلت الملفات لفتحها
+	Saving	جارٍ الحفظ
+	Add Frame to Layer	إضافة إطار إلى الطبقة
+	No sky was detected	لم يتم العثور على سماء
+	Align Layers to Selection	محاذاة الطبقات مع التحديد
+	Include ICC Profile	تضمين ملف تعريف ICC
+	Export Options	خيارات التصدير
+	Maximize Compatibility	زيادة التوافق إلى الحد الأقصى
+	Preserve Artboard	الحفاظ على لوح التصميم
+	Include Artboard Name	تضمين اسم لوح التصميم
+	Name Options	خيارات الاسم
+	Size (pt)	الحجم (نقطة)
+	Canvas Extension	امتداد اللوحة
+	Insert Menu Item	إدراج عنصر قائمة
+	ICC Profile	ملف تعريف ICC
+	Data Order	ترتيب البيانات
+	Table Order	ترتيب الجدول
+	Changes only the layer below. Click to change all layers below.	يغيّر الطبقة السفلية المباشرة فقط. انقر لتغيير كل الطبقات السفلية.
+	Changes all layers below. Click to change only the layer below.	يغيّر كل الطبقات السفلية. انقر لتغيير الطبقة السفلية المباشرة فقط.
+	View previous state	عرض الحالة السابقة
+	Hold to see the image without this layer's latest changes.	اضغط مع الاستمرار لرؤية الصورة بدون آخر تغييرات هذه الطبقة.
+	Return this adjustment to its default settings.	إعادة هذا التعديل إلى إعداداته الافتراضية.
+	Layer visibility	رؤية الطبقة
+	Show or hide this adjustment layer.	إظهار طبقة التعديل هذه أو إخفاؤها.
+	Delete this adjustment layer.	حذف طبقة التعديل هذه.
+	Data Set:	مجموعة البيانات:
+	Select a data set to apply.	حدد مجموعة بيانات لتطبيقها.
+	Brush tips	رؤوس الفرشاة
+	Angle and roundness	الزاوية والاستدارة
+	Stroke preview	معاينة ضربة الفرشاة
+	Entire Image	الصورة بأكملها
+	Selected Layer	الطبقة المحددة
+	Adjustment Composite	مركّب التعديل
+	Click image to choose new color	انقر على الصورة لاختيار لون جديد
+	Click to choose a new foreground color	انقر لاختيار لون مقدمة جديد
+	Drag to move the layer or selection.	اسحب لتحريك الطبقة أو التحديد.
+	Drag to move the layer or a copy of the selection.	اسحب لتحريك الطبقة أو نسخة من التحديد.
+	Merge Clipping Mask	دمج قناع الاقتطاع
+	Layer Cleanup	تنظيف الطبقات
+	Duplicate Group…	تكرار المجموعة…
+	Lock Group	قفل المجموعة
+	Show Group	إظهار المجموعة
+	Hide Group	إخفاء المجموعة
+	Copy CSS	نسخ CSS
+	Convert to Frame…	تحويل إلى إطار…
+	Copy Shape Attributes	نسخ سمات الشكل
+	Paste Shape Attributes	لصق سمات الشكل
+	Disable Layer Effects	تعطيل تأثيرات الطبقة
+	Enable Layer Effects	تمكين تأثيرات الطبقة
+	Crop Preview	معاينة الاقتصاص
+	No pixels are selected.	لا توجد وحدات بكسل محددة.
+	This layer uses a font that is not installed.	تستخدم هذه الطبقة خطًا غير مثبّت.
+	Close This Group	إغلاق هذه المجموعة
+	Open This Group	فتح هذه المجموعة
+	Open Other Groups	فتح المجموعات الأخرى
+	Close All Other Groups	إغلاق كل المجموعات الأخرى
+	Disable Vector Mask	تعطيل القناع المتجه
+	Text Orientation	اتجاه النص
+	Text Anti-aliasing	تنعيم حواف النص
+	Replace Adjustment	استبدال التعديل
+	Edit Adjustment…	تحرير التعديل…
+	Select Pixels	تحديد وحدات البكسل
+	Add Transparency Mask	إضافة قناع الشفافية
+	Subtract Transparency Mask	طرح قناع الشفافية
+	Intersect Transparency Mask	تقاطع قناع الشفافية
+	Rasterize Vector Mask	تنقيط القناع المتجه
+	Commit	تطبيق
+	Commit current crop operation	تطبيق عملية الاقتصاص الحالية
+	Cancel current crop operation	إلغاء عملية الاقتصاص الحالية
+	Commit any current edits	تطبيق أي تحريرات حالية
+	Cancel any current edits	إلغاء أي تحريرات حالية
+	Search for tools, help, and more	البحث عن الأدوات والمساعدة والمزيد
+	Choose a Workspace	اختيار مساحة عمل
+	This tool has no options.	لا توجد خيارات لهذه الأداة.
+	Painting Mode	وضع الرسم
+	Set opacity for stroke	تعيين عتامة ضربة الفرشاة
+	Set flow rate for stroke	تعيين معدل تدفق ضربة الفرشاة
+	Always use Pressure for Opacity. When off, Brush Preset controls pressure	استخدام الضغط للعتامة دائمًا. عند إيقافه يتحكم إعداد الفرشاة المسبق في الضغط
+	Always use Pressure for Size. When off, Brush Preset controls pressure	استخدام الضغط للحجم دائمًا. عند إيقافه يتحكم إعداد الفرشاة المسبق في الضغط
+	Set source for fill area	تعيين مصدر مساحة التعبئة
+	Fill Mode	وضع التعبئة
+	Set opacity for fill	تعيين عتامة التعبئة
+	Range of colors to fill	نطاق الألوان المطلوب تعبئتها
+	Smoothes edge transition	ينعّم انتقال الحواف
+	Fill only contiguous pixels	تعبئة وحدات البكسل المتجاورة فقط
+	Fill composite image	تعبئة الصورة المركّبة
+	Tool Preset Picker	منتقي الإعدادات المسبقة للأداة
+	Documents	المستندات
+	New Gradient…	تدرج جديد…
+	Load Gradients…	تحميل التدرجات…
+	Swatch color	لون العينة
+	Color Swatch Name	اسم عينة اللون
+	Enter a name for the swatch.	أدخل اسمًا للعينة.
+	Exported to {file}	تم التصدير إلى {file}
+	Playhead	رأس التشغيل
+	Audio Track	مسار صوتي
+	Color marks masked areas	اللون يحدد المناطق المقنّعة
+	Color marks selected areas	اللون يحدد المناطق المحددة
+	Add from device	إضافة من الجهاز
+	Add Variable	إضافة متغير
+	Previous Data Set	مجموعة البيانات السابقة
+	Next Data Set	مجموعة البيانات التالية
+	Reset All Warning Dialogs	إعادة تعيين كل مربعات حوار التحذير
+	Painting Cursors	مؤشرات الرسم
+	Painting Cursor	مؤشر الرسم
+	Other Cursors	المؤشرات الأخرى
+	Other Cursor	المؤشر الآخر
+	Normal Brush Tip	رأس فرشاة عادي
+	Full Size Brush Tip	رأس فرشاة بالحجم الكامل
+	No Cursor While Painting	بدون مؤشر أثناء الرسم
+	Painting tools show their tool icon as the pointer.	تعرض أدوات الرسم رمز الأداة كمؤشر.
+	Painting tools show a crosshair as the pointer.	تعرض أدوات الرسم نقطة تصويب كمؤشر.
+	Other tools show their tool icon as the pointer.	تعرض الأدوات الأخرى رمز الأداة كمؤشر.
+	Other tools show a crosshair as the pointer.	تعرض الأدوات الأخرى نقطة تصويب كمؤشر.
+	The brush outline marks where the brush paints at half strength.	يحدد إطار الفرشاة المكان الذي ترسم فيه بنصف قوتها.
+	The brush outline marks the whole area the brush covers.	يحدد إطار الفرشاة المساحة الكاملة التي تغطيها.
+	Draws a crosshair at the center of the brush outline.	يرسم نقطة تصويب في مركز إطار الفرشاة.
+	The color of the preview shown while you edit a brush.	لون المعاينة الظاهرة أثناء تحرير الفرشاة.
+	How thick the brush outline is drawn on the canvas.	سُمك إطار الفرشاة على اللوحة.
+	Brush Tip Outline	إطار رأس الفرشاة
+	Tablet Input	إدخال اللوح الرسومي
+	Glossy Paper	ورق لامع
+	Matte Paper	ورق مطفي
+	Output Medium	وسيط الإخراج
+	Show Inactive Artboard Guides	إظهار خطوط توجيه ألواح التصميم غير النشطة
+	Keyboard Shortcut	اختصار لوحة المفاتيح
+	Customize Toolbar	تخصيص شريط الأدوات
+	Clear Tools	مسح الأدوات
+	Use Legacy Undo Shortcuts	استخدام اختصارات التراجع القديمة
+	Use Legacy Channel Shortcuts	استخدام اختصارات القنوات القديمة
+	Mask mode	وضع القناع
+	Show or hide the painted mask areas	إظهار مناطق القناع المرسومة أو إخفاؤها
+	Apply to object	تطبيق على الكائن
+	Hide count group	إخفاء مجموعة العد
+	Show count group	إظهار مجموعة العد
+	Count group color	لون مجموعة العد
+	Add artboard	إضافة لوح تصميم
+	Brush Preset	إعداد الفرشاة المسبق
+	Open the Brush Preset picker	فتح منتقي إعدادات الفرشاة المسبقة
+	Toggle the Clone Source panel	إظهار لوحة مصدر النسخ أو إخفاؤها
+	Toggle the Brush Settings panel	إظهار لوحة إعدادات الفرشاة أو إخفاؤها
+	Not available yet	غير متاح بعد
+	Crop presets	إعدادات الاقتصاص المسبقة
+	Erase range of similar colors	مسح نطاق من الألوان المتشابهة
+	Erase only contiguous pixels	مسح وحدات البكسل المتجاورة فقط
+	Use merged data to determine areas to erase	استخدام البيانات المدمجة لتحديد المناطق المطلوب مسحها
+	Sampling	أخذ العينات
+	Set the brush angle	تعيين زاوية الفرشاة
+	Drag to move the color sampler.	اسحب لتحريك أداة أخذ عينات الألوان.
+	Click to delete the color sampler.	انقر لحذف أداة أخذ عينات الألوان.
+	Click to place a new color sampler.	انقر لوضع أداة جديدة لأخذ عينات الألوان.
+	Click to choose a new background color.	انقر لاختيار لون خلفية جديد.
+	Set radius of rounded corners	تعيين نصف قطر الزوايا المستديرة
+	The frame is locked	الإطار مقفل
+	Fit Frame to Content	ملاءمة الإطار مع المحتوى
+	Fit Content to Frame	ملاءمة المحتوى مع الإطار
+	Import Image…	استيراد صورة…
+	Replace Image…	استبدال الصورة…
+	Classic gradient	تدرج كلاسيكي
+	Gradient mode	وضع التدرج
+	Gradient style	نمط التدرج
+	Gradient presets	إعدادات التدرج المسبقة
+	Drag to fill with a gradient.	اسحب للتعبئة بتدرج.
+	Crop the image before closing?	هل تريد اقتصاص الصورة قبل الإغلاق؟
+	Don't Crop	عدم الاقتصاص
+	Add image	إضافة صورة
+	Add Pin	إضافة دبوس
+	Delete Pin	حذف الدبوس
+	Select All Pins	تحديد كل الدبابيس
+	Hide Mesh	إخفاء الشبكة
+	Apply the removal	تطبيق الإزالة
+	Commit transform	تطبيق التحويل
+	Cancel transform	إلغاء التحويل
+	Add to brushed area	إضافة إلى المنطقة المرسومة بالفرشاة
+	Subtract from brushed area	طرح من المنطقة المرسومة بالفرشاة
+	Brushed area	المنطقة المرسومة بالفرشاة
+	Sample content from all visible layers	أخذ عينات من كل الطبقات المرئية
+	Remove area after a single stroke	إزالة المنطقة بعد ضربة واحدة
+	Create new layer	إنشاء طبقة جديدة
+	Create new layer with results	إنشاء طبقة جديدة بالنتائج
+	Choose how the Patch tool fills a selection	اختيار كيفية تعبئة أداة الترقيع للتحديد
+	Use transparency when blending patch	استخدام الشفافية عند مزج الرقعة
+	Adjust the degree of diffusion	ضبط درجة الانتشار
+	Choose a remix mode	اختيار وضع إعادة المزج
+	Enable to remix all layers	تمكين لإعادة مزج كل الطبقات
+	Allows rotation and scaling of selection	يسمح بتدوير التحديد وتغيير حجمه
+	Keep the same source offset between strokes	الحفاظ على إزاحة المصدر نفسها بين ضربات الفرشاة
+	Sample	عينة
+	Choose which layers to sample	اختيار الطبقات المطلوب أخذ العينات منها
+	Source: {name}	المصدر: {name}
+	Painting area diameter	قطر منطقة الرسم
+	Painting tolerance	تفاوت الرسم
+	Pattern Angle	زاوية النقش
+	Selection mode	وضع التحديد
+	Object Subtract	طرح الكائن
+	Auto Refresh	تحديث تلقائي
+	Manual Refresh	تحديث يدوي
+	Overlay Options	خيارات التراكب
+	Set selection preview overlay opacity.	تعيين عتامة تراكب معاينة التحديد.
+	Show all objects	إظهار كل الكائنات
+	Show all objects (hold N to toggle preview mode)	إظهار كل الكائنات (اضغط N مع الاستمرار لتبديل وضع المعاينة)
+	Click to refresh object finder.	انقر لتحديث مكتشف الكائنات.
+	Set additional options	تعيين خيارات إضافية
+	Hard Edge	حافة صلبة
+	Set exposure for stroke	تعيين تعريض ضربة الفرشاة
+	Limits	الحدود
+	Determines the spread of replaced color	يحدد مدى انتشار اللون المستبدل
+	Tolerance for choosing related colors	التفاوت المسموح به لاختيار الألوان المتقاربة
+	Anti-alias brush application	تنعيم حواف ضربات الفرشاة
+	More properties	خصائص إضافية
+	Radial Symmetry	تناظر شعاعي
+	Mandala Symmetry	تناظر الماندالا
+	Segment Count:	عدد المقاطع:
+	Restore the defaults for every tool?	هل تريد استعادة الإعدادات الافتراضية لكل الأدوات؟
+	Free Transform Path	تحويل حر للمسار
+	Text on path	نص على مسار
+	Top align text	محاذاة النص إلى الأعلى
+	Bottom align text	محاذاة النص إلى الأسفل
+	Set text color	تعيين لون النص
+	Align Edges	محاذاة الحواف
+	Active Layers	الطبقات النشطة
+	Drag to move the selected path	اسحب لتحريك المسار المحدد
+	Set additional pen and path options	تعيين خيارات إضافية للقلم والمسار
+	Shape properties	خصائص الشكل
+	Path operations	عمليات المسار
+	Path alignment	محاذاة المسار
+	Path arrangement	ترتيب المسار
+	Distribute Spacing:	توزيع التباعد:
+	Align To:	المحاذاة إلى:
+	Make Symmetry Path	إنشاء مسار تناظر
+	Disable Symmetry Path	تعطيل مسار التناظر
+	Prev	السابق
+	Compact	مضغوط
+	Camera Raw Defaults	إعدادات Camera Raw الافتراضية
+	About {app}	حول {app}
+	Licenses	التراخيص
+	HORIX — the visionary AI editor by Saber Group.	HORIX — محرر الصور بالذكاء الاصطناعي من صابر جروب.
+	Built on open-source software. Required licence texts are included in the app.	مبني على برمجيات مفتوحة المصدر. نصوص التراخيص المطلوبة موجودة داخل البرنامج.

@@ -12,7 +12,7 @@
 
 | البرنامج | الإصدار الأساسي | مجال الاستخدام | مبني على | المكان |
 |---|---|---|---|---|
-| HORIX | 0.9 | تعديل الصور | PhotoCraft 0.23.1 | [HORIX](apps/sg-ps/README.md) |
+| HORIX | 0.10 | تعديل الصور | PhotoCraft 0.24.6 | [HORIX](apps/sg-ps/README.md) |
 | Horix Vectors | 0.8 | الرسم بالفيكتور | VectorCraft 0.24.1 | [Horix Vectors](apps/horix-vectors/README.md) |
 | Horix Light | 0.8 | مكتبة الصور وتطوير RAW | LightCraft 0.23.0 | [Horix Light](apps/horix-light/README.md) |
 | Horix Layout | 0.7 | تنسيق الصفحات والنشر | DesignCraft 0.22.0 | [Horix Layout](apps/horix-layout/README.md) |

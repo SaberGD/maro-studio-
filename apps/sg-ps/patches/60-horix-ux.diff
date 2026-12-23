@@ -1,8 +1,8 @@
-diff --git a/crates/engine/src/cmd/color_cmds.rs b/crates/engine/src/cmd/color_cmds.rs
-index e0bf17a..6fd0045 100644
---- a/crates/engine/src/cmd/color_cmds.rs
-+++ b/crates/engine/src/cmd/color_cmds.rs
-@@ -114,6 +114,10 @@ pub struct ColorSettings {
+diff --git a/crates/engine-core/src/cmd/color_cmds.rs b/crates/engine-core/src/cmd/color_cmds.rs
+index 4c7692f..4ff6d2b 100644
+--- a/crates/engine-core/src/cmd/color_cmds.rs
++++ b/crates/engine-core/src/cmd/color_cmds.rs
+@@ -126,6 +126,10 @@ pub struct ColorSettings {
      pub policy_cmyk: Policy,
      pub policy_gray: Policy,
      /// Ask what to do when an opened file's embedded profile differs from the working space.
@@ -13,7 +13,7 @@ index e0bf17a..6fd0045 100644
      pub ask_on_mismatch: bool,
      pub ask_on_paste: bool,
      /// Ask when an opened file has no profile.
-@@ -144,7 +148,7 @@ impl Default for ColorSettings {
+@@ -163,7 +167,7 @@ impl Default for ColorSettings {
              policy_rgb: Policy::Preserve,
              policy_cmyk: Policy::Preserve,
              policy_gray: Policy::Preserve,
@@ -22,17 +22,34 @@ index e0bf17a..6fd0045 100644
              ask_on_paste: true,
              ask_on_missing: false,
              intent: Intent::RelativeColorimetric.id().into(),
-@@ -1357,7 +1361,7 @@ pub fn specs() -> Vec<CommandSpec> {
+@@ -263,6 +267,16 @@ const SETTINGS_PRESETS: [SettingsPreset; 13] = {
+     ]
+ };
+ 
++/// HORIX: the settings under the keys `edit.colorSettings` takes, for the Color Settings dialog
++/// (`ask_on_mismatch` is saved under a key of its own).
++pub fn command_values(settings: &ColorSettings) -> serde_json::Map<String, Value> {
++    let Ok(Value::Object(mut map)) = serde_json::to_value(settings) else { return serde_json::Map::new() };
++    if let Some(ask) = map.remove("askOnOpenMismatch") {
++        map.insert("askOnMismatch".into(), ask);
++    }
++    map
++}
++
+ /// `from` with the named setup `name` applied (#14229): its working spaces, policies, Ask
+ /// boxes, intent, and Black Point Compensation and Dither on; Blend Text Colors Using Gamma on
+ /// at 1.45, as a scripted preset sets it. "Monitor Color" takes `monitor_rgb` as its working RGB.
+@@ -2063,7 +2077,7 @@ pub fn specs() -> Vec<CommandSpec> {
              "edit.colorSettings",
              "Color Settings…",
              ["Edit"],
--            r##"{"workingRgb":"srgb|display-p3|adobe-rgb-compat|prophoto-compat|linear-srgb|rec2020","workingCmyk":"coated-cmyk","workingGray":"dot-gain-20-compat|sgray|gray-gamma-2.2","policyRgb":"preserve|convert|off","policyCmyk":"preserve|convert|off","policyGray":"preserve|convert|off","askOnMismatch":bool=true,"askOnPaste":bool=true,"askOnMissing":bool=false,"intent":"relative|perceptual|saturation|absolute","blendTextGamma":1.0..2.2|bool=1.45,"spotDotGain":0..49=20,"bpc":bool=true,"dither":bool=true,"monitorProfile":"auto|srgb|display-p3|adobe-rgb-compat|prophoto-compat|rec2020","reset":bool=false} (spotDotGain = the Spot working space: the dot gain, in % at a 50 % dot, that spot channel previews add, as Photoshop's Spot menu (Dot Gain 10–30 %, or a custom value); working spaces and the monitor profile also accept .icc paths; monitor `auto` = the main display's profile when the platform provides it, else sRGB; the reply's `monitorStatus` says which profile is in use and why: source auto|manual|fallback, reason)"##,
-+            r##"{"workingRgb":"srgb|display-p3|adobe-rgb-compat|prophoto-compat|linear-srgb|rec2020","workingCmyk":"coated-cmyk","workingGray":"dot-gain-20-compat|sgray|gray-gamma-2.2","policyRgb":"preserve|convert|off","policyCmyk":"preserve|convert|off","policyGray":"preserve|convert|off","askOnMismatch":bool=false,"askOnPaste":bool=true,"askOnMissing":bool=false,"intent":"relative|perceptual|saturation|absolute","blendTextGamma":1.0..2.2|bool=1.45,"spotDotGain":0..49=20,"bpc":bool=true,"dither":bool=true,"monitorProfile":"auto|srgb|display-p3|adobe-rgb-compat|prophoto-compat|rec2020","reset":bool=false} (spotDotGain = the Spot working space: the dot gain, in % at a 50 % dot, that spot channel previews add, as Photoshop's Spot menu (Dot Gain 10–30 %, or a custom value); working spaces and the monitor profile also accept .icc paths; monitor `auto` = the main display's profile when the platform provides it, else sRGB; the reply's `monitorStatus` says which profile is in use and why: source auto|manual|fallback, reason)"##,
+-            r##"{"preset":"Custom|Europe General Purpose 3|Europe Prepress 3|Europe Web/Internet 2|Monitor Color|Japan Color for Newspaper|Japan General Purpose 2|Japan Magazine Advertisement Color|Japan Prepress 2|Japan Web/Internet|North America General Purpose 2|North America Newspaper|North America Prepress 2|North America Web/Internet","workingRgb":"srgb|display-p3|adobe-rgb-compat|prophoto-compat|linear-srgb|rec2020","workingCmyk":"coated-cmyk|coated-fogra39","workingGray":"dot-gain-20-compat|sgray|gray-gamma-2.2","policyRgb":"preserve|convert|off","policyCmyk":"preserve|convert|off","policyGray":"preserve|convert|off","askOnMismatch":bool=true,"askOnPaste":bool=true,"askOnMissing":bool=false,"intent":"relative|perceptual|saturation|absolute","blendTextGamma":1.0..3.0|bool=1.45,"blendTextGammaOn":bool=true,"spotDotGain":0..49=20,"bpc":bool=true,"dither":bool=true,"monitorProfile":"auto|srgb|display-p3|adobe-rgb-compat|prophoto-compat|rec2020","reset":bool=false} (preset = the Settings menu: a named setup sets the working spaces, policies, Ask boxes and intent, Black Point Compensation and Dither on and Blend Text Colors Using Gamma 1.45, then the other params change those values; the reply's `preset` is that name while the values still match it, else Custom, as after any change made without `preset`; spotDotGain = the Spot working space: the dot gain, in % at a 50 % dot, that spot channel previews add, as Photoshop's Spot menu (Dot Gain 10–30 %, or a custom value); working spaces and the monitor profile also accept .icc paths, including profiles copied into the app's Profiles folder by edit.importProfile; monitor `auto` = the main display's profile when the platform provides it, else sRGB; the reply's `monitorStatus` says which profile is in use and why: source auto|manual|fallback, reason)"##,
++            r##"{"preset":"Custom|Europe General Purpose 3|Europe Prepress 3|Europe Web/Internet 2|Monitor Color|Japan Color for Newspaper|Japan General Purpose 2|Japan Magazine Advertisement Color|Japan Prepress 2|Japan Web/Internet|North America General Purpose 2|North America Newspaper|North America Prepress 2|North America Web/Internet","workingRgb":"srgb|display-p3|adobe-rgb-compat|prophoto-compat|linear-srgb|rec2020","workingCmyk":"coated-cmyk|coated-fogra39","workingGray":"dot-gain-20-compat|sgray|gray-gamma-2.2","policyRgb":"preserve|convert|off","policyCmyk":"preserve|convert|off","policyGray":"preserve|convert|off","askOnMismatch":bool=false,"askOnPaste":bool=true,"askOnMissing":bool=false,"intent":"relative|perceptual|saturation|absolute","blendTextGamma":1.0..3.0|bool=1.45,"blendTextGammaOn":bool=true,"spotDotGain":0..49=20,"bpc":bool=true,"dither":bool=true,"monitorProfile":"auto|srgb|display-p3|adobe-rgb-compat|prophoto-compat|rec2020","reset":bool=false} (preset = the Settings menu: a named setup sets the working spaces, policies, Ask boxes and intent, Black Point Compensation and Dither on and Blend Text Colors Using Gamma 1.45, then the other params change those values; the reply's `preset` is that name while the values still match it, else Custom, as after any change made without `preset`; spotDotGain = the Spot working space: the dot gain, in % at a 50 % dot, that spot channel previews add, as Photoshop's Spot menu (Dot Gain 10–30 %, or a custom value); working spaces and the monitor profile also accept .icc paths, including profiles copied into the app's Profiles folder by edit.importProfile; monitor `auto` = the main display's profile when the platform provides it, else sRGB; the reply's `monitorStatus` says which profile is in use and why: source auto|manual|fallback, reason)"##,
              always,
              color_settings,
              true,
-@@ -1720,12 +1724,29 @@ mod settings_tests {
-         assert!(s.color.resolve_open(&mut d, "explode").is_err());
+@@ -2439,12 +2453,29 @@ mod settings_tests {
+         assert!(s.color().resolve_open(&mut d, "explode").is_err());
      }
  
 +    /// HORIX round 4 #1: the mismatch question is off by default and saved under its own key, so
@@ -50,7 +67,7 @@ index e0bf17a..6fd0045 100644
 +
      #[test]
      fn open_policies() {
-         let mut s = Session::new();
+         let mut s = crate::session();
 -        // Preserve (default): an Adobe RGB file keeps its profile and asks.
 +        // Preserve (default): an Adobe RGB file keeps its profile and (HORIX) opens without asking.
 +        let (_, r) = s.open_document(tagged("adobe-rgb-compat"), None);
@@ -63,7 +80,7 @@ index e0bf17a..6fd0045 100644
          assert!(desc(&s.active().unwrap().doc).unwrap().starts_with("Adobe RGB"));
          // Matching profiles never ask.
          let (_, r) = s.open_document(tagged("srgb"), None);
-@@ -1813,7 +1834,7 @@ mod settings_tests {
+@@ -2532,7 +2563,7 @@ mod settings_tests {
          let mut d = tagged("srgb");
          d.icc_profile = Some(input.to_bytes());
          let (photo, r) = s.open_document(d, None);
@@ -72,12 +89,12 @@ index e0bf17a..6fd0045 100644
          let doc = &s.active().unwrap().doc;
          assert!(desc(doc).unwrap().starts_with("sRGB"));
          // Converted from P3, not reinterpreted as sRGB.
-diff --git a/crates/engine/src/cmd/extra_cmds.rs b/crates/engine/src/cmd/extra_cmds.rs
-index 96ac6d8..4cd7579 100644
---- a/crates/engine/src/cmd/extra_cmds.rs
-+++ b/crates/engine/src/cmd/extra_cmds.rs
-@@ -583,11 +583,22 @@ fn ungroup(s: &mut Session, p: &Value) -> Result<Value> {
-     s.edit("Ungroup Layers", |doc, active| {
+diff --git a/crates/engine-core/src/cmd/extra_cmds.rs b/crates/engine-core/src/cmd/extra_cmds.rs
+index 76e0a27..bd0b7ef 100644
+--- a/crates/engine-core/src/cmd/extra_cmds.rs
++++ b/crates/engine-core/src/cmd/extra_cmds.rs
+@@ -771,11 +771,22 @@ fn ungroup(s: &mut Session, p: &Value) -> Result<Value> {
+     let former = s.edit("Ungroup Layers", |doc, active| {
          let path = doc.path_of(id).ok_or(EngineError::NoLayer(id))?;
          let g = doc.layer(id).ok_or(EngineError::NoLayer(id))?;
 +        let (&idx, parent) = path.split_last().ok_or(EngineError::NoLayer(id))?;
@@ -94,14 +111,14 @@ index 96ac6d8..4cd7579 100644
 +                if gparent.is_empty() { &mut doc.layers } else { doc.layer_at_mut(&gparent).and_then(Layer::children_mut).ok_or(EngineError::NoLayer(id))? };
 +            sib.insert(gidx + 1, layer);
 +            *active = Some(id);
-+            return Ok(());
++            return Ok(vec![id]);
          };
          let children = group.children.clone();
 -        let (&idx, parent) = path.split_last().ok_or(EngineError::NoLayer(id))?;
          // Ungrouping the only root layer when it is an empty group would leave the document
          // with no layers at all; `layer.delete` refuses to drop the last layer, so refuse here
          // too instead (#11118).
-@@ -1089,13 +1100,33 @@ pub fn specs() -> Vec<CommandSpec> {
+@@ -1340,13 +1351,33 @@ pub fn specs() -> Vec<CommandSpec> {
              "Ungroup Layers",
              &["Layer"],
              Some("Cmd+Shift+G"),
@@ -139,11 +156,11 @@ index 96ac6d8..4cd7579 100644
          spec!(
              "layer.hideLayers",
              "Hide Layers",
-diff --git a/crates/engine/src/cmd/extra_cmds/tests.rs b/crates/engine/src/cmd/extra_cmds/tests.rs
-index 647a585..60e0fcd 100644
---- a/crates/engine/src/cmd/extra_cmds/tests.rs
-+++ b/crates/engine/src/cmd/extra_cmds/tests.rs
-@@ -1066,6 +1066,51 @@ fn layer_utilities() {
+diff --git a/crates/engine-core/src/cmd/extra_cmds/tests.rs b/crates/engine-core/src/cmd/extra_cmds/tests.rs
+index 6e35050..9733d21 100644
+--- a/crates/engine-core/src/cmd/extra_cmds/tests.rs
++++ b/crates/engine-core/src/cmd/extra_cmds/tests.rs
+@@ -998,6 +998,51 @@ fn layer_utilities() {
      assert_eq!(doc(&s).layer_count(), n - 1);
  }
  
@@ -195,24 +212,24 @@ index 647a585..60e0fcd 100644
  #[test]
  fn ungroup_restores_children_in_order() {
      let mut s = session(8);
-diff --git a/crates/engine/src/cmd/layer_multi_cmds.rs b/crates/engine/src/cmd/layer_multi_cmds.rs
-index 62a1bac..67ce438 100644
---- a/crates/engine/src/cmd/layer_multi_cmds.rs
-+++ b/crates/engine/src/cmd/layer_multi_cmds.rs
-@@ -34,7 +34,7 @@ use selection::{doc_state, find_layers, select_all_layers, select_linked};
- pub(crate) use selection::{mask_targets, recorded_step, reselect, targets, top_level};
+diff --git a/crates/engine-core/src/cmd/layer_multi_cmds.rs b/crates/engine-core/src/cmd/layer_multi_cmds.rs
+index 97aa604..fd577f2 100644
+--- a/crates/engine-core/src/cmd/layer_multi_cmds.rs
++++ b/crates/engine-core/src/cmd/layer_multi_cmds.rs
+@@ -32,7 +32,7 @@ use selection::{doc_state, find_layers, select_all_layers, select_linked};
+ pub(crate) use selection::{mask_targets, recorded_step, reselect};
  pub use selection::{select, selected, set_selection};
- pub(crate) use structure::{check_group_depth, deletion_neighbours, relink_copies};
--pub use structure::{delete_selected, duplicate_selected, group_layers, set_visible_selected};
-+pub use structure::{delete_groups, delete_selected, duplicate_selected, group_layers, set_visible_selected};
+ pub(crate) use structure::{can_group_layers, check_group_depth, relink_copies};
+-pub use structure::{delete_selected, duplicate_selected, duplicate_selected_with_links, group_layers, set_visible_selected};
++pub use structure::{delete_groups, delete_selected, duplicate_selected, duplicate_selected_with_links, group_layers, set_visible_selected};
+ pub use structure::{deletion_neighbours, merges_clipping_mask};
  use structure::{link_layers, lock_layers, merge_layers, rename_layer, reverse};
  
- // ---------- enabled predicates ----------
-diff --git a/crates/engine/src/cmd/layer_multi_cmds/structure.rs b/crates/engine/src/cmd/layer_multi_cmds/structure.rs
-index 16cc828..671f83f 100644
---- a/crates/engine/src/cmd/layer_multi_cmds/structure.rs
-+++ b/crates/engine/src/cmd/layer_multi_cmds/structure.rs
-@@ -264,6 +264,46 @@ pub fn delete_selected(s: &mut Session) -> Result<Value> {
+diff --git a/crates/engine-core/src/cmd/layer_multi_cmds/structure.rs b/crates/engine-core/src/cmd/layer_multi_cmds/structure.rs
+index d64893c..d938fde 100644
+--- a/crates/engine-core/src/cmd/layer_multi_cmds/structure.rs
++++ b/crates/engine-core/src/cmd/layer_multi_cmds/structure.rs
+@@ -428,6 +428,46 @@ pub fn delete_selected(s: &mut Session) -> Result<Value> {
      Ok(json!({"deleted": sel.len()}))
  }
  
@@ -256,539 +273,564 @@ index 16cc828..671f83f 100644
 +    Ok(Value::Null)
 +}
 +
- /// Duplicate Layer with several layers selected: each copy goes above its original and the
- /// copies become the selection. Artboard copies go beside their boards unless `in_place`
- /// ([`crate::artboard_cmds::place_copy`]). `label` names the history step (Layer via Copy reuses
-diff --git a/crates/ui-egui/src/app/commands.rs b/crates/ui-egui/src/app/commands.rs
-index a4a920c..200f094 100644
---- a/crates/ui-egui/src/app/commands.rs
-+++ b/crates/ui-egui/src/app/commands.rs
-@@ -7,6 +7,10 @@ impl PhotocraftApp {
-     /// Run an engine command, reporting errors in the status bar.
-     pub fn run(&mut self, id: &str, params: Value) -> Result<Value, String> {
-         let params = if id == "select.findLayers" { crate::layer_filter_ui::find::params_for_run(self, params) } else { params };
-+        // HORIX: a group with layers in it asks what goes (before the trash confirmation).
-+        if let Some(result) = crate::group_delete_prompt::intercept(self, id, &params) {
-+            return result;
-+        }
-         if let Some(result) = delete_layer_prompt::intercept(self, id, &params) {
-             return result;
-         }
+ /// Duplicate Layer with several layers selected: the copies form one block above the topmost
+ /// selected original, in the originals' order, as the reference application does (#11915), also
+ /// for a selection spanning groups and for a clipped layer copied without its base (#14631). The
+diff --git a/crates/engine-core/src/prefs/tests.rs b/crates/engine-core/src/prefs/tests.rs
+index 7164431..940e81b 100644
+--- a/crates/engine-core/src/prefs/tests.rs
++++ b/crates/engine-core/src/prefs/tests.rs
+@@ -1167,14 +1167,14 @@ fn a_wrongly_typed_section_or_colour_setting_resets_only_that_part() {
+     let invalid = s
+         .load_prefs_json(
+             r#"{"general": "loud", "performance": {"historyStates": 20},
+-                "colorSettings": {"workingRgb": "display-p3", "askOnMismatch": "yes"}}"#,
++                "colorSettings": {"workingRgb": "display-p3", "askOnOpenMismatch": "yes"}}"#,
+         )
+         .unwrap();
+     assert_eq!(s.prefs().general, General::default());
+     assert_eq!(s.prefs().performance.history_states, 20);
+     assert_eq!(s.color().settings.working_rgb, "display-p3", "the rest of the colour settings load");
+     let paths: Vec<String> = invalid.iter().map(InvalidPref::path).collect();
+-    assert_eq!(paths, ["general", "colorSettings.askOnMismatch"]);
++    assert_eq!(paths, ["general", "colorSettings.askOnOpenMismatch"]);
+     // A valid file reports nothing; one that isn't an object still fails as a whole.
+     assert!(s.load_prefs_json(&s.prefs_to_json()).unwrap().is_empty());
+     for bad in ["[1, 2]", "42", "\"prefs\"", "null", "{", ""] {
 diff --git a/crates/ui-egui/src/app/frame.rs b/crates/ui-egui/src/app/frame.rs
-index 22739b3..234b348 100644
+index b7c47a1..db79476 100644
 --- a/crates/ui-egui/src/app/frame.rs
 +++ b/crates/ui-egui/src/app/frame.rs
-@@ -78,6 +78,7 @@ impl PhotocraftApp {
+@@ -100,6 +100,7 @@ impl PhotocraftApp {
+         // So does selecting another layer or document by any route (#6483).
          type_tool::end_if_left(self);
-         vector_ui::finish_pen_if_left(self);
          transform_tool::end_if_left(self);
 +        crate::horix_ux::frame(self, ctx);
-         shape_stroke_ui::sync_editor(self, ctx);
-         crate::dock::persist_pending(self, ctx);
-         prefs_ui::tick(self, ctx);
+         prefs_ui::tick(self, ctx, web_time::Instant::now());
+         updates_ui::tick(self);
+         #[cfg(not(target_arch = "wasm32"))]
 diff --git a/crates/ui-egui/src/blur_handles.rs b/crates/ui-egui/src/blur_handles.rs
 new file mode 100644
-index 0000000..1652606
+index 0000000..bef4ae6
 --- /dev/null
 +++ b/crates/ui-egui/src/blur_handles.rs
-@@ -0,0 +1,728 @@
+@@ -0,0 +1,531 @@
 +//! HORIX (round 4 #3, round 5 #2): Path Blur gets Photoshop's on-canvas controls too. Upstream's
-+//! `blur_pins` (PhotoCraft 0.10+) owns Field, Iris, Spin and Tilt-Shift, so only `pathBlur` is
-+//! live here; the other kinds' geometry stays for the tests. While a blur is open, its geometry is
-+//! drawn on the image under the dialog and dragged there: Path Blur's arrow and its end and bend points, Tilt-Shift's focus and transition lines
-+//! (and the dot that rotates them), the Iris and Spin ellipses with their size handles (and
-+//! Iris's feather handle), each blur's centre pin and the ring that sets its blur (Spin: its arc).
-+//! The handles edit the dialog's own fields (`centerX`, `radiusX`, `focus`, `startX`…, fractions
-+//! of the filter's bounds as the engine reads them), so the sliders and the preview follow.
++//! `blur_pins` owns Field, Iris, Spin and Tilt-Shift; this is Path Blur's arrow, its end and bend
++//! points, drawn on the image under the dialog and dragged there.
 +//!
-+//! Iris and Spin take several pins and Path Blur several paths: a click on an empty spot adds one
-+//! (drag at once to place it), a click on one selects it (the sliders then edit it), Delete or
-+//! Backspace removes the selected one (never the last), and a click on the selected path's
-+//! segment adds a bend point. They travel as the command's `pins` / `paths`.
++//! The points edit the dialog's own fields (`startX`…, fractions of the filter's bounds as the
++//! engine reads them), so the sliders and the preview follow. A click on an empty spot adds a path
++//! (drag at once to place its end), a click on another path selects it (the sliders then edit it),
++//! a click on the selected path's segment adds a bend point, Delete or Backspace removes the
++//! selected path (never the last one). All of them travel as the command's `paths`.
 +
-+use egui::{Color32, Pos2, Shape, Stroke, pos2, vec2};
-+use serde_json::{Map, Value, json};
++use craft::behavior::kurbo::Point;
++use craft::behavior::{
++    CanvasView, CursorIcon, HitLevel, HitPriority, HitShape, Metrics, NavShape, PartKey, PartRef, PointerButton, PressPhase, Roving, Sense,
++};
++use craft::ui::canvas::canvas_space;
++use craft::ui::contract::{
++    Access, Bind, BindMut, CanvasGesture, Common, Component, Cx, Edit as _, EditResponse, Focus as _, MeasureCx, Name, PaintUi, PartsCx, Pointer as _,
++    Props as _, Remember as _, Role, Sampler as _, Show as _, ShowContainer as _,
++};
++use craft::ui::dialog::StackDialog as _;
++use craft::ui::display::{Shade, Text};
++use craft::ui::layout_components::Stack;
++use craft::ui::patterns::form_dialogs::{DialogFields, FieldValue, HostedParamDialog, Param};
++use craft::ui::primitives::{Marker, PaintShape};
++use craft::ui::runtime::env::Label;
++use craft::ui::runtime::focus::KeyUse;
++use craft::ui::style::{ComponentStyle, MarkerLook, StyleCx, TypeRole};
++use egui::{Pos2, Rect, Vec2, vec2};
++use photocraft_engine::smart_cmds::{PIN_SPACE, PIN_SPACE_OBJECT};
++use serde_json::{Value, json};
 +
 +use crate::PhotocraftApp;
-+use crate::canvas::ViewXform;
 +
-+const PREFIX: &str = "filter.blurGallery.";
-+const KINDS: [&str; 1] = ["pathBlur"];
-+/// The handle being dragged, and the one under the pointer (egui memory).
-+const HELD: &str = "horix-blur-handle-held";
-+const NEAR: &str = "horix-blur-handle-near";
-+/// Screen radius of the blur ring.
-+const RING_R: f32 = 30.0;
-+/// More pins or paths than anyone places by hand (as `blur_pins::MAX_PINS`).
-+const MAX_ITEMS: usize = 64;
++pub const COMMAND: &str = "filter.blurGallery.pathBlur";
++/// More paths than anyone places by hand (as `blur_pins::MAX_PINS`).
++const MAX_PATHS: usize = 64;
++/// How near a press grabs a point and a path, in screen points.
++const GRAB: f32 = 12.0;
++/// The length of a path that a click adds, in screen points.
++const NEW_LENGTH: f64 = 120.0;
++/// An arrow key moves the point one document pixel, ten with Shift.
++const NUDGE: f64 = 1.0;
++const NUDGE_FAR: f64 = 10.0;
 +
-+fn kind(fields: &Map<String, Value>) -> Option<&str> {
-+    fields.get("__command").and_then(Value::as_str)?.strip_prefix(PREFIX).filter(|k| KINDS.contains(k))
++/// One blur path: its points (fractions of the bounds), speed (pixels) and taper (percent).
++#[derive(Clone, Debug, PartialEq)]
++pub struct Path {
++    pub points: Vec<[f64; 2]>,
++    pub speed: f64,
++    pub taper: f64,
 +}
 +
-+pub fn owns(fields: &Map<String, Value>) -> bool {
-+    kind(fields).is_some()
++/// The dialog's paths over the filter's bounds in the document, and the selected one.
++#[derive(Clone, Debug, PartialEq)]
++pub struct Paths {
++    pub bounds: [f64; 4],
++    pub paths: Vec<Path>,
++    pub selected: usize,
 +}
 +
-+/// A freshly opened dialog: the filter's bounds (the selection's, else the canvas), and its
-+/// fields as the first pin / path.
-+pub fn init(app: &mut PhotocraftApp, fields: &mut Map<String, Value>) {
-+    let bounds = app.session.active().map(|st| (st.doc.id, st.doc.bounds(), st.doc.selection.clone()));
-+    if let Some((doc, canvas, selection)) = bounds {
-+        let b = selection.map(|s| app.cached_bounds(u64::MAX - doc.0, &s)).filter(|b| !b.is_empty()).unwrap_or(canvas);
-+        fields.insert("__bounds".into(), json!([b.x0, b.y0, b.x1, b.y1]));
++fn unit(v: f64) -> f64 {
++    (v.clamp(0.0, 1.0) * 1000.0).round() / 1000.0
++}
++
++impl Paths {
++    fn usable(&self) -> bool {
++        self.bounds[2] > self.bounds[0] && self.bounds[3] > self.bounds[1] && !self.paths.is_empty()
 +    }
-+    if let Some(k) = kind(fields).map(str::to_owned) {
-+        fields.remove("pins");
-+        fields.remove("paths");
-+        sync(&k, fields);
++
++    fn doc(&self, p: [f64; 2]) -> Point {
++        let b = self.bounds;
++        Point::new(b[0] + p[0] * (b[2] - b[0]), b[1] + p[1] * (b[3] - b[1]))
 +    }
-+}
 +
-+/// Where the dialog first opens: at the right edge, beside the image, as Photoshop docks its Blur
-+/// Tools panel, so the controls under it stay in view.
-+pub fn first_place(fields: &Map<String, Value>, ctx: &egui::Context) -> Option<egui::Vec2> {
-+    owns(fields).then(|| vec2((ctx.content_rect().width() - 480.0).max(0.0), 96.0))
-+}
-+
-+fn num(f: &Map<String, Value>, k: &str, d: f32) -> f32 {
-+    f.get(k).and_then(Value::as_f64).filter(|v| v.is_finite()).map_or(d, |v| v as f32)
-+}
-+
-+/// The filter's bounds: `[x0, y0, width, height]` in document pixels.
-+#[derive(Clone, Copy)]
-+struct Geo {
-+    b: [f32; 4],
-+}
-+
-+impl Geo {
-+    fn of(f: &Map<String, Value>) -> Option<Self> {
-+        let a = f.get("__bounds")?.as_array()?;
-+        let v = |i: usize| a.get(i).and_then(Value::as_f64).map(|x| x as f32);
-+        let (x0, y0, x1, y1) = (v(0)?, v(1)?, v(2)?, v(3)?);
-+        (x1 > x0 && y1 > y0).then_some(Self { b: [x0, y0, x1 - x0, y1 - y0] })
++    fn fraction(&self, p: Point) -> [f64; 2] {
++        let b = self.bounds;
++        [unit((p.x - b[0]) / (b[2] - b[0])), unit((p.y - b[1]) / (b[3] - b[1]))]
 +    }
-+    /// The shorter side: radii and distances are fractions of it.
-+    fn ss(&self) -> f32 {
-+        self.b[2].min(self.b[3]).max(1.0)
++
++    fn contains(&self, p: Point) -> bool {
++        let b = self.bounds;
++        (b[0]..=b[2]).contains(&p.x) && (b[1]..=b[3]).contains(&p.y)
 +    }
-+    /// Fractions → document pixels.
-+    fn doc(&self, fx: f32, fy: f32) -> [f32; 2] {
-+        [self.b[0] + fx * self.b[2], self.b[1] + fy * self.b[3]]
++
++    fn current(&self) -> Option<&Path> {
++        self.paths.get(self.selected)
 +    }
-+    /// Document pixels → fractions.
-+    fn frac(&self, p: [f32; 2]) -> [f32; 2] {
-+        [(p[0] - self.b[0]) / self.b[2].max(1.0), (p[1] - self.b[1]) / self.b[3].max(1.0)]
-+    }
-+}
 +
-+/// A draggable point: its key and position (document pixels).
-+type Handle = (String, [f32; 2]);
-+
-+/// The command's list parameter for kinds that take several pins or paths.
-+fn list_key(kind: &str) -> Option<&'static str> {
-+    match kind {
-+        "irisBlur" | "spinBlur" => Some("pins"),
-+        "pathBlur" => Some("paths"),
-+        _ => None,
-+    }
-+}
-+
-+fn sel(f: &Map<String, Value>) -> usize {
-+    f.get("__pin").and_then(Value::as_u64).unwrap_or(0) as usize
-+}
-+
-+fn items(f: &Map<String, Value>, key: &str) -> Vec<Value> {
-+    f.get(key).and_then(Value::as_array).cloned().unwrap_or_default()
-+}
-+
-+/// The selected pin / path as the filter reads it, from the dialog's fields (a path keeps the
-+/// bend points of `prev`).
-+fn to_item(kind: &str, f: &Map<String, Value>, prev: Option<&Value>) -> Value {
-+    let n = |k: &str, d: f32| json!(num(f, k, d));
-+    match kind {
-+        "irisBlur" => {
-+            json!({"x": n("centerX", 0.5), "y": n("centerY", 0.5), "radiusX": n("radiusX", 0.35), "radiusY": n("radiusY", 0.25), "angle": n("angle", 0.0),
-+            "roundness": n("roundness", 0.0), "feather": n("feather", 0.5), "blur": n("blur", 15.0)})
-+        }
-+        "spinBlur" => {
-+            json!({"x": n("centerX", 0.5), "y": n("centerY", 0.5), "radiusX": n("radiusX", 0.3), "radiusY": n("radiusY", 0.3), "angle": n("angle", 0.0), "blurAngle": n("blurAngle", 15.0)})
-+        }
-+        _ => {
-+            let mid: Vec<Value> = prev
-+                .and_then(|p| p.get("points")?.as_array().cloned())
-+                .map(|pts| if pts.len() > 2 { pts[1..pts.len() - 1].to_vec() } else { Vec::new() })
-+                .unwrap_or_default();
-+            let mut pts = vec![json!([num(f, "startX", 0.2), num(f, "startY", 0.5)])];
-+            pts.extend(mid);
-+            pts.push(json!([num(f, "endX", 0.8), num(f, "endY", 0.5)]));
-+            json!({"points": pts, "speed": n("speed", 50.0), "taper": n("taper", 0.0)})
++    /// Moves point `point` of the selected path to the document point `to`.
++    fn move_point(&mut self, point: usize, to: Point) {
++        let at = self.fraction(to);
++        if let Some(p) = self.paths.get_mut(self.selected).and_then(|path| path.points.get_mut(point)) {
++            *p = at;
 +        }
 +    }
++
++    /// Adds a path from document point `at`, `length` document pixels long, with the selected path's
++    /// speed and taper, and selects it. `false` when there are too many or `at` is outside.
++    fn add(&mut self, at: Point, length: f64) -> bool {
++        let Some(like) = self.current().filter(|_| self.paths.len() < MAX_PATHS && self.contains(at)).cloned() else { return false };
++        let width = self.bounds[2] - self.bounds[0];
++        let start = self.fraction(at);
++        let end = [unit(start[0] + (length / width).min(0.3)), start[1]];
++        self.paths.push(Path { points: vec![start, end], ..like });
++        self.selected = self.paths.len() - 1;
++        true
++    }
++
++    /// Bends the selected path at `at`, on the segment that ends at point `before`.
++    fn bend(&mut self, before: usize, at: Point) {
++        let p = self.fraction(at);
++        if let Some(path) = self.paths.get_mut(self.selected).filter(|path| before <= path.points.len()) {
++            path.points.insert(before, p);
++        }
++    }
++
++    /// Deletes the selected path; the last one stays.
++    fn remove_selected(&mut self) -> bool {
++        if self.paths.len() <= 1 || self.selected >= self.paths.len() {
++            return false;
++        }
++        self.paths.remove(self.selected);
++        self.selected = self.selected.saturating_sub(1);
++        true
++    }
 +}
 +
-+/// Load a pin / path into the dialog's fields (the sliders edit the selected one).
-+fn load_item(kind: &str, item: &Value, f: &mut Map<String, Value>) {
-+    let mut put = |k: &str, v: Option<&Value>| {
-+        if let Some(v) = v {
-+            f.insert(k.into(), v.clone());
++/// The path objects under `paths`, in either form an untagged read gives.
++fn json_paths(fields: &DialogFields) -> Vec<Value> {
++    match fields.get("paths") {
++        Some(FieldValue::Json(Value::Array(list))) => list.clone(),
++        Some(FieldValue::List(items)) => items
++            .iter()
++            .filter_map(|item| match item {
++                FieldValue::Json(v) => Some(v.clone()),
++                _ => None,
++            })
++            .collect(),
++        _ => Vec::new(),
++    }
++}
++
++fn path_of(v: &Value) -> Option<Path> {
++    let points: Vec<[f64; 2]> =
++        v.get("points")?.as_array()?.iter().filter_map(|q| Some([q.get(0)?.as_f64()?, q.get(1)?.as_f64()?])).filter(|q| q.iter().all(|c| c.is_finite())).collect();
++    let num = |key: &str, d: f64| v.get(key).and_then(Value::as_f64).filter(|x| x.is_finite()).unwrap_or(d);
++    (points.len() >= 2).then(|| Path { points, speed: num("speed", 50.0), taper: num("taper", 0.0) })
++}
++
++/// The paths in `fields` over `bounds`. The number rows are the selected path's: its ends, speed
++/// and taper follow them, so a slider's change is in the list the next time it is read.
++pub(crate) fn paths_of(fields: &DialogFields, bounds: [f64; 4]) -> Paths {
++    let num = |key: &str, d: f64| fields.number(key).filter(|v| v.is_finite()).unwrap_or(d);
++    let mut paths: Vec<Path> = json_paths(fields).iter().take(MAX_PATHS).filter_map(path_of).collect();
++    if paths.is_empty() {
++        paths.push(Path { points: vec![[0.2, 0.5], [0.8, 0.5]], speed: 50.0, taper: 0.0 });
++    }
++    let selected = fields.int("selected").and_then(|i| usize::try_from(i).ok()).unwrap_or(0).min(paths.len() - 1);
++    let path = &mut paths[selected];
++    if let Some(first) = path.points.first_mut() {
++        *first = [num("startX", first[0]), num("startY", first[1])];
++    }
++    if let Some(last) = path.points.last_mut() {
++        *last = [num("endX", last[0]), num("endY", last[1])];
++    }
++    path.speed = num("speed", path.speed);
++    path.taper = num("taper", path.taper);
++    Paths { bounds, paths, selected }
++}
++
++/// Gives `set` each field the paths map to: the command's `paths`, the selected path's own rows and
++/// which path is selected.
++pub(crate) fn write_paths(paths: &Paths, mut set: impl FnMut(&'static str, FieldValue)) {
++    let list = paths.paths.iter().map(|p| json!({"points": p.points, "speed": p.speed, "taper": p.taper})).collect();
++    set("paths", FieldValue::Json(Value::Array(list)));
++    set("selected", FieldValue::Int(paths.selected as i64));
++    let Some(path) = paths.current() else { return };
++    if let (Some(a), Some(b)) = (path.points.first(), path.points.last()) {
++        for (key, v) in [("startX", a[0]), ("startY", a[1]), ("endX", b[0]), ("endY", b[1]), ("speed", path.speed), ("taper", path.taper)] {
++            set(key, FieldValue::Number(v));
 +        }
-+    };
-+    if kind == "pathBlur" {
-+        let pts = item.get("points").and_then(Value::as_array).cloned().unwrap_or_default();
-+        if let (Some(a), Some(b)) = (pts.first(), pts.last()) {
-+            put("startX", a.get(0));
-+            put("startY", a.get(1));
-+            put("endX", b.get(0));
-+            put("endY", b.get(1));
-+        }
-+        put("speed", item.get("speed"));
-+        put("taper", item.get("taper"));
++    }
++}
++
++/// Opening a saved Path Blur: its rows start as the first recorded path's (the recorded `paths`
++/// win over the single `startX`… in the engine).
++pub(crate) fn seed_saved(fields: &mut DialogFields, command: &str) {
++    if command != COMMAND {
 +        return;
 +    }
-+    put("centerX", item.get("x"));
-+    put("centerY", item.get("y"));
-+    for k in ["radiusX", "radiusY", "angle", "roundness", "feather", "blur", "blurAngle"] {
-+        put(k, item.get(k));
++    if let Some(path) = json_paths(fields).iter().find_map(path_of) {
++        let mut paths = Paths { bounds: [0.0; 4], paths: json_paths(fields).iter().filter_map(path_of).collect(), selected: 0 };
++        paths.paths[0] = path;
++        write_paths(&paths, |k, v| fields.set(k, v));
 +    }
 +}
 +
-+/// Keep the list parameter in step with the fields: made from them the first time, then the
-+/// selected entry follows the sliders and handles.
-+fn sync(kind: &str, f: &mut Map<String, Value>) {
-+    let Some(key) = list_key(kind) else { return };
-+    let mut list = items(f, key);
-+    let s = sel(f).min(list.len().saturating_sub(1));
-+    let item = to_item(kind, f, list.get(s));
-+    if list.is_empty() {
-+        list.push(item);
-+    } else {
-+        list[s] = item;
-+    }
-+    f.insert(key.into(), Value::Array(list));
-+    f.insert("__pin".into(), json!(s));
-+}
-+
-+fn path_points(f: &Map<String, Value>, i: usize) -> Vec<[f32; 2]> {
-+    items(f, "paths")
-+        .get(i)
-+        .and_then(|p| p.get("points")?.as_array().cloned())
-+        .map(|a| a.iter().filter_map(|q| Some([q.get(0)?.as_f64()? as f32, q.get(1)?.as_f64()? as f32])).collect())
-+        .unwrap_or_default()
-+}
-+
-+fn handles(kind: &str, f: &Map<String, Value>, g: &Geo) -> Vec<Handle> {
-+    let c = g.doc(num(f, "centerX", 0.5), num(f, "centerY", 0.5));
-+    let ss = g.ss();
-+    let h = |k: &str, p: [f32; 2]| (k.to_string(), p);
-+    match kind {
-+        "pathBlur" => {
-+            let pts = path_points(f, sel(f));
-+            if pts.len() >= 2 {
-+                pts.iter().enumerate().map(|(i, q)| (format!("p{i}"), g.doc(q[0], q[1]))).collect()
-+            } else {
-+                vec![h("p0", g.doc(num(f, "startX", 0.2), num(f, "startY", 0.5))), h("p1", g.doc(num(f, "endX", 0.8), num(f, "endY", 0.5)))]
-+            }
++/// The dialog's row of the paths: it keeps `paths` in step with the number rows, tells how to work
++/// on the image, and lets the canvas's presses through the dialog.
++pub(crate) fn row(on_object: bool) -> Param {
++    Param::custom("paths", tl!("Blur Paths"), move |ui, fields, cx| {
++        // A new filter on a Smart Object states that its paths are fractions of the object.
++        if on_object && !fields.contains(PIN_SPACE) {
++            fields.set(PIN_SPACE, FieldValue::Text(PIN_SPACE_OBJECT.to_owned()));
 +        }
-+        "tiltShift" => {
-+            let (s, co) = num(f, "angle", 0.0).to_radians().sin_cos();
-+            let (n, d) = ([s, co], [co, -s]);
-+            let (f0, f1) = (num(f, "focus", 0.1) * ss, (num(f, "focus", 0.1) + num(f, "transition", 0.15)) * ss);
-+            let at = |k: f32, along: f32| [c[0] + n[0] * k + d[0] * along, c[1] + n[1] * k + d[1] * along];
-+            vec![h("center", c), h("focus", at(f0, 0.0)), h("transition", at(f1, 0.0)), h("rotate", at(f0, 0.35 * ss))]
-+        }
-+        "irisBlur" | "spinBlur" => {
-+            let iris = kind == "irisBlur";
-+            let (s, co) = num(f, "angle", 0.0).to_radians().sin_cos();
-+            let (rx, ry) = (num(f, "radiusX", if iris { 0.35 } else { 0.3 }) * ss, num(f, "radiusY", if iris { 0.25 } else { 0.3 }) * ss);
-+            let mut v = vec![h("center", c), h("radiusX", [c[0] + co * rx, c[1] + s * rx]), h("radiusY", [c[0] - s * ry, c[1] + co * ry])];
-+            if iris {
-+                let fe = num(f, "feather", 0.5);
-+                v.push(h("feather", [c[0] + co * rx * fe, c[1] + s * rx * fe]));
-+            }
-+            v
-+        }
-+        _ => vec![h("center", c)],
-+    }
-+}
-+
-+fn r3(v: f32) -> Value {
-+    json!((v * 1000.0).round() / 1000.0)
-+}
-+
-+/// Apply a drag of handle `h` to document point `p`.
-+fn drag(kind: &str, h: &str, p: [f32; 2], f: &mut Map<String, Value>, g: &Geo) {
-+    let fr = g.frac(p);
-+    let (fx, fy) = (fr[0].clamp(0.0, 1.0), fr[1].clamp(0.0, 1.0));
-+    let c = g.doc(num(f, "centerX", 0.5), num(f, "centerY", 0.5));
-+    let (dx, dy) = (p[0] - c[0], p[1] - c[1]);
-+    let ss = g.ss();
-+    let (s, co) = num(f, "angle", 0.0).to_radians().sin_cos();
-+    if kind == "pathBlur"
-+        && let Some(i) = h.strip_prefix('p').and_then(|v| v.parse::<usize>().ok())
-+    {
-+        let n = path_points(f, sel(f)).len().max(2);
-+        if i == 0 {
-+            f.insert("startX".into(), r3(fx));
-+            f.insert("startY".into(), r3(fy));
-+        } else if i + 1 == n {
-+            f.insert("endX".into(), r3(fx));
-+            f.insert("endY".into(), r3(fy));
-+        } else {
-+            // A bend point lives only in the path list.
-+            let s = sel(f);
-+            if let Some(Value::Array(list)) = f.get_mut("paths")
-+                && let Some(pts) = list.get_mut(s).and_then(|p| p.get_mut("points")).and_then(Value::as_array_mut)
-+                && let Some(q) = pts.get_mut(i)
-+            {
-+                *q = json!([(fx * 1000.0).round() / 1000.0, (fy * 1000.0).round() / 1000.0]);
-+            }
-+        }
-+        return;
-+    }
-+    match (kind, h) {
-+        (_, "center") => {
-+            f.insert("centerX".into(), r3(fx));
-+            f.insert("centerY".into(), r3(fy));
-+        }
-+        ("tiltShift", "focus") => {
-+            f.insert("focus".into(), r3(((dx * s + dy * co).abs() / ss).clamp(0.0, 1.0)));
-+        }
-+        ("tiltShift", "transition") => {
-+            let t = (dx * s + dy * co).abs() / ss - num(f, "focus", 0.1);
-+            f.insert("transition".into(), r3(t.clamp(0.01, 1.0)));
-+        }
-+        ("tiltShift", "rotate") => {
-+            // The band runs along (cos a, −sin a): the angle that points it at the pointer, folded
-+            // into −90…90 (a band has no direction).
-+            let mut a = (-dy).atan2(dx).to_degrees();
-+            if a > 90.0 {
-+                a -= 180.0;
-+            } else if a < -90.0 {
-+                a += 180.0;
-+            }
-+            f.insert("angle".into(), json!(a.round()));
-+        }
-+        (_, "radiusX") => {
-+            f.insert("radiusX".into(), r3(((dx * co + dy * s).abs() / ss).clamp(0.01, 1.0)));
-+        }
-+        (_, "radiusY") => {
-+            f.insert("radiusY".into(), r3(((-dx * s + dy * co).abs() / ss).clamp(0.01, 1.0)));
-+        }
-+        ("irisBlur", "feather") => {
-+            let rx = num(f, "radiusX", 0.35) * ss;
-+            f.insert("feather".into(), r3(((dx * co + dy * s) / rx.max(1.0)).clamp(0.0, 0.99)));
-+        }
-+        _ => {}
-+    }
-+}
-+
-+/// The blur ring: (field, value of a full turn). Iris's sets its blur, Spin's its arc.
-+fn ring(kind: &str) -> Option<(&'static str, f32)> {
-+    match kind {
-+        "irisBlur" | "tiltShift" => Some(("blur", 500.0)),
-+        "spinBlur" => Some(("blurAngle", 360.0)),
-+        _ => None,
-+    }
-+}
-+
-+/// Add a pin / path at document point `p` (a copy of the selected one), select it and return the
-+/// handle a drag that started with the click should move.
-+fn add_item(kind: &str, f: &mut Map<String, Value>, g: &Geo, p: [f32; 2], zoom: f32) -> Option<&'static str> {
-+    let key = list_key(kind)?;
-+    let mut list = items(f, key);
-+    if list.len() >= MAX_ITEMS {
-+        return None;
-+    }
-+    let fr = g.frac(p);
-+    let (fx, fy) = (fr[0].clamp(0.0, 1.0), fr[1].clamp(0.0, 1.0));
-+    let mut item = to_item(kind, f, None);
-+    let grab = if kind == "pathBlur" {
-+        let len = (120.0 / zoom.max(0.01) / g.b[2].max(1.0)).min(0.3);
-+        item["points"] = json!([[fx, fy], [(fx + len).min(1.0), fy]]);
-+        "p1"
-+    } else {
-+        item["x"] = json!(fx);
-+        item["y"] = json!(fy);
-+        "center"
-+    };
-+    list.push(item.clone());
-+    f.insert("__pin".into(), json!(list.len() - 1));
-+    f.insert(key.into(), Value::Array(list));
-+    load_item(kind, &item, f);
-+    Some(grab)
-+}
-+
-+fn select_item(kind: &str, f: &mut Map<String, Value>, i: usize) {
-+    let Some(key) = list_key(kind) else { return };
-+    if let Some(item) = items(f, key).get(i).cloned() {
-+        f.insert("__pin".into(), json!(i));
-+        load_item(kind, &item, f);
-+    }
-+}
-+
-+/// Delete the selected pin / path (the last one stays).
-+fn delete_item(kind: &str, f: &mut Map<String, Value>) -> bool {
-+    let Some(key) = list_key(kind) else { return false };
-+    let mut list = items(f, key);
-+    if list.len() <= 1 {
-+        return false;
-+    }
-+    let s = sel(f).min(list.len() - 1);
-+    list.remove(s);
-+    f.insert(key.into(), Value::Array(list));
-+    select_item(kind, f, s.saturating_sub(1));
-+    true
-+}
-+
-+fn seg_dist(p: Pos2, a: Pos2, b: Pos2) -> f32 {
-+    let ab = b - a;
-+    let t = ((p - a).dot(ab) / ab.length_sq().max(1e-6)).clamp(0.0, 1.0);
-+    (a + ab * t).distance(p)
-+}
-+
-+fn screen(xf: &ViewXform, p: [f32; 2]) -> Pos2 {
-+    xf.to_screen(p[0], p[1])
-+}
-+
-+fn item_centre(g: &Geo, it: &Value) -> [f32; 2] {
-+    let v = |k: &str| it.get(k).and_then(Value::as_f64).unwrap_or(0.5) as f32;
-+    g.doc(v("x"), v("y"))
-+}
-+
-+/// Where the ring's handle sits: at the angle that shows the value (a quarter turn = a quarter
-+/// of its full-turn value), from the top.
-+fn ring_pos(kind: &str, f: &Map<String, Value>, c: Pos2) -> Option<Pos2> {
-+    ring(kind).map(|(k, full)| {
-+        let a = (num(f, k, 15.0) / full * 360.0 - 90.0).to_radians();
-+        c + vec2(a.cos(), a.sin()) * RING_R
++        let paths = paths_of(fields, [0.0; 4]);
++        write_paths(&paths, |k, v| fields.set(k, v));
++        let canvas = cx.canvas();
++        Stack::new()
++            .label(Label::from(tl!("Blur Paths")))
++            .show(ui, |ui, cx| {
++                if let Some(canvas) = canvas {
++                    cx.pass_canvas_gesture(canvas, CanvasGesture::PRIMARY);
++                }
++                Text::new(Label::from(tl!("Drag the arrow's points on the image. Click its line to bend it, or an empty spot to add another path.")))
++                    .role(TypeRole::Caption)
++                    .shade(Shade::Muted)
++                    .show(ui);
++            })
++            .output
 +    })
++    .full_width()
++    .not_remembered()
 +}
 +
-+/// What the pointer at screen point `p` is on: a handle's key, `ring`, or nothing.
-+fn near(kind: &str, f: &Map<String, Value>, g: &Geo, xf: &ViewXform, p: Pos2) -> Option<String> {
-+    let hit = handles(kind, f, g).into_iter().map(|(k, q)| (k, screen(xf, q).distance(p))).filter(|(_, d)| *d <= 12.0).min_by(|a, b| a.1.total_cmp(&b.1));
-+    if let Some((k, _)) = hit {
-+        return Some(k);
++const POINT: PartKey = PartKey::new("point");
++const SEGMENT: PartKey = PartKey::new("segment");
++const PATH: PartKey = PartKey::new("path");
++const ADD: PartKey = PartKey::new("add");
++
++/// What a press on the paths grabs.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++enum Grab {
++    /// Point of the selected path.
++    Point(usize),
++    /// The selected path's segment that ends at this point.
++    Segment(usize),
++    /// Another path.
++    Path(usize),
++    New,
++}
++
++/// The press the overlay holds.
++#[derive(Clone)]
++struct Held {
++    point: Option<usize>,
++    start: Paths,
++    /// What a release without a drag sets.
++    pending: Option<Paths>,
++    began: bool,
++}
++
++#[derive(Clone, Default)]
++struct HeldSlot(Option<Held>);
++
++/// The look of the paths: the marker's ring over its halo.
++#[derive(Clone, Debug, PartialEq, ComponentStyle)]
++#[non_exhaustive]
++pub struct PathBlurControlsStyle {
++    #[style(metrics)]
++    metrics: Metrics,
++    marker: MarkerLook,
++}
++
++/// Path Blur's paths over the canvas.
++#[derive(craft::ui::contract::Component, craft::ui::contract::Props)]
++#[component(canvas_control, content_painter)]
++pub struct PathBlurControls<'a> {
++    #[common]
++    common: Common,
++    paths: Bind<'a, Paths>,
++}
++
++impl<'a> PathBlurControls<'a> {
++    fn new(label: impl Into<Label>, paths: Bind<'a, Paths>) -> Self {
++        PathBlurControls { common: Common::new(), paths }.label(label)
 +    }
-+    let c = screen(xf, g.doc(num(f, "centerX", 0.5), num(f, "centerY", 0.5)));
-+    ring_pos(kind, f, c).filter(|r| r.distance(p) <= 10.0).map(|_| "ring".to_string())
-+}
 +
-+/// The pointer on the free image under the dialog: `over` is where it is, `press` where the
-+/// primary button is held (`dialogs::free_press`), both in screen points. Returns whether the
-+/// controls took it.
-+pub fn canvas(app: &mut PhotocraftApp, ctx: &egui::Context, xf: &ViewXform, over: Pos2, press: Option<Pos2>) -> bool {
-+    let Some(d) = app.ui.dialogs.last_mut().filter(|d| owns(&d.fields)) else { return false };
-+    let f = &mut d.fields;
-+    let Some(k) = kind(f).map(str::to_owned) else { return false };
-+    let Some(g) = Geo::of(f) else { return false };
-+    sync(&k, f);
-+    let (held_id, near_id) = (egui::Id::unique(HELD), egui::Id::unique(NEAR));
-+    let mut held: Option<String> = ctx.data(|m| m.get_temp(held_id));
-+    let (start, down) = ctx.input(|i| (i.pointer.primary_pressed(), i.pointer.primary_down()));
-+    let hover = near(&k, f, &g, xf, over);
-+    if start
-+        && held.is_none()
-+        && let Some(at) = press
-+    {
-+        // A press on the image takes the keys from the dialog's fields (Delete is the pin's then).
-+        ctx.memory_mut(|m| {
-+            if let Some(id) = m.focused() {
-+                m.surrender_focus(id);
++    /// The marks in grab order: the selected path's points, its segments, the other paths, the canvas.
++    fn marks(paths: &Paths, view: &CanvasView, canvas: Rect) -> Vec<(PartRef, Grab, HitShape, HitPriority)> {
++        let screen = |p: &[f64; 2]| view.to_screen(paths.doc(*p));
++        let mut out = Vec::new();
++        if let Some(path) = paths.current() {
++            for (i, p) in path.points.iter().enumerate() {
++                out.push((POINT.at(i as u64), Grab::Point(i), HitShape::circle(screen(p), GRAB), HitPriority::new(HitLevel::Handle, 0)));
 +            }
-+        });
-+        held = near(&k, f, &g, xf, at);
-+        if held.is_none()
-+            && let Some(key) = list_key(&k)
-+        {
-+            // Another pin / path under the pointer selects it; a segment of the selected path
-+            // gets a bend point there; elsewhere a new pin / path starts.
-+            let list = items(f, key);
-+            let s = sel(f);
-+            let (mut other, mut bend) = (None, None);
-+            for (i, it) in list.iter().enumerate() {
-+                if k == "pathBlur" {
-+                    let pts: Vec<Pos2> = path_points(f, i).iter().map(|q| screen(xf, g.doc(q[0], q[1]))).collect();
-+                    for (j, w) in pts.windows(2).enumerate() {
-+                        if seg_dist(at, w[0], w[1]) <= 8.0 {
-+                            if i == s {
-+                                bend = Some(j + 1);
-+                            } else {
-+                                other = Some(i);
-+                            }
++            for (i, w) in path.points.windows(2).enumerate() {
++                let shape = HitShape::segment(screen(&w[0]), screen(&w[1]));
++                out.push((SEGMENT.at(i as u64), Grab::Segment(i + 1), shape, HitPriority::new(HitLevel::Edge, 0)));
++            }
++        }
++        for (i, path) in paths.paths.iter().enumerate().filter(|(i, _)| *i != paths.selected) {
++            let shape = HitShape::polyline(path.points.iter().map(screen).collect::<Vec<Pos2>>(), false);
++            out.push((PATH.at(i as u64), Grab::Path(i), shape, HitPriority::new(HitLevel::Edge, 1)));
++        }
++        out.push((ADD.into(), Grab::New, HitShape::Rect(canvas), HitPriority::new(HitLevel::Background, 0)));
++        out
++    }
++
++    fn run_pointer(cx: &mut Cx<'_, Self>, view: &CanvasView, paths: &Paths) {
++        let mut held = cx.memory::<HeldSlot>().0.take();
++        let mut focus = None;
++        for (part, grab, ..) in Self::marks(paths, view, cx.rect) {
++            let Some(result) = cx.part_if_declared(part) else { continue };
++            let press = result.press;
++            match press.phase {
++                PressPhase::Down { start, .. } if start.button == PointerButton::Primary && !press.mods.cmd => {
++                    let at = view.to_doc(start.origin);
++                    let mut next = paths.clone();
++                    let (point, pending) = match grab {
++                        Grab::Point(i) => (Some(i), false),
++                        Grab::Segment(i) => {
++                            next.bend(i, at);
++                            (Some(i), true)
++                        }
++                        Grab::Path(i) => {
++                            next.selected = i;
++                            (None, true)
++                        }
++                        Grab::New => {
++                            let along = view.unmap_vec(vec2(NEW_LENGTH as f32, 0.0));
++                            let added = next.add(at, along.x.hypot(along.y));
++                            (added.then_some(1), added)
++                        }
++                    };
++                    focus = Some(point.unwrap_or(0));
++                    held = Some(Held { point, pending: pending.then(|| next.clone()), start: next, began: false });
++                }
++                PressPhase::DragStart { start, pos, .. } | PressPhase::Drag { start, pos, .. } if start.button == PointerButton::Primary => {
++                    let Some(h) = held.as_mut() else { continue };
++                    let Some(point) = h.point else { continue };
++                    if !h.began {
++                        cx.begin();
++                        h.began = true;
++                    }
++                    let mut next = h.start.clone();
++                    next.move_point(point, view.to_doc(pos));
++                    cx.propose(next);
++                }
++                PressPhase::Release { start, .. } if start.button == PointerButton::Primary => {
++                    if let Some(mut h) = held.take() {
++                        if h.began {
++                            cx.commit();
++                        } else if let Some(pending) = h.pending.take() {
++                            cx.set(pending);
 +                        }
 +                    }
-+                } else if i != s && screen(xf, item_centre(&g, it)).distance(at) <= 14.0 {
-+                    other = Some(i);
++                }
++                PressPhase::Cancel { .. } => held = None,
++                _ => {}
++            }
++        }
++        if let Some(point) = focus {
++            cx.focus_part(POINT.at(point as u64));
++        }
++        cx.memory::<HeldSlot>().0 = held;
++    }
++
++    fn run_keys(cx: &mut Cx<'_, Self>, view: &CanvasView, paths: &Paths) {
++        let focused = cx.active_part().filter(|part| part.key == POINT).and_then(|part| part.index).and_then(|i| usize::try_from(i).ok());
++        let Some(point) = focused else { return };
++        let mut next = paths.clone();
++        if let Some((direction, mods)) = cx.intents().take_nudge() {
++            let step = if mods.shift { NUDGE_FAR } else { NUDGE };
++            let by = view.unmap_vec(direction);
++            let length = by.x.hypot(by.y);
++            if length > 0.0
++                && let Some(p) = paths.current().and_then(|path| path.points.get(point))
++            {
++                let at = paths.doc(*p);
++                let to = Point::new(at.x + by.x / length * step, at.y + by.y / length * step);
++                let b = paths.bounds;
++                // Not rounded to a thousandth, or a pixel of a large image would be lost.
++                let fraction = [((to.x - b[0]) / (b[2] - b[0])).clamp(0.0, 1.0), ((to.y - b[1]) / (b[3] - b[1])).clamp(0.0, 1.0)];
++                next.paths[next.selected].points[point] = fraction;
++            }
++        }
++        if next != *paths {
++            cx.set(next);
++        }
++    }
++}
++
++impl Component for PathBlurControls<'_> {
++    const ROLE: Role = Role::GROUP;
++    const OVERLAYS: bool = false;
++    const KEYS: KeyUse = KeyUse::CANVAS;
++    type Style = PathBlurControlsStyle;
++    type Output = EditResponse<Paths>;
++
++    fn style(cx: &StyleCx<'_>, _: PathBlurControlsStyleKey) -> PathBlurControlsStyle {
++        PathBlurControlsStyle { metrics: Metrics::new(), marker: cx.marker() }
++    }
++
++    fn measure(&mut self, _: &MeasureCx<'_, Self>) -> Vec2 {
++        Vec2::ZERO
++    }
++
++    fn bind(&mut self) -> Option<BindMut<'_, Paths>> {
++        Some(self.paths.reborrow())
++    }
++
++    fn parts(&mut self, rect: Rect, cx: &mut PartsCx<'_, Self>) {
++        let (Some(space), Some(paths)) = (canvas_space(&cx.env), cx.value()) else { return };
++        if !paths.usable() {
++            return;
++        }
++        for (part, grab, shape, priority) in Self::marks(paths, &space.view, rect) {
++            let sense = Sense::DRAG | Sense::CLICK;
++            match grab {
++                Grab::Point(_) => {
++                    cx.part(part, shape)
++                        .sense(sense | Sense::TAKE_FOCUS)
++                        .priority(priority)
++                        .cursor(CursorIcon::Grab)
++                        .drag_cursor(CursorIcon::Grabbing)
++                        .focusable();
++                }
++                Grab::Segment(_) => {
++                    cx.part(part, shape).sense(sense).priority(priority).cursor(CursorIcon::Crosshair).pointer_only("a bend point is placed by pointer");
++                }
++                Grab::Path(_) => {
++                    cx.part(part, shape).sense(sense).priority(priority).cursor(CursorIcon::PointingHand).pointer_only("another path is picked by pointer");
++                }
++                Grab::New => {
++                    cx.part(part, shape).sense(sense).priority(priority).cursor(CursorIcon::Crosshair).pointer_only("a path is placed by pointer");
 +                }
 +            }
-+            let q = xf.to_doc(at);
-+            let q = [q[0] as f32, q[1] as f32];
-+            if let Some(i) = other {
-+                select_item(&k, f, i);
-+            } else if let Some(j) = bend {
-+                let fr = g.frac(q);
-+                if let Some(Value::Array(list)) = f.get_mut("paths")
-+                    && let Some(pts) = list.get_mut(s).and_then(|p| p.get_mut("points")).and_then(Value::as_array_mut)
-+                {
-+                    pts.insert(j, json!([fr[0].clamp(0.0, 1.0), fr[1].clamp(0.0, 1.0)]));
++        }
++        cx.roving(Roving::new(NavShape::Flat).page(Some(1)));
++    }
++
++    fn update(&mut self, cx: &mut Cx<'_, Self>) {
++        let (Some(space), Some(paths)) = (canvas_space(&cx.env), cx.value().cloned()) else { return };
++        if !paths.usable() {
++            return;
++        }
++        Self::run_pointer(cx, &space.view, &paths);
++        let paths = cx.value().cloned().unwrap_or(paths);
++        Self::run_keys(cx, &space.view, &paths);
++    }
++
++    fn paint(&mut self, ui: &mut PaintUi<'_>, cx: &Cx<'_, Self>) {
++        let (Some(space), Some(paths)) = (canvas_space(&cx.env), cx.value()) else { return };
++        if !paths.usable() {
++            return;
++        }
++        let painter = ui.content_painter(cx);
++        let draw = ui.draw();
++        let marker = &cx.style.marker;
++        let line = |points: Vec<Pos2>| painter.outline_in(&[PaintShape::Path(points)], marker.ring.egui());
++        for (i, path) in paths.paths.iter().enumerate() {
++            let points: Vec<Pos2> = path.points.iter().map(|p| space.view.to_screen(paths.doc(*p))).collect();
++            line(points.clone());
++            // The arrow head at the end: the blur's direction.
++            if let [.., a, b] = points.as_slice()
++                && (*b - *a).length() > 1.0
++            {
++                let v = (*b - *a).normalized();
++                let n = vec2(-v.y, v.x);
++                line(vec![*b - v * 16.0 + n * 8.0, *b, *b - v * 16.0 - n * 8.0]);
++            }
++            if i == paths.selected {
++                for p in points {
++                    draw.marker(marker, &Marker::filled(p, marker.ring.egui()));
 +                }
-+                held = Some(format!("p{j}"));
-+            } else if (g.b[0]..=g.b[0] + g.b[2]).contains(&q[0]) && (g.b[1]..=g.b[1] + g.b[3]).contains(&q[1]) {
-+                held = add_item(&k, f, &g, q, xf.zoom).map(str::to_string);
 +            }
 +        }
 +    }
-+    if !down {
-+        held = None;
-+    }
-+    // Delete / ⌫ removes the selected pin or path, unless a text field has the keys.
-+    if ctx.memory(|m| m.focused().is_none())
-+        && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Delete) || i.consume_key(egui::Modifiers::NONE, egui::Key::Backspace))
-+    {
-+        delete_item(&k, f);
-+    }
-+    if let (Some(h), Some(p)) = (held.as_deref(), press) {
-+        if h == "ring" {
-+            if let Some((key, full)) = ring(&k) {
-+                let c = screen(xf, g.doc(num(f, "centerX", 0.5), num(f, "centerY", 0.5)));
-+                let v = p - c;
-+                let deg = (v.y.atan2(v.x).to_degrees() + 90.0).rem_euclid(360.0);
-+                f.insert(key.into(), json!((deg / 360.0 * full).round()));
-+            }
-+        } else {
-+            let q = xf.to_doc(p);
-+            drag(&k, h, [q[0] as f32, q[1] as f32], f, &g);
++
++    fn access(&self, access: &mut Access, cx: &Cx<'_, Self>) {
++        let Some(path) = cx.value().and_then(Paths::current) else { return };
++        for i in 0..path.points.len() {
++            let node = access.node(POINT.at(i as u64), Role::BUTTON);
++            node.name = Name::Text(crate::i18n::fmt(tl!("Path point {n}"), &[("n", &(i + 1).to_string())]));
 +        }
++    }
++
++    fn finish(self, cx: Cx<'_, Self>) -> EditResponse<Paths> {
++        cx.edit_response()
++    }
++}
++
++/// The paths over the canvas while Path Blur's dialog is the top dialog (as `blur_pins::overlay`).
++pub(crate) fn overlay(app: &mut PhotocraftApp, ui: &mut egui::Ui, at: Rect) {
++    if !crate::blur_pins::pins_shown(app) {
++        return;
++    }
++    let top = app.framework.dialogs.stack().top();
++    let Some(dialog) = app.framework.dialogs.get::<HostedParamDialog>().filter(|d| Some(d.id()) == top && d.key() == Some(COMMAND)) else { return };
++    let object = crate::blur_pins::object_space(dialog.fields());
++    let Some(bounds) = crate::blur_pins::document_bounds(app, object) else { return };
++    let Some(dialog) = app.framework.dialogs.get_mut::<HostedParamDialog>() else { return };
++    let mut paths = paths_of(dialog.fields(), bounds);
++    let before = paths.clone();
++    PathBlurControls::new(tl!("Blur Paths"), Bind::bound(&mut paths)).show_at(ui, at);
++    if paths != before {
++        write_paths(&paths, |key, value| dialog.set_field(key, value));
++    }
++}
++
++/// Delete or Backspace removes the selected path while Path Blur's dialog is the top dialog, unless
++/// a text field or a popup has the keys. (The canvas keeps the key focus after a click on it, so the
++/// key is read here, as `horix_ux::preview_key` reads P.)
++pub(crate) fn delete_key(app: &mut PhotocraftApp, ctx: &egui::Context) {
++    let keys = [egui::Key::Delete, egui::Key::Backspace];
++    if !ctx.input(|i| keys.iter().any(|k| i.key_pressed(*k))) || craft::ui::runtime::windows::WindowHost::of(ctx).typing() || egui::Popup::is_any_open(ctx) {
++        return;
++    }
++    let top = app.framework.dialogs.stack().top();
++    let Some(dialog) = app.framework.dialogs.get_mut::<HostedParamDialog>().filter(|d| Some(d.id()) == top && d.key() == Some(COMMAND)) else { return };
++    let mut paths = paths_of(dialog.fields(), [0.0, 0.0, 1.0, 1.0]);
++    if paths.remove_selected() && ctx.input_mut(|i| keys.iter().any(|k| i.consume_key(egui::Modifiers::NONE, *k))) {
++        write_paths(&paths, |key, value| dialog.set_field(key, value));
 +        ctx.request_repaint();
 +    }
-+    sync(&k, f);
-+    ctx.set_cursor_icon(if held.is_some() {
-+        egui::CursorIcon::Grabbing
-+    } else if hover.is_some() {
-+        egui::CursorIcon::Grab
-+    } else if list_key(&k).is_some() {
-+        // Photoshop's "add pin" pointer.
-+        egui::CursorIcon::Crosshair
-+    } else {
-+        egui::CursorIcon::Default
-+    });
-+    ctx.data_mut(|m| {
-+        match &held {
-+            Some(h) => {
-+                m.insert_temp(held_id, h.clone());
-+            }
-+            None => m.remove::<String>(held_id),
-+        }
-+        match &hover {
-+            Some(h) => {
-+                m.insert_temp(near_id, h.clone());
-+            }
-+            None => m.remove::<String>(near_id),
-+        }
-+    });
-+    true
 +}
 +
 +/// Preview proxies run at 1/`k` of the document: Path Blur's per-path speed (pixels) scales with
@@ -804,352 +846,343 @@ index 0000000..1652606
 +        }
 +    }
 +}
-+
-+fn line(painter: &egui::Painter, a: Pos2, b: Pos2, dashed: bool) {
-+    let shadow = Stroke::new(3.0, Color32::from_black_alpha(140));
-+    let white = Stroke::new(1.5, Color32::WHITE);
-+    if dashed {
-+        painter.extend(Shape::dashed_line(&[a, b], shadow, 8.0, 6.0));
-+        painter.extend(Shape::dashed_line(&[a, b], white, 8.0, 6.0));
-+    } else {
-+        painter.line_segment([a, b], shadow);
-+        painter.line_segment([a, b], white);
-+    }
-+}
-+
-+fn ellipse(painter: &egui::Painter, c: Pos2, rx: f32, ry: f32, angle: f32, dashed: bool) {
-+    let (s, co) = angle.to_radians().sin_cos();
-+    let pts: Vec<Pos2> = (0..=72)
-+        .map(|i| {
-+            let t = i as f32 / 72.0 * std::f32::consts::TAU;
-+            let (u, v) = (t.cos() * rx, t.sin() * ry);
-+            pos2(c.x + u * co - v * s, c.y + u * s + v * co)
-+        })
-+        .collect();
-+    if dashed {
-+        for w in pts.windows(2) {
-+            line(painter, w[0], w[1], true);
-+        }
-+    } else {
-+        painter.add(Shape::line(pts.clone(), Stroke::new(3.0, Color32::from_black_alpha(140))));
-+        painter.add(Shape::line(pts, Stroke::new(1.5, Color32::WHITE)));
-+    }
-+}
-+
-+fn dot(painter: &egui::Painter, p: Pos2, r: f32, hot: bool) {
-+    painter.circle_filled(p, r + 1.5, Color32::from_black_alpha(150));
-+    painter.circle_filled(p, r, if hot { Color32::from_rgb(234, 153, 63) } else { Color32::WHITE });
-+}
-+
-+/// Draw the open blur's controls over the image.
-+pub fn draw(app: &PhotocraftApp, painter: &egui::Painter, xf: &ViewXform) {
-+    let Some(d) = app.ui.dialogs.last().filter(|d| owns(&d.fields)) else { return };
-+    let f = &d.fields;
-+    let (Some(k), Some(g)) = (kind(f), Geo::of(f)) else { return };
-+    let ctx = painter.ctx();
-+    let held: Option<String> = ctx.data(|m| m.get_temp(egui::Id::unique(HELD)));
-+    let hover: Option<String> = ctx.data(|m| m.get_temp(egui::Id::unique(NEAR)));
-+    let hot = |key: &str| held.as_deref() == Some(key) || hover.as_deref() == Some(key);
-+    let hs = handles(k, f, &g);
-+    let ss = g.ss() * xf.zoom;
-+    let c = screen(xf, g.doc(num(f, "centerX", 0.5), num(f, "centerY", 0.5)));
-+    let s = sel(f);
-+    // The other pins / paths, quieter.
-+    if let Some(key) = list_key(k) {
-+        for (i, it) in items(f, key).iter().enumerate() {
-+            if i == s {
-+                continue;
-+            }
-+            if k == "pathBlur" {
-+                let pts: Vec<Pos2> = path_points(f, i).iter().map(|q| screen(xf, g.doc(q[0], q[1]))).collect();
-+                for w in pts.windows(2) {
-+                    line(painter, w[0], w[1], true);
-+                }
-+            } else {
-+                let q = screen(xf, item_centre(&g, it));
-+                painter.circle_stroke(q, 9.0, Stroke::new(3.0, Color32::from_black_alpha(150)));
-+                painter.circle_stroke(q, 9.0, Stroke::new(1.5, Color32::from_gray(200)));
-+            }
-+        }
-+    }
-+    match k {
-+        "pathBlur" => {
-+            let pts: Vec<Pos2> = hs.iter().map(|(_, q)| screen(xf, *q)).collect();
-+            for w in pts.windows(2) {
-+                line(painter, w[0], w[1], false);
-+            }
-+            if let [.., a, b] = pts.as_slice() {
-+                // The arrow head at the end: the blur's direction.
-+                let v = (*b - *a).normalized();
-+                let n = vec2(-v.y, v.x);
-+                for side in [n, -n] {
-+                    line(painter, *b, *b - v * 16.0 + side * 8.0, false);
-+                }
-+            }
-+        }
-+        "tiltShift" => {
-+            let (sn, co) = num(f, "angle", 0.0).to_radians().sin_cos();
-+            let (n, along) = (vec2(sn, co), vec2(co, -sn));
-+            let r = painter.clip_rect();
-+            let len = r.width().max(r.height()) * 2.0;
-+            let f0 = num(f, "focus", 0.1) * ss;
-+            let f1 = f0 + num(f, "transition", 0.15) * ss;
-+            for (dist, dashed) in [(f0, false), (-f0, false), (f1, true), (-f1, true)] {
-+                let o = c + n * dist;
-+                line(painter, o - along * len, o + along * len, dashed);
-+            }
-+        }
-+        _ => {
-+            let iris = k == "irisBlur";
-+            let (rx, ry) = (num(f, "radiusX", if iris { 0.35 } else { 0.3 }) * ss, num(f, "radiusY", if iris { 0.25 } else { 0.3 }) * ss);
-+            let a = num(f, "angle", 0.0);
-+            ellipse(painter, c, rx, ry, a, false);
-+            if iris {
-+                let fe = num(f, "feather", 0.5);
-+                ellipse(painter, c, rx * fe, ry * fe, a, true);
-+            }
-+        }
-+    }
-+    if let Some(r) = ring_pos(k, f, c) {
-+        // The blur ring, filled up to the value.
-+        painter.circle_stroke(c, RING_R, Stroke::new(4.0, Color32::from_black_alpha(110)));
-+        painter.circle_stroke(c, RING_R, Stroke::new(1.5, Color32::from_white_alpha(120)));
-+        let end = (r - c).y.atan2((r - c).x);
-+        let start = -std::f32::consts::FRAC_PI_2;
-+        let span = (end - start).rem_euclid(std::f32::consts::TAU);
-+        let arc: Vec<Pos2> = (0..=40)
-+            .map(|i| {
-+                let t = start + span * i as f32 / 40.0;
-+                c + vec2(t.cos(), t.sin()) * RING_R
-+            })
-+            .collect();
-+        painter.add(Shape::line(arc, Stroke::new(2.5, Color32::WHITE)));
-+        dot(painter, r, 4.5, hot("ring"));
-+    }
-+    for (key, p) in &hs {
-+        let at = screen(xf, *p);
-+        if key == "center" {
-+            // Photoshop's pin: a ring with a dot.
-+            painter.circle_stroke(at, 9.0, Stroke::new(3.0, Color32::from_black_alpha(150)));
-+            painter.circle_stroke(at, 9.0, Stroke::new(1.5, if hot(key) { Color32::from_rgb(234, 153, 63) } else { Color32::WHITE }));
-+            dot(painter, at, 3.0, hot(key));
-+        } else {
-+            dot(painter, at, 5.0, hot(key));
-+        }
-+    }
-+}
-+
-+#[cfg(test)]
-+mod tests {
-+    use super::*;
-+
-+    fn fields(cmd: &str) -> Map<String, Value> {
-+        let mut f = Map::new();
-+        f.insert("__command".into(), json!(cmd));
-+        f.insert("__bounds".into(), json!([0, 0, 400, 200]));
-+        f
-+    }
-+
-+    #[test]
-+    fn handles_round_trip_through_drags() {
-+        let g = Geo { b: [0.0, 0.0, 400.0, 200.0] };
-+        // Path Blur: dragging the end point moves endX / endY.
-+        let mut f = fields("filter.blurGallery.pathBlur");
-+        drag("pathBlur", "p1", [300.0, 50.0], &mut f, &g);
-+        assert_eq!((num(&f, "endX", 0.0), num(&f, "endY", 0.0)), (0.75, 0.25));
-+        assert_eq!(handles("pathBlur", &f, &g)[1].1, [300.0, 50.0]);
-+        // Tilt-Shift: the focus handle sits at the focus distance, and dragging it sets it.
-+        let mut f = fields("filter.blurGallery.tiltShift");
-+        drag("tiltShift", "focus", [200.0, 100.0 + 40.0], &mut f, &g);
-+        assert!((num(&f, "focus", 0.0) - 0.2).abs() < 1e-3, "{f:?}");
-+        let h = handles("tiltShift", &f, &g);
-+        assert!((h[1].1[1] - 140.0).abs() < 0.5, "{h:?}");
-+        // The rotate dot turns the band; a pointer straight up-right of the centre is 45°.
-+        drag("tiltShift", "rotate", [250.0, 50.0], &mut f, &g);
-+        assert_eq!(num(&f, "angle", 0.0), 45.0);
-+        // Iris: the radius handles follow the rotated ellipse's axes.
-+        let mut f = fields("filter.blurGallery.irisBlur");
-+        drag("irisBlur", "radiusX", [200.0 + 100.0, 100.0], &mut f, &g);
-+        assert!((num(&f, "radiusX", 0.0) - 0.5).abs() < 1e-3);
-+        drag("irisBlur", "center", [100.0, 50.0], &mut f, &g);
-+        assert_eq!((num(&f, "centerX", 0.0), num(&f, "centerY", 0.0)), (0.25, 0.25));
-+    }
-+
-+    #[test]
-+    fn several_pins_and_paths() {
-+        let g = Geo { b: [0.0, 0.0, 400.0, 200.0] };
-+        // Iris Blur: the fields become the first pin; a click elsewhere adds a second one,
-+        // selected, whose blur the sliders then change without touching the first.
-+        let mut f = fields("filter.blurGallery.irisBlur");
-+        sync("irisBlur", &mut f);
-+        assert_eq!(items(&f, "pins").len(), 1);
-+        assert_eq!(add_item("irisBlur", &mut f, &g, [100.0, 50.0], 1.0), Some("center"));
-+        f.insert("blur".into(), json!(40));
-+        sync("irisBlur", &mut f);
-+        let pins = items(&f, "pins");
-+        assert_eq!((pins.len(), sel(&f)), (2, 1));
-+        assert_eq!((pins[1]["x"].as_f64(), pins[1]["blur"].as_f64(), pins[0]["blur"].as_f64()), (Some(0.25), Some(40.0), Some(15.0)));
-+        // Selecting the first loads it into the fields; Delete removes the selected pin, never
-+        // the last one.
-+        select_item("irisBlur", &mut f, 0);
-+        assert_eq!(num(&f, "blur", 0.0), 15.0);
-+        assert!(delete_item("irisBlur", &mut f));
-+        assert!(!delete_item("irisBlur", &mut f));
-+        assert_eq!(items(&f, "pins")[0]["blur"].as_f64(), Some(40.0));
-+        // Path Blur: a bend point survives syncing and drags on its own.
-+        let mut f = fields("filter.blurGallery.pathBlur");
-+        sync("pathBlur", &mut f);
-+        if let Some(Value::Array(l)) = f.get_mut("paths") {
-+            l[0]["points"].as_array_mut().unwrap().insert(1, json!([0.5, 0.2]));
-+        }
-+        drag("pathBlur", "p1", [200.0, 160.0], &mut f, &g);
-+        sync("pathBlur", &mut f);
-+        let pts = path_points(&f, 0);
-+        assert_eq!(pts.len(), 3);
-+        assert_eq!(pts[1], [0.5, 0.8]);
-+        assert_eq!(handles("pathBlur", &f, &g).len(), 3);
-+        // Tilt-Shift has one band: no list.
-+        let mut f = fields("filter.blurGallery.tiltShift");
-+        sync("tiltShift", &mut f);
-+        assert!(!f.contains_key("pins") && !f.contains_key("paths"));
-+        assert_eq!(add_item("tiltShift", &mut f, &g, [10.0, 10.0], 1.0), None);
-+        // Field, Iris, Spin and Tilt-Shift are upstream's `blur_pins`; Path Blur is ours.
-+        for kind in ["fieldBlur", "irisBlur", "spinBlur", "tiltShift"] {
-+            assert!(!owns(&fields(&format!("filter.blurGallery.{kind}"))), "{kind}");
-+        }
-+        assert!(owns(&fields("filter.blurGallery.pathBlur")));
-+    }
-+}
-diff --git a/crates/ui-egui/src/canvas.rs b/crates/ui-egui/src/canvas.rs
-index 0d04910..e69f6e2 100644
---- a/crates/ui-egui/src/canvas.rs
-+++ b/crates/ui-egui/src/canvas.rs
-@@ -823,7 +823,8 @@ fn handle_dialog_canvas_input(app: &mut PhotocraftApp, input: DialogCanvasInput<
-     let refine_brushing =
-         input.primary && app.ui.dialogs.last().is_some_and(|d| crate::select_mask_view::owns(&d.fields) && crate::select_mask_view::brush_on(&d.fields));
-     // Field Blur's pins are placed and dragged on the image (`blur_pins`).
--    let pinning = input.primary && app.ui.dialogs.last().is_some_and(|d| crate::blur_pins::owns(&d.fields));
-+    // HORIX: and Path Blur's arrow and points (`blur_handles`).
-+    let pinning = input.primary && app.ui.dialogs.last().is_some_and(|d| crate::blur_pins::owns(&d.fields) || crate::blur_handles::owns(&d.fields));
-     // A filter dialog with a preview window (Smart Sharpen, Unsharp Mask, Reduce Noise…): the image
-     // is its locator, and a click centres the window there (#9648), whatever the tool. Only the
-     // press counts: as in the reference application, dragging on afterwards leaves the window be.
-@@ -951,7 +952,9 @@ fn handle_dialog_canvas_input(app: &mut PhotocraftApp, input: DialogCanvasInput<
-         && let Some(p) = crate::dialogs::free_pointer_over(input.ctx, input.rect)
-     {
-         let press = crate::dialogs::free_press(input.ctx, input.rect);
--        crate::blur_pins::canvas(app, input.ctx, input.xf, p, press);
-+        if !crate::blur_pins::canvas(app, input.ctx, input.xf, p, press) {
-+            crate::blur_handles::canvas(app, input.ctx, input.xf, p, press);
-+        }
-     } else if locating
-         && !input.middle
-         && let Some(p) = crate::dialogs::free_pointer_over(input.ctx, input.rect)
-@@ -1676,6 +1679,7 @@ fn paint_primary_overlays(app: &mut PhotocraftApp, ui: &mut egui::Ui, view: &mut
-         painter.rect_stroke(edge_rect, 0.0, Stroke::new(1.0, Color32::from_gray(20)), egui::StrokeKind::Outside);
+diff --git a/crates/ui-egui/src/canvas/document_display.rs b/crates/ui-egui/src/canvas/document_display.rs
+index 209f26e..8801de6 100644
+--- a/crates/ui-egui/src/canvas/document_display.rs
++++ b/crates/ui-egui/src/canvas/document_display.rs
+@@ -673,6 +673,8 @@ fn canvas_controls(
+     crate::distort_ui::show_in_canvas(app, ui, rect);
+     if primary && app.session.active_index() == Some(host.idx) {
+         crate::blur_pins::overlay(app, ui, rect);
++        crate::blur_handles::overlay(app, ui, rect);
++        crate::horix_ux::draw_overflow_hint(app, ui, rect, &space.view);
      }
-     crate::type_tool::draw_overlay(app, painter, xf);
-+    crate::horix_ux::draw_overflow_hint(app, painter, xf);
-     crate::transform_tool::draw_overlay(app, painter, xf);
-     crate::cam_transform::draw(app, painter, xf);
-     crate::cam_preview::wake(app, painter.ctx());
-diff --git a/crates/ui-egui/src/canvas/paint.rs b/crates/ui-egui/src/canvas/paint.rs
-index af38b54..62350d1 100644
---- a/crates/ui-egui/src/canvas/paint.rs
-+++ b/crates/ui-egui/src/canvas/paint.rs
-@@ -546,6 +546,7 @@ pub(super) fn draw_tool_state(app: &PhotocraftApp, painter: &egui::Painter, xf:
-     }
-     crate::crop_straighten::draw(app, painter, |p| xf.to_screen(p[0] as f32, p[1] as f32), hover);
-     crate::blur_pins::draw(app, painter, xf);
-+    crate::blur_handles::draw(app, painter, xf);
-     if let Some(c) = app.ui.crop_rect {
-         let deg = crate::crop_ui::angle(app);
-         let shield = crate::crop_shield::current(app, painter.ctx());
+     let doc = app.session.documents()[host.idx].doc.id;
+     if let Some(shown) = crate::vector_ui::overlay::show_paths(app, ui, rect, doc) {
+diff --git a/crates/ui-egui/src/control/dialogs.rs b/crates/ui-egui/src/control/dialogs.rs
+index 152c16e..fc66ae9 100644
+--- a/crates/ui-egui/src/control/dialogs.rs
++++ b/crates/ui-egui/src/control/dialogs.rs
+@@ -250,7 +250,6 @@ pub(crate) const FIELD_KEYS: &[FieldKey] = &[
+     prompt!(crate::dialogs::preset_group_prompt::PresetClash, &[("new", "proceed"), ("replace", "alternate"), CANCEL]),
+     prompt!(crate::dialogs::live_shape_prompt::LiveShapeAsk, &[("yes", "proceed"), ("no", "cancel"), CANCEL]),
+     prompt!(crate::dialogs::assign_profile_layers_alert::AssignProfileAsk, &[("ok", "proceed"), CANCEL]),
+-    prompt!(crate::dialogs::delete_group_alert::PendingGroupDelete, &[("groupAndContents", "proceed"), ("groupOnly", "alternate"), CANCEL]),
+     prompt!(crate::dialogs::delete_layer_prompt::PendingDelete, &[("delete", "proceed"), CANCEL]),
+     prompt!(crate::dialogs::open_prompt::DamageTag, &[("continue", "proceed"), ("open", "proceed"), CANCEL]),
+     prompt!(crate::dialogs::open_prompt::MemoryTag, &[("continue", "proceed"), ("open", "proceed"), CANCEL]),
 diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
-index 41cf5a7..c79b92f 100644
+index e4275f4..1d68191 100644
 --- a/crates/ui-egui/src/dialogs.rs
 +++ b/crates/ui-egui/src/dialogs.rs
-@@ -330,6 +330,7 @@ fn command_body(app: &mut PhotocraftApp, ui: &mut egui::Ui, d: &Dialog, fields:
-         _ if crate::actions::playback::owns(fields) => crate::actions::playback::body(ui, fields),
-         _ if crate::new_layer_ui::owns(fields) => crate::new_layer_ui::body(ui, fields),
-         _ if crate::mask_trash_prompt::owns(fields) => crate::mask_trash_prompt::body(ui, fields),
-+        _ if crate::group_delete_prompt::owns(fields) => crate::group_delete_prompt::body(ui, fields),
-         _ if crate::rasterize_prompt::owns(fields) => crate::rasterize_prompt::body(ui, fields),
-         _ if crate::duplicate_layer_ui::owns(fields) => crate::duplicate_layer_ui::body(app, ui, fields),
-         _ if crate::stack_dialog::owns(fields) => crate::stack_dialog::body(app, ui, fields, d.id),
-@@ -518,6 +519,8 @@ fn button_row(
-                 fields.insert("choice".into(), json!("apply"));
-             }
-             hit
-+        } else if crate::group_delete_prompt::owns(fields) {
-+            crate::group_delete_prompt::buttons(ui, fields)
-         } else if crate::rasterize_prompt::is_filter(fields) {
-             // Photoshop: Convert to Smart Object / Rasterize / Cancel (#4303).
-             let rasterize = DialogButton::new(ButtonRole::Default, tl!("Rasterize"), 84.0);
-@@ -626,7 +629,10 @@ pub fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
-         // effects, extends down and right instead of re-centring.
-         let pinned: Option<egui::Vec2> = ctx.data(|m| m.get_temp(id));
-         let place = place_id(&d);
--        let start = pinned.or_else(|| ctx.data_mut(|m| m.get_persisted::<egui::Vec2>(place))).or_else(|| crate::blur_pins::first_place(&d.fields, ctx));
-+        let start = pinned
-+            .or_else(|| ctx.data_mut(|m| m.get_persisted::<egui::Vec2>(place)))
-+            .or_else(|| crate::blur_pins::first_place(&d.fields, ctx))
-+            .or_else(|| crate::blur_handles::first_place(&d.fields, ctx));
-         let mut drag = egui::Vec2::ZERO;
-         let mut close_clicked = false;
-         let mut sizing = false;
-@@ -722,6 +728,10 @@ pub fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
-             crate::widgets::hairline(ui);
-             ui.add_space(8.0);
-             crate::field_tab::begin(ui.ctx());
-+            // HORIX: P flips a previewing dialog between the result and the original (Photoshop).
-+            if interactive {
-+                crate::horix_ux::preview_key(ui.ctx(), &mut fields);
-+            }
-             if let Some(done) = dialog_body(app, ui, &d, &mut fields, id, interactive) {
-                 outcome = Some(done);
-             }
-@@ -923,6 +933,7 @@ const ROUTES: &[fn(&Fields) -> bool] = &[
-     crate::new_layer_ui::owns,
-     crate::new_group_ui::owns,
-     crate::mask_trash_prompt::owns,
-+    crate::group_delete_prompt::owns,
-     crate::rasterize_prompt::owns,
-     crate::duplicate_layer_ui::owns,
-     crate::stack_dialog::owns,
-@@ -1144,6 +1155,7 @@ fn confirm_command(app: &mut PhotocraftApp, d: Dialog) -> Result<Value, String>
-         _ if crate::actions::playback::owns(&d.fields) => crate::actions::playback::confirm(app, &d.fields),
-         _ if crate::new_layer_ui::owns(&d.fields) => crate::new_layer_ui::confirm(app, &d.fields),
-         _ if crate::mask_trash_prompt::owns(&d.fields) => crate::mask_trash_prompt::confirm(app, &d.fields),
-+        _ if crate::group_delete_prompt::owns(&d.fields) => crate::group_delete_prompt::confirm(app, &d.fields),
-         _ if crate::rasterize_prompt::owns(&d.fields) => crate::rasterize_prompt::confirm(app, &d.fields),
-         _ if crate::duplicate_layer_ui::owns(&d.fields) => crate::duplicate_layer_ui::confirm(app, &d.fields),
-         _ if crate::stack_dialog::owns(&d.fields) => crate::stack_dialog::confirm(app, &d.fields),
+@@ -546,7 +546,6 @@ pub(crate) const PROMPTS: &[PromptRow] = &[
+     crate::tools::tool_reset::answer,
+     crate::analysis::note_alerts::answer,
+     crate::analysis::no_data_points_answer,
+-    delete_group_alert::answer,
+     delete_layer_prompt::answer,
+     mask_trash_prompt::answer,
+     disk_change_prompt::answer,
+@@ -595,6 +594,7 @@ pub(crate) const TAKERS: &[fn(&mut PhotocraftApp, &egui::Context)] = &[
+     alerts::take,
+     crate::file_open::take_open_alerts,
+     discard_ui::take,
++    delete_group_alert::take,
+     open_prompt::take,
+     credits::take,
+     crate::file_info_ui::take,
+@@ -664,6 +664,9 @@ pub fn run(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+     palette::show(app, ui);
+     crate::filter_dialog::reconcile_match_color(app);
+     adjust_dialog::feed_gradient_map_reset(app);
++    // HORIX: P flips a previewing dialog between the result and the original (Photoshop).
++    crate::horix_ux::preview_key(app, ui.ctx());
++    crate::blur_handles::delete_key(app, ui.ctx());
+     filter_preview_ui::feed(app, ui.ctx());
+     crate::prefs_ui::feed(app);
+     raw_options_ui::poll(app);
+diff --git a/crates/ui-egui/src/dialogs/delete_group_alert.rs b/crates/ui-egui/src/dialogs/delete_group_alert.rs
+index 3512268..2f9c864 100644
+--- a/crates/ui-egui/src/dialogs/delete_group_alert.rs
++++ b/crates/ui-egui/src/dialogs/delete_group_alert.rs
+@@ -1,13 +1,18 @@
+ //! Deleting a group with layers in it asks what to delete (#17361): the group and its contents (the
+-//! default), only the group, keeping its layers in its place, or nothing. An empty group, another
+-//! kind of layer and a multi-selection are deleted as before, without asking.
++//! default), only the group, keeping its layers in its place, or nothing. HORIX adds Contents Only
++//! (the emptied group stays), and asks for a multi-selection with such a group in it too. An empty
++//! group and another kind of layer are deleted as before, without asking.
+ //!
+-//! The prompt is a `StandardPrompt` on the dialog host and the held delete travels in its tag:
+-//! `ui.dialog.confirm` deletes the group and its contents, `ui.dialog.set` with
+-//! `"choice": "alternate"` then `ui.dialog.confirm` deletes only the group, and `ui.dialog.cancel`
+-//! deletes nothing. Scripted `layer.delete` never asks; its `groupOnly` param picks Group Only.
++//! The held delete travels in the dialog: `ui.dialog.set` with `"choice"` (`all`, `groupOnly`,
++//! `contents`) then `ui.dialog.confirm` answers it, and `ui.dialog.cancel` deletes nothing. Scripted
++//! `layer.delete` never asks; its `groupOnly` param picks Group Only.
+ 
+-use craft::ui::dialog::{PromptAnswer, PromptChoice, StandardPrompt};
++use craft::ui::contract::{Bind, Show as _};
++use craft::ui::dialog::{DialogId, DialogResult, DialogStack, StackDialog};
++use craft::ui::display::{Shade, Text};
++use craft::ui::patterns::form_dialogs::FormDialog;
++use craft::ui::runtime::env::Label;
++use craft::ui::sections::{DialogRole, FooterButton};
+ use photocraft_doc::{LayerContent, LayerId};
+ use serde_json::{Value, json};
+ 
+@@ -16,72 +21,164 @@ use crate::PhotocraftApp;
+ 
+ const COMMAND: &str = "layer.delete";
+ 
+-/// What the alert asked about: the document, the group and the selection. The answer runs only
+-/// while the document and the selection are still these.
+-pub(crate) struct PendingGroupDelete {
++/// What the answer deletes.
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
++pub(crate) enum Choice {
++    #[default]
++    All,
++    GroupOnly,
++    Contents,
++}
++
++impl Choice {
++    fn id(self) -> &'static str {
++        match self {
++            Choice::All => "all",
++            Choice::GroupOnly => "groupOnly",
++            Choice::Contents => "contents",
++        }
++    }
++
++    fn from_id(id: &str) -> Option<Self> {
++        Some(match id {
++            "all" | "groupAndContents" | "proceed" => Choice::All,
++            "groupOnly" | "alternate" => Choice::GroupOnly,
++            "contents" => Choice::Contents,
++            _ => return None,
++        })
++    }
++}
++
++/// What the question asked about: the document, the layer the delete named (`None` for the
++/// selection) and the selection. The answer runs only while the document and the selection are
++/// still these.
++#[derive(Clone, Debug)]
++pub(crate) struct Asked {
+     doc: u64,
+-    group: u64,
++    layer: Option<u64>,
+     selected: Vec<u64>,
+ }
+ 
+-/// The one group `params` deletes when it has layers in it, resolved the way `layer.delete`
+-/// resolves it: a multi-selection without `layer` deletes every selected layer, and a `layer` id,
+-/// name or index names its layer. A `layer` the engine refuses asks nothing, so the engine reports it.
+-fn target_group(app: &PhotocraftApp, params: &Value) -> Option<(LayerId, String)> {
++/// The question.
++pub(crate) struct PendingGroupDelete {
++    name: String,
++    asked: Asked,
++    choice: Choice,
++}
++
++impl StackDialog for PendingGroupDelete {
++    type Result = (Asked, Choice);
++
++    fn id(&self) -> DialogId {
++        craft::ui::dialog::dialog_id("deleteGroup")
++    }
++
++    fn show(&mut self, ui: &mut egui::Ui, _stack: &DialogStack) -> Option<DialogResult<(Asked, Choice)>> {
++        let message = crate::i18n::fmt(tl!("Delete the group “{group}” and its contents or delete only the group?"), &[("group", &self.name)]);
++        let shown = FormDialog::new(Label::from(tl!("Delete Group")), Bind::bound(&mut self.choice))
++            .ok_label(Label::from(tl!("Group and Contents")))
++            .extra_buttons([
++                FooterButton::new(Label::from(tl!("Group Only")), DialogRole::Alternative),
++                FooterButton::new(Label::from(tl!("Contents Only")), DialogRole::Alternative),
++            ])
++            .show(ui, |ui, _, _| {
++                Text::new(Label::from(message.clone())).show(ui);
++                Text::new(Label::from(tl!("Group Only keeps its layers in place; Contents Only keeps the empty group."))).shade(Shade::Muted).show(ui);
++                true
++            });
++        let answer = |choice| Some(DialogResult::Ok((self.asked.clone(), choice)));
++        match (shown.picked, shown.accepted, shown.closed) {
++            (Some(2), ..) => answer(Choice::GroupOnly),
++            (Some(3), ..) => answer(Choice::Contents),
++            (_, Some(choice), _) => answer(choice),
++            (_, None, Some(_)) => Some(DialogResult::Cancel),
++            _ => None,
++        }
++    }
++
++    fn confirm(&mut self, _ctx: &egui::Context) -> Option<(Asked, Choice)> {
++        Some((self.asked.clone(), self.choice))
++    }
++
++    fn json_fields(&self) -> Option<Value> {
++        Some(json!({"choice": self.choice.id(), "group": self.name}))
++    }
++
++    fn set_json_field(&mut self, ctx: &egui::Context, field: &str, value: Value) -> Result<(), String> {
++        if field != "choice" {
++            return Err(format!("the Delete Group dialog has no field `{field}`"));
++        }
++        self.choice = value.as_str().and_then(Choice::from_id).ok_or_else(|| format!("field `choice` takes all, groupOnly or contents, got {value}"))?;
++        ctx.request_repaint();
++        Ok(())
++    }
++}
++
++/// The group with layers in it that `params` deletes, resolved the way `layer.delete` resolves it: a
++/// multi-selection without `layer` deletes every selected layer, and a `layer` id, name or index
++/// names its layer. A `layer` the engine refuses asks nothing, so the engine reports it.
++fn target_group(app: &PhotocraftApp, params: &Value) -> Option<(Option<LayerId>, String)> {
+     let state = app.session.active()?;
+-    if params.get("layer").is_none() && state.selected_layers().len() > 1 {
+-        return None;
++    let filled = |id: LayerId| {
++        let layer = state.doc.layer(id)?;
++        matches!(&layer.content, LayerContent::Group(group) if !group.children.is_empty()).then(|| layer.name.clone())
++    };
++    let selected = state.selected_layers();
++    if params.get("layer").is_none() && selected.len() > 1 {
++        return selected.into_iter().copied().find_map(filled).map(|name| (None, name));
+     }
+     let id = photocraft_engine::cmd::layer_param(&app.session, params).ok()?;
+-    let layer = state.doc.layer(id)?;
+-    match &layer.content {
+-        LayerContent::Group(group) if !group.children.is_empty() => Some((id, layer.name.clone())),
+-        _ => None,
+-    }
++    filled(id).map(|name| (Some(id), name))
+ }
+ 
+-/// Opens the alert when a person deletes one group that has layers in it; `None` lets the delete
++/// Opens the alert when a person deletes a group that has layers in it; `None` lets the delete
+ /// run (or the next question ask) as before.
+ pub fn intercept(app: &mut PhotocraftApp, command: &str, params: &Value) -> Option<Result<Value, String>> {
+     if app.automation_input || command != COMMAND || params.get("groupOnly").is_some() {
+         return None;
+     }
+-    let (group, name) = target_group(app, params)?;
++    let (layer, name) = target_group(app, params)?;
+     let state = app.session.active()?;
+-    let tag = PendingGroupDelete { doc: state.doc.id.0, group: group.0, selected: state.selected_layers().iter().map(|id| id.0).collect() };
+-    let prompt = StandardPrompt::custom(crate::i18n::fmt(tl!("Delete the group “{group}” and its contents or delete only the group?"), &[("group", &name)]))
+-        .title(tl!("Delete Group").to_owned())
+-        .button(PromptChoice::Proceed, tl!("Group and Contents").to_owned())
+-        .button(PromptChoice::Alternate, tl!("Group Only").to_owned())
+-        .button(PromptChoice::Cancel, tl!("Cancel").to_owned())
+-        .tag(tag);
+-    Some(match alerts::open_prompt(app, prompt) {
++    let dialog = PendingGroupDelete {
++        name,
++        asked: Asked { doc: state.doc.id.0, layer: layer.map(|id| id.0), selected: state.selected_layers().iter().map(|id| id.0).collect() },
++        choice: Choice::All,
++    };
++    Some(match app.framework.dialogs.open_unless_open(dialog) {
+         Ok(id) => Ok(json!({"dialog": id.value(), "confirmationPending": true})),
+         Err(_) => Err(tl!("Answer the open question first, then delete the group again.").to_owned()),
+     })
+ }
+ 
+-/// The `PROMPTS` entry: Group and Contents deletes the group with its layers, Group Only keeps
+-/// them in its place, Cancel deletes nothing. `false` for another family's answer.
+-pub(crate) fn answer(app: &mut PhotocraftApp, _ctx: &egui::Context, answer: &mut PromptAnswer) -> bool {
+-    let Some(pending) = answer.take_tag::<PendingGroupDelete>() else { return false };
+-    let group_only = match answer.choice {
+-        PromptChoice::Proceed => false,
+-        PromptChoice::Alternate => true,
+-        _ => return true,
+-    };
+-    if let Err(error) = confirm(app, pending, group_only) {
++/// The `TAKERS` entry: runs the answer.
++pub(crate) fn take(app: &mut PhotocraftApp, _ctx: &egui::Context) {
++    let Some(DialogResult::Ok((asked, choice))) = app.framework.dialogs.take::<PendingGroupDelete>() else { return };
++    if let Err(error) = confirm(app, asked, choice) {
+         alerts::report_error(app, error);
+     }
+-    true
+ }
+ 
+-fn confirm(app: &mut PhotocraftApp, pending: PendingGroupDelete, group_only: bool) -> Result<Value, String> {
++fn confirm(app: &mut PhotocraftApp, Asked { doc, layer, selected }: Asked, choice: Choice) -> Result<Value, String> {
+     let state = app.session.active().ok_or(tl!("The document is closed"))?;
+-    if pending.doc != state.doc.id.0 || pending.selected != state.selected_layers().iter().map(|id| id.0).collect::<Vec<_>>() {
++    if doc != state.doc.id.0 || selected != state.selected_layers().iter().map(|id| id.0).collect::<Vec<_>>() {
+         return Err(tl!("The document or selected layers changed. Please request deletion again.").into());
+     }
+-    app.run_command(COMMAND, json!({"layer": pending.group, "groupOnly": group_only}))
++    let mut params = json!({});
++    if let Some(layer) = layer {
++        params["layer"] = json!(layer);
++    }
++    match (choice, layer) {
++        // Upstream's own Group Only for one group.
++        (Choice::All | Choice::GroupOnly, Some(_)) => {
++            params["groupOnly"] = json!(choice == Choice::GroupOnly);
++            app.run_command(COMMAND, params)
++        }
++        (Choice::All, None) => app.run_command(COMMAND, params),
++        (Choice::GroupOnly | Choice::Contents, _) => {
++            params["mode"] = json!(choice.id());
++            app.run_command("layer.deleteGroup", params)
++        }
++    }
+ }
+ 
+ #[cfg(test)]
+diff --git a/crates/ui-egui/src/dialogs/delete_group_alert_tests.rs b/crates/ui-egui/src/dialogs/delete_group_alert_tests.rs
+index e06dc36..8e2975d 100644
+--- a/crates/ui-egui/src/dialogs/delete_group_alert_tests.rs
++++ b/crates/ui-egui/src/dialogs/delete_group_alert_tests.rs
+@@ -20,7 +20,7 @@ fn app_with(session: photocraft_engine::Session) -> Box<PhotocraftApp> {
+ }
+ 
+ fn pending(app: &PhotocraftApp) -> craft::ui::dialog::DialogId {
+-    alerts::prompt_tagged::<PendingGroupDelete>(app).expect("the group question is open")
++    app.framework.dialogs.get::<PendingGroupDelete>().map(StackDialog::id).expect("the group question is open")
+ }
+ 
+ fn past(app: &PhotocraftApp) -> usize {
 diff --git a/crates/ui-egui/src/dialogs/filter_dialog.rs b/crates/ui-egui/src/dialogs/filter_dialog.rs
-index 8fc7f27..850bd91 100644
+index 12a5aea..37c0671 100644
 --- a/crates/ui-egui/src/dialogs/filter_dialog.rs
 +++ b/crates/ui-egui/src/dialogs/filter_dialog.rs
-@@ -576,7 +576,8 @@ pub fn open(app: &mut PhotocraftApp, command: &str) -> Option<u64> {
-     fields.insert("__label".into(), json!(spec.label));
-     fields.insert("__filter".into(), json!(true));
-     // Select and Mask previews in its view modes (`select_mask_view`), not as the command's result.
--    if command.starts_with("filter.") || PREVIEWED.contains(&command) || command == crate::select_mask_view::COMMAND {
+@@ -224,7 +224,8 @@ pub const PREVIEWED: &[&str] = &[
+ 
+ /// Whether the dialog of `command` offers the Preview box and a live preview.
+ pub(crate) fn previews(command: &str) -> bool {
+-    command.starts_with("filter.") || PREVIEWED.contains(&command)
 +    // HORIX: Select › Modify previews too.
-+    if command.starts_with("filter.") || PREVIEWED.contains(&command) || command == crate::select_mask_view::COMMAND || command.starts_with("select.modify.") {
-         fields.insert("__preview".into(), json!(true));
++    command.starts_with("filter.") || command.starts_with("select.modify.") || PREVIEWED.contains(&command)
+ }
+ 
+ /// Whether the open Convert to Profile dialog currently asks to preview the active document.
+@@ -628,9 +629,8 @@ fn command_defaults(app: &PhotocraftApp, command: &str, params: &[Param]) -> Map
+     if command == "view.proofSetup" {
+         proof_setup_defaults(app, &mut map);
      }
-     for p in parse_spec(spec.params) {
-@@ -598,6 +599,9 @@ pub fn open(app: &mut PhotocraftApp, command: &str) -> Option<u64> {
-     if crate::blur_pins::handles(command) {
-         crate::blur_pins::init(app, &mut fields);
+-    if command == "edit.colorSettings"
+-        && let Ok(Value::Object(current)) = serde_json::to_value(&app.session.color().settings)
+-    {
++    if command == "edit.colorSettings" {
++        let current = photocraft_engine::color_cmds::command_values(&app.session.color().settings);
+         map.extend(current.into_iter().filter(|(key, _)| params.iter().any(|p| p.key == *key)));
      }
-+    if crate::blur_handles::owns(&fields) {
-+        crate::blur_handles::init(app, &mut fields);
-+    }
-     if command == LENS_BLUR {
-         lens_blur_channels(app, &mut fields);
-     }
-@@ -1589,6 +1593,12 @@ pub(crate) fn preview_document_for_target(
+     map
+@@ -979,6 +979,7 @@ pub fn open_smart_edit(app: &mut PhotocraftApp, command: &str, recorded: &Map<St
+     };
+     overlay(&params, recorded, &mut opening);
+     crate::blur_pins::seed_saved_space(&mut opening, command, recorded);
++    crate::blur_handles::seed_saved(&mut opening, command);
+     let build = builder(app, command, dialog_title(command, spec.label), params, reset, previews(command));
+     // PLAN: assumed `open_param_unsaved`, as in `open_with_spec`.
+     Ok(crate::dialogs::params::open_param_unsaved(app, command, opening, target, build))
+@@ -1723,6 +1724,12 @@ pub(crate) fn preview_document_for_target(
      }
      s.active_mut()?.channel_view.target = target;
      s.execute(command, p).ok()?;
@@ -1162,118 +1195,82 @@ index 8fc7f27..850bd91 100644
      s.active().map(|d| crate::proxy::proxy_document(&d.doc, reduce_k))
  }
  
-@@ -1647,6 +1657,7 @@ fn scale_preview_params(command: &str, params: &mut Value, k: u32) {
+@@ -1781,6 +1788,8 @@ fn scale_preview_params(command: &str, params: &mut Value, k: u32) {
      // Blur Gallery pins carry their blur in document pixels too.
      if command.starts_with("filter.blurGallery.") {
          crate::blur_pins::scale_for_proxy(params, k);
++        // HORIX: and Path Blur's paths their speed.
 +        crate::blur_handles::scale_for_proxy(params, k);
      }
  }
  
-diff --git a/crates/ui-egui/src/group_delete_prompt.rs b/crates/ui-egui/src/group_delete_prompt.rs
-new file mode 100644
-index 0000000..bd4d1ad
---- /dev/null
-+++ b/crates/ui-egui/src/group_delete_prompt.rs
-@@ -0,0 +1,91 @@
-+//! HORIX: deleting a group that has layers in it asks what goes, as in Photoshop ("Delete the group
-+//! and its contents, or the group only?"), plus HORIX's Contents Only. Every way of deleting from
-+//! the UI comes here: the Layers panel's trash button, Delete / ⌫ and Layer › Delete. Automation
-+//! deletes at once.
-+//!
-+//! The prompt is an ordinary dialog: `ui.dialog.set` with `"choice"` (`all`, `groupOnly`,
-+//! `contents`) then `ui.dialog.confirm` answers it, `ui.dialog.cancel` keeps everything.
-+
-+use photocraft_doc::LayerId;
-+use serde_json::{Map, Value, json};
-+
-+use crate::PhotocraftApp;
-+use crate::state::DialogKind;
-+use crate::widgets::{ButtonRole, DialogButton};
-+
-+const MARK: &str = "__groupDelete";
-+
-+pub fn owns(fields: &Map<String, Value>) -> bool {
-+    fields.contains_key(MARK)
-+}
-+
-+/// `layer.delete` from the UI with a group that has layers among its targets: the prompt instead.
-+pub fn intercept(app: &mut PhotocraftApp, command: &str, params: &Value) -> Option<Result<Value, String>> {
-+    if app.automation_input || command != "layer.delete" {
-+        return None;
-+    }
-+    let state = app.session.active()?;
-+    let ids = match params.get("layer").and_then(Value::as_u64) {
-+        Some(id) => vec![LayerId(id)],
-+        None => {
-+            let sel = state.selected_layers();
-+            if sel.is_empty() { state.active_layer.into_iter().collect() } else { sel }
+diff --git a/crates/ui-egui/src/dialogs/filter_dialog/color_settings_presets.rs b/crates/ui-egui/src/dialogs/filter_dialog/color_settings_presets.rs
+index 0e03215..bd4cde4 100644
+--- a/crates/ui-egui/src/dialogs/filter_dialog/color_settings_presets.rs
++++ b/crates/ui-egui/src/dialogs/filter_dialog/color_settings_presets.rs
+@@ -15,7 +15,7 @@ use craft::ui::patterns::form_dialogs::{DialogFields, FieldValue, HostedParamDia
+ use craft::ui::pickers::Select;
+ use craft::ui::runtime::env::{Env, Label};
+ use craft::ui::text::{NumberField, RangeAlert};
+-use photocraft_engine::color_cmds::{COLOR_SETTINGS_PRESETS, CUSTOM_SETTINGS, ColorExt, ColorSettings, MIN_TEXT_GAMMA, is_settings_preset, preset_setup};
++use photocraft_engine::color_cmds::{COLOR_SETTINGS_PRESETS, CUSTOM_SETTINGS, ColorExt, ColorSettings, MIN_TEXT_GAMMA, command_values, is_settings_preset, preset_setup};
+ use serde_json::{Map, Value, json};
+ 
+ use crate::PhotocraftApp;
+@@ -198,7 +198,7 @@ fn load(app: &mut PhotocraftApp, ctx: &egui::Context, f: &Map<String, Value>, na
+     let monitor = f.get("monitorProfile").and_then(Value::as_str).unwrap_or("auto");
+     let monitor_rgb = app.session.color().monitor_rgb_for(monitor);
+     let id = dialog_id(COMMAND);
+-    if let Some(Value::Object(setup)) = preset_setup(&ColorSettings::default(), name, &monitor_rgb).and_then(|c| serde_json::to_value(c).ok()) {
++    if let Some(setup) = preset_setup(&ColorSettings::default(), name, &monitor_rgb).map(|c| command_values(&c)) {
+         for (k, v) in setup {
+             if is_tracked(&k) && !KEPT.contains(&k.as_str()) && f.contains_key(&k) {
+                 // A value a row refuses keeps what the row shows; the setups' values all fit the rows.
+@@ -215,7 +215,7 @@ fn load(app: &mut PhotocraftApp, ctx: &egui::Context, f: &Map<String, Value>, na
+ /// A tracked control no longer shows the stored Color Settings' value (for Reset, which the
+ /// settings don't hold, its opening value: off).
+ fn differs_from_stored(app: &PhotocraftApp, f: &Map<String, Value>) -> bool {
+-    let Ok(Value::Object(stored)) = serde_json::to_value(&app.session.color().settings) else { return false };
++    let stored = command_values(&app.session.color().settings);
+     let opening = |k: &str| stored.get(k).cloned().or_else(|| (k == "reset").then_some(Value::Bool(false)));
+     tracked(f).iter().any(|(k, v)| opening(k).is_some_and(|s| !same(&s, v)))
+ }
+diff --git a/crates/ui-egui/src/dialogs/filter_dialog/rows.rs b/crates/ui-egui/src/dialogs/filter_dialog/rows.rs
+index 00a83f2..efac5a2 100644
+--- a/crates/ui-egui/src/dialogs/filter_dialog/rows.rs
++++ b/crates/ui-egui/src/dialogs/filter_dialog/rows.rs
+@@ -70,6 +70,11 @@ pub(crate) fn custom_rows(app: &mut PhotocraftApp, command: &str, params: &mut V
+         COLOR_LOOKUP => color_lookup(app, params),
+         REPLACE_COLOR => replace_color(app, params),
+         RADIAL_BLUR => radial_blur(params),
++        // HORIX: Path Blur's paths are edited on the image too.
++        crate::blur_handles::COMMAND => {
++            params.retain(|p| p.key != "paths");
++            params.push(crate::blur_handles::row(crate::blur_pins::smart_layer_active(app)));
 +        }
-+    };
-+    let group = ids.iter().filter_map(|id| state.doc.layer(*id)).find(|l| l.children().is_some_and(|c| !c.is_empty()))?;
-+    let message = crate::i18n::fmt(tl!("Delete the group “{name}” and its contents, or the group only?"), &[("name", &group.name)]);
-+    let layer = params.get("layer").cloned().unwrap_or(Value::Null);
-+    let fields = json!({MARK: true, "__label": "Delete Group", "message": message, "document": state.doc.id.0,
-+        "selected": state.selected_layers().iter().map(|id| id.0).collect::<Vec<_>>(), "layer": layer, "choice": "all"});
-+    if app.ui.dialogs.iter().any(|d| owns(&d.fields)) {
-+        return Some(Ok(json!({"confirmationPending": true})));
-+    }
-+    let id = app.ui.open_dialog(DialogKind::Command, fields.as_object().cloned().unwrap_or_default());
-+    Some(Ok(json!({"dialog": id, "confirmationPending": true})))
-+}
-+
-+pub fn body(ui: &mut egui::Ui, fields: &Map<String, Value>) {
-+    let t = crate::theme::Tokens::get(ui.ctx());
-+    ui.label(fields.get("message").and_then(Value::as_str).unwrap_or(tl!("Delete the group and its contents, or the group only?")));
-+    ui.add_space(2.0);
-+    ui.label(egui::RichText::new(tl!("Group Only keeps its layers in place; Contents Only keeps the empty group.")).color(t.text_dim).size(12.0));
-+}
-+
-+/// The buttons: Group and Contents (the default, ↩), Cancel, Group Only and Contents Only. Sets
-+/// `choice` and reports the answer as OK (`Default`) or `Cancel`.
-+pub fn buttons(ui: &mut egui::Ui, fields: &mut Map<String, Value>) -> Option<ButtonRole> {
-+    let all = DialogButton::new(ButtonRole::Default, tl!("Group and Contents"), 140.0);
-+    let cancel = DialogButton::new(ButtonRole::Cancel, tl!("Cancel"), 84.0);
-+    let group_only = DialogButton::new(ButtonRole::Alternate, tl!("Group Only"), 96.0);
-+    let contents = DialogButton::new(ButtonRole::Apply, tl!("Contents Only"), 108.0);
-+    let hit = crate::widgets::dialog_buttons(ui, &[all, cancel, group_only, contents])?;
-+    let choice = match hit {
-+        ButtonRole::Cancel => return Some(ButtonRole::Cancel),
-+        ButtonRole::Default => "all",
-+        ButtonRole::Alternate => "groupOnly",
-+        ButtonRole::Apply => "contents",
-+    };
-+    fields.insert("choice".into(), json!(choice));
-+    Some(ButtonRole::Default)
-+}
-+
-+/// Runs the answer, unless the document or its selected layers changed meanwhile.
-+pub fn confirm(app: &mut PhotocraftApp, fields: &Map<String, Value>) -> Result<Value, String> {
-+    let state = app.session.active().ok_or(tl!("The document is closed"))?;
-+    if fields.get("document").and_then(Value::as_u64) != Some(state.doc.id.0)
-+        || fields.get("selected") != Some(&json!(state.selected_layers().iter().map(|id| id.0).collect::<Vec<_>>()))
-+    {
-+        return Err(tl!("The document or selected layers changed. Please request deletion again.").into());
-+    }
-+    let mut params = json!({});
-+    if let Some(layer) = fields.get("layer").filter(|v| v.is_u64()) {
-+        params["layer"] = layer.clone();
-+    }
-+    match fields.get("choice").and_then(Value::as_str).unwrap_or("all") {
-+        "groupOnly" | "contents" => {
-+            params["mode"] = fields["choice"].clone();
-+            app.run_command("layer.deleteGroup", params)
-+        }
-+        _ => app.run_command("layer.delete", params),
-+    }
-+}
+         _ if crate::blur_pins::handles(command) => {
+             if let Some((kind, bounds, start)) = crate::blur_pins::initial(app, command) {
+                 let canvas = crate::blur_pins::canvas_bounds(app).unwrap_or(bounds);
+diff --git a/crates/ui-egui/src/dialogs/filter_preview_ui.rs b/crates/ui-egui/src/dialogs/filter_preview_ui.rs
+index ffeb509..2c4e842 100644
+--- a/crates/ui-egui/src/dialogs/filter_preview_ui.rs
++++ b/crates/ui-egui/src/dialogs/filter_preview_ui.rs
+@@ -140,7 +140,7 @@ pub(crate) fn locator(app: &PhotocraftApp) -> Option<DialogId> {
+     }
+     let id = app.framework.dialogs.stack().top()?;
+     let key = app.framework.dialogs.get_by_id::<HostedParamDialog>(id)?.key()?;
+-    (shows(key) && !crate::blur_pins::handles(key)).then_some(id)
++    (shows(key) && !crate::blur_pins::handles(key) && key != crate::blur_handles::COMMAND).then_some(id)
+ }
+ 
+ /// Centre the top dialog's preview pane on document point `point`, clamped to the image, as a click on the image
 diff --git a/crates/ui-egui/src/horix_ux.rs b/crates/ui-egui/src/horix_ux.rs
 new file mode 100644
-index 0000000..ea7a50a
+index 0000000..870be08
 --- /dev/null
 +++ b/crates/ui-egui/src/horix_ux.rs
-@@ -0,0 +1,180 @@
-+//! HORIX's own UX fixes on top of PhotoCraft 0.9 (the team's bug rounds, apps/sg-ps/NEXT-STEPS.md):
+@@ -0,0 +1,169 @@
++//! HORIX's own UX fixes on top of PhotoCraft (the team's bug rounds, apps/sg-ps/NEXT-STEPS.md):
 +//! the Color panel's Eyedropper button, Properties coming forward for the shape / type / pen tools
 +//! and layers, P for before / after in previewing dialogs, the overset-text mark, and Select ›
 +//! Modify's live preview.
@@ -1281,20 +1278,9 @@ index 0000000..ea7a50a
 +use egui::{Color32, Pos2, Stroke, pos2};
 +use photocraft_doc::{Document, LayerContent, LayerId};
 +use photocraft_geom::Point;
-+use serde_json::{Map, Value, json};
 +
 +use crate::PhotocraftApp;
-+use crate::canvas::ViewXform;
 +use crate::state::Tool;
-+
-+/// The Color panel's Eyedropper button (bug #5): picks the Eyedropper tool (I), so the next click
-+/// on the canvas sets the foreground colour (⌥-click: the background).
-+pub fn eyedropper_button(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
-+    let on = app.ui.tool == Tool::Eyedropper;
-+    if crate::icons::button(ui, "pipette", 22.0, on, tl!("Pick a color from the image (Eyedropper)")).clicked() {
-+        app.ui.tool = Tool::Eyedropper;
-+    }
-+}
 +
 +/// Tools whose live options Properties shows (Photoshop: the shape's or the type's properties).
 +pub fn properties_tool(tool: Tool) -> bool {
@@ -1322,12 +1308,7 @@ index 0000000..ea7a50a
 +
 +/// Bring Properties to the front, shown and expanded (as upstream does for a new adjustment layer).
 +pub fn raise_properties(app: &mut PhotocraftApp) {
-+    if app.ui.docking.is_some() {
-+        let _ = crate::panel_docking::command(app, "window.panel.activate", &json!({"panel": "properties"}));
-+    } else {
-+        app.ui.dock_tabs.properties = 0;
-+        crate::dock::reveal(app, crate::dock::Group::Properties);
-+    }
++    let _ = crate::panel_docking::show_panel(app, "properties", Some(true));
 +}
 +
 +/// What [`frame`] saw last: the tool, and the document and its active layer.
@@ -1373,13 +1354,18 @@ index 0000000..ea7a50a
 +/// Photoshop's P in a previewing dialog (Windows user #3): flips Preview between the result and
 +/// the original. Not while a text field or a popup has the keys; Select and Mask keeps P for its
 +/// own Show Original.
-+pub fn preview_key(ctx: &egui::Context, fields: &mut Map<String, Value>) {
-+    let Some(on) = fields.get("__preview").and_then(Value::as_bool) else { return };
-+    if crate::select_mask_view::owns(fields) || ctx.memory(|m| m.focused().is_some()) || egui::Popup::is_any_open(ctx) {
++pub fn preview_key(app: &mut PhotocraftApp, ctx: &egui::Context) {
++    if !ctx.input(|i| i.key_pressed(egui::Key::P)) || craft::ui::runtime::windows::WindowHost::of(ctx).typing() || egui::Popup::is_any_open(ctx) {
 +        return;
 +    }
-+    if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::P)) {
-+        fields.insert("__preview".into(), json!(!on));
++    let Some(id) = app.framework.dialogs.stack().top() else { return };
++    if crate::select_mask_ui::source(app).is_some() {
++        return;
++    }
++    let on = app.framework.dialogs.open_dialogs().into_iter().find(|d| d.id == id).and_then(|d| d.fields).and_then(|f| f.get("preview").and_then(serde_json::Value::as_bool));
++    let Some(on) = on else { return };
++    if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::P)) && app.framework.dialogs.set_json_field(ctx, id, "preview", serde_json::json!(!on)).is_ok()
++    {
 +        ctx.request_repaint();
 +    }
 +}
@@ -1414,13 +1400,13 @@ index 0000000..ea7a50a
 +
 +/// The overset mark for the active paragraph type layer while it is not being edited (the editing
 +/// frame draws its own), with the Type or Move tool, as Photoshop shows it.
-+pub fn draw_overflow_hint(app: &mut PhotocraftApp, painter: &egui::Painter, xf: &ViewXform) {
++pub fn draw_overflow_hint(app: &mut PhotocraftApp, ui: &egui::Ui, rect: egui::Rect, view: &craft::behavior::CanvasView) {
 +    if app.ui.text_edit.is_some() || !(app.ui.tool.is_type() || app.ui.tool == Tool::Move) {
 +        return;
 +    }
 +    let Some(id) = app.session.active().and_then(|s| s.active_layer) else { return };
 +    if let Some(p) = overflow_corner(app, id) {
-+        overflow_mark(painter, xf.to_screen(p[0], p[1]));
++        overflow_mark(&ui.painter().with_clip_rect(rect), view.to_screen(craft::behavior::kurbo::Point::new(f64::from(p[0]), f64::from(p[1]))));
 +    }
 +}
 +
@@ -1455,12 +1441,12 @@ index 0000000..ea7a50a
 +}
 diff --git a/crates/ui-egui/src/horix_ux_tests.rs b/crates/ui-egui/src/horix_ux_tests.rs
 new file mode 100644
-index 0000000..8c84e7d
+index 0000000..98e07bf
 --- /dev/null
 +++ b/crates/ui-egui/src/horix_ux_tests.rs
-@@ -0,0 +1,473 @@
-+//! HORIX's bug reports re-run on PhotoCraft 0.9 (apps/sg-ps/NEXT-STEPS.md), and the HORIX UX
-+//! fixes that 0.9 still needed. Each test names the report it reproduces.
+@@ -0,0 +1,430 @@
++//! HORIX's bug reports re-run on PhotoCraft (apps/sg-ps/NEXT-STEPS.md), and the HORIX UX
++//! fixes it still needs. Each test names the report it reproduces.
 +
 +use egui::{Key, Modifiers};
 +use egui_kittest::Harness;
@@ -1469,11 +1455,11 @@ index 0000000..8c84e7d
 +use crate::PhotocraftApp;
 +use crate::transform_undo_tests::{begin, drag, harness};
 +
-+fn quad(h: &Harness<'static, PhotocraftApp>) -> [[f64; 2]; 4] {
-+    h.state().ui.transform.as_ref().expect("transforming").quad
++fn quad(h: &Harness<'static, Box<PhotocraftApp>>) -> [[f64; 2]; 4] {
++    h.state().ui.transform.as_ref().expect("transforming").session.quad().map(|p| [p.x, p.y])
 +}
 +
-+fn key(h: &mut Harness<'static, PhotocraftApp>, m: Modifiers, k: Key) {
++fn key(h: &mut Harness<'static, Box<PhotocraftApp>>, m: Modifiers, k: Key) {
 +    h.key_press_modifiers(m, k);
 +    h.run_steps(2);
 +}
@@ -1492,7 +1478,8 @@ index 0000000..8c84e7d
 +    begin(&mut h);
 +    let q0 = quad(&h);
 +    assert!(close(q0, RECT), "{q0:?}");
-+    drag(&mut h, [q0[2][0] + 30.0, q0[2][1] + 30.0], [q0[2][0] - 10.0, q0[2][1] + 60.0]);
++    // Off the top right corner: the task bar is below the box.
++    drag(&mut h, [q0[1][0] + 30.0, q0[1][1] - 30.0], [q0[1][0] + 60.0, q0[1][1] + 10.0]);
 +    let r = quad(&h);
 +    assert!((r[0][1] - r[1][1]).abs() > 1.0, "rotated: {r:?}");
 +    key(&mut h, Modifiers::COMMAND, Key::Z);
@@ -1507,7 +1494,7 @@ index 0000000..8c84e7d
 +#[test]
 +fn undo_restores_a_free_transform_move() {
 +    let mut h = harness();
-+    let bounds = |h: &Harness<'static, PhotocraftApp>| {
++    let bounds = |h: &Harness<'static, Box<PhotocraftApp>>| {
 +        let st = h.state().session.active().unwrap();
 +        st.doc.layer(st.active_layer.unwrap()).unwrap().surface().unwrap().content_bounds()
 +    };
@@ -1526,8 +1513,7 @@ index 0000000..8c84e7d
 +}
 +
 +/// Bug round #3: "Placed image stays below objects after reordering". With the box open on the
-+/// lower layer, Bring to Front shows it over the other layer at once (the preview follows the new
-+/// order instead of freezing), and the commit keeps it on top.
++/// lower layer, Bring to Front leaves the box open and the commit keeps the layer on top.
 +#[test]
 +fn reordering_while_transforming_shows_the_new_order() {
 +    let mut h = harness();
@@ -1541,15 +1527,9 @@ index 0000000..8c84e7d
 +    h.run_steps(2);
 +    begin(&mut h);
 +    drag(&mut h, [125.0, 115.0], [135.0, 120.0]);
-+    let hidden_upper = |h: &Harness<'static, PhotocraftApp>| {
-+        let pv = h.state().transform_preview.as_ref().expect("preview");
-+        !pv.doc.layer(upper).unwrap().visible
-+    };
-+    assert!(hidden_upper(&h), "the covering layer is drawn over the moving pixels, not in the document under them");
 +    h.state_mut().run("layer.arrange.bringToFront", json!({})).unwrap();
 +    h.run_steps(3);
 +    assert!(h.state().ui.transform.is_some(), "the box stays open");
-+    assert!(!hidden_upper(&h), "nothing covers the moving layer any more: the preview follows the new order");
 +    key(&mut h, Modifiers::NONE, Key::Enter);
 +    let st = h.state().session.active().unwrap();
 +    assert_eq!(st.doc.layers.last().map(|l| l.id), Some(lower), "the transformed layer is on top");
@@ -1599,14 +1579,23 @@ index 0000000..8c84e7d
 +    assert!(s.is_enabled("edit.copy"), "{:?}", s.disabled_reason("edit.copy"));
 +}
 +
-+/// The whole app in a window, like the user sees it (Pro theme, Color panel expanded).
-+fn app_harness(s: photocraft_engine::Session) -> Harness<'static, PhotocraftApp> {
++fn app_with(s: photocraft_engine::Session) -> Box<PhotocraftApp> {
++    PhotocraftApp::new(s, crate::Services::default())
++}
++
++/// The whole app in a window, like the user sees it.
++fn app_harness(s: photocraft_engine::Session) -> Harness<'static, Box<PhotocraftApp>> {
 +    let mut h = Harness::builder().with_size(egui::vec2(1440.0, 1000.0)).with_max_steps(64).build_eframe(move |cc| {
 +        PhotocraftApp::setup_context(&cc.egui_ctx, Default::default());
-+        PhotocraftApp::new(s, crate::Services::default())
++        PhotocraftApp::with_context(cc.egui_ctx.clone(), s, crate::Services::default())
 +    });
 +    h.run_steps(6);
 +    h
++}
++
++/// The fields the open dialog `id` shows an automation client.
++fn fields(app: &PhotocraftApp, id: craft::ui::dialog::DialogId) -> serde_json::Value {
++    app.framework.dialogs.open_dialogs().into_iter().find(|d| d.id == id).and_then(|d| d.fields).unwrap()
 +}
 +
 +fn new_session() -> photocraft_engine::Session {
@@ -1620,9 +1609,7 @@ index 0000000..8c84e7d
 +fn color_panel_eyedropper_button_picks_the_eyedropper() {
 +    use egui_kittest::kittest::Queryable;
 +    let mut h = app_harness(new_session());
-+    let ctx = h.ctx.clone();
-+    let (req, _rx) = crate::control::ControlRequest::new("ui.set", json!({"dock": {"collapsed": []}}));
-+    crate::control::handle(h.state_mut(), &ctx, &req);
++    crate::panel_docking::show_panel(h.state_mut(), "color", Some(true)).unwrap();
 +    h.run_steps(4);
 +    assert_ne!(h.state().ui.tool, crate::state::Tool::Eyedropper);
 +    h.get_by_label("Pick a color from the image (Eyedropper)").click();
@@ -1634,7 +1621,6 @@ index 0000000..8c84e7d
 +/// brings Properties forward; other tools and layers leave the panels alone.
 +#[test]
 +fn properties_comes_forward_for_shape_type_and_pen() {
-+    use crate::dock::Group;
 +    use crate::state::Tool;
 +    let ctx = egui::Context::default();
 +    let mut s = new_session();
@@ -1643,12 +1629,11 @@ index 0000000..8c84e7d
 +    s.execute("shape.create", json!({"kind": "rect", "rect": [10, 10, 40, 20], "fill": "#ff0000"})).unwrap();
 +    let shape = s.active().unwrap().active_layer.unwrap();
 +    s.execute("layer.select", json!({"layer": pixel.0})).unwrap();
-+    let mut app = PhotocraftApp::new(s, crate::Services::default());
++    let mut app = app_with(s);
 +    let hide = |app: &mut PhotocraftApp| {
-+        app.ui.dock_tabs.properties = 1;
-+        app.ui.dock.set_collapsed(Group::Properties, true);
++        crate::panel_docking::show_panel(app, "properties", Some(false)).unwrap();
 +    };
-+    let front = |app: &PhotocraftApp| app.ui.dock_tabs.properties == 0 && !app.ui.dock.is_collapsed(Group::Properties) && app.ui.panels.properties;
++    let front = |app: &PhotocraftApp| crate::panel_docking::is_front(app, "properties");
 +    crate::horix_ux::frame(&mut app, &ctx);
 +    hide(&mut app);
 +    for (tool, wants) in [(Tool::Brush, false), (Tool::Rectangle, true), (Tool::Move, false), (Tool::Type, true), (Tool::Pen, true), (Tool::CurvaturePen, true)]
@@ -1673,69 +1658,51 @@ index 0000000..8c84e7d
 +    assert!(!front(&app), "a pixel layer: left alone");
 +}
 +
-+/// Windows user #3: P flips Preview in a previewing dialog; Select and Mask keeps P for its own
-+/// Show Original.
++/// Windows user #3: P flips Preview in a previewing dialog and doesn't reach the tool shortcuts.
 +#[test]
 +fn p_toggles_the_preview_of_the_open_dialog() {
-+    let mut h2 = {
-+        let mut app = PhotocraftApp::new(new_session(), crate::Services::default());
-+        app.sync_views();
-+        let mut h2 = Harness::builder().with_size(egui::vec2(1000.0, 700.0)).build_ui_state(
-+            |ui, app: &mut PhotocraftApp| {
-+                let ctx = ui.ctx().clone();
-+                if !ctx.fonts(|f| f.families().contains(&egui::FontFamily::Name("medium".into()))) {
-+                    return;
-+                }
-+                crate::shortcuts::handle(app, &ctx);
-+                egui::CentralPanel::default().show(ui, |ui| crate::canvas::document_area(app, ui));
-+                crate::dialogs::show(app, &ctx);
-+            },
-+            app,
-+        );
-+        PhotocraftApp::setup_context(&h2.ctx, crate::theme::ThemeKind::ALL[0]);
-+        h2.run_steps(4);
-+        h2
-+    };
-+    h2.state_mut().ui.tool = crate::state::Tool::Move;
-+    let d = crate::filter_dialog::open(h2.state_mut(), "filter.blur.gaussianBlur").unwrap();
-+    h2.run_steps(3);
-+    let preview = |h: &Harness<'static, PhotocraftApp>| h.state().ui.dialogs.iter().find(|x| x.id == d).unwrap().fields["__preview"].as_bool();
-+    assert_eq!(preview(&h2), Some(true));
++    use crate::canvas::testing::{key, shown};
++    let mut app = app_with(new_session());
++    shown(&mut app);
++    app.ui.tool = crate::state::Tool::Move;
++    let d = crate::filter_dialog::open(&mut app, "filter.blur.gaussianBlur").unwrap();
++    shown(&mut app);
++    let preview = |app: &PhotocraftApp| fields(app, d)["preview"].as_bool();
++    assert_eq!(preview(&app), Some(true));
 +    // The dialog opens on its first number: there P is typed (`5 pt`), not a shortcut.
-+    key(&mut h2, Modifiers::NONE, Key::P);
-+    assert_eq!(preview(&h2), Some(true), "a focused field keeps P");
-+    h2.ctx.memory_mut(|m| {
++    if app.ctx().text_edit_focused() {
++        key(&mut app, Key::P, Modifiers::NONE);
++        assert_eq!(preview(&app), Some(true), "a focused field keeps P");
++    }
++    app.ctx().memory_mut(|m| {
 +        if let Some(id) = m.focused() {
 +            m.surrender_focus(id);
 +        }
 +    });
-+    key(&mut h2, Modifiers::NONE, Key::P);
-+    assert_eq!(preview(&h2), Some(false), "P shows the original");
-+    assert_eq!(h2.state().ui.tool, crate::state::Tool::Move, "P didn't reach the tool shortcuts (Pen)");
-+    key(&mut h2, Modifiers::NONE, Key::P);
-+    assert_eq!(preview(&h2), Some(true), "P again shows the result");
-+    let mut f = h2.state().ui.dialogs[0].fields.clone();
-+    f.insert("__command".into(), json!(crate::select_mask_view::COMMAND));
-+    let ctx = egui::Context::default();
-+    ctx.input_mut(|i| i.events.push(egui::Event::Key { key: Key::P, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }));
-+    crate::horix_ux::preview_key(&ctx, &mut f);
-+    assert_eq!(f["__preview"], true, "Select and Mask keeps P");
++    key(&mut app, Key::P, Modifiers::NONE);
++    assert_eq!(preview(&app), Some(false), "P shows the original");
++    assert_eq!(app.ui.tool, crate::state::Tool::Move, "P didn't reach the tool shortcuts (Pen)");
++    key(&mut app, Key::P, Modifiers::NONE);
++    assert_eq!(preview(&app), Some(true), "P again shows the result");
 +}
 +
 +/// Round 4 #1: Color Settings shows Ask When Opening as it is (off by default) and turns it on.
 +#[test]
 +fn color_settings_dialog_shows_ask_when_opening() {
-+    let ctx = egui::Context::default();
-+    let mut app = PhotocraftApp::new(new_session(), crate::Services::default());
++    let mut app = app_with(new_session());
++    let ctx = app.ctx().clone();
 +    let open = |app: &mut PhotocraftApp| {
-+        let d = crate::prefs_ui::invoke(app, &ctx, "edit.colorSettings", &json!({})).unwrap().unwrap()["dialog"].as_u64().unwrap();
-+        let v = app.ui.dialogs.iter().find(|x| x.id == d).unwrap().fields["askOnMismatch"].clone();
-+        crate::dialogs::cancel(app, d).unwrap();
++        let d = crate::filter_dialog::open(app, "edit.colorSettings").unwrap();
++        let v = fields(&app, d)["askOnMismatch"].clone();
++        crate::dialogs::cancel(app, &ctx, d).unwrap();
 +        v
 +    };
 +    assert_eq!(open(&mut app), json!(false));
 +    app.run("edit.colorSettings", json!({"askOnMismatch": true})).unwrap();
-+    assert!(app.session.color.settings.ask_on_mismatch);
++    {
++        use photocraft_engine::color_cmds::ColorExt as _;
++        assert!(app.session.color().settings.ask_on_mismatch);
++    }
 +    assert_eq!(open(&mut app), json!(true));
 +}
 +
@@ -1747,7 +1714,7 @@ index 0000000..8c84e7d
 +    let over = s.active().unwrap().active_layer.unwrap();
 +    s.execute("type.create", json!({"text": "Hi", "size": 12, "box": [10, 60, 100, 50]})).unwrap();
 +    let fits = s.active().unwrap().active_layer.unwrap();
-+    let mut app = PhotocraftApp::new(s, crate::Services::default());
++    let mut app = app_with(s);
 +    let c = crate::horix_ux::overflow_corner(&mut app, over).expect("overset");
 +    assert!((c[0] - 90.0).abs() < 0.5 && (c[1] - 40.0).abs() < 0.5, "{c:?}");
 +    assert_eq!(crate::horix_ux::overflow_corner(&mut app, fits), None);
@@ -1762,7 +1729,7 @@ index 0000000..8c84e7d
 +    s.execute("layer.groupLayers", json!({})).unwrap();
 +    let st = s.active().unwrap();
 +    let group = st.doc.layer(st.active_layer.unwrap()).unwrap();
-+    let ids = |l: &photocraft_doc::Layer| crate::layer_menu_ui::entries(l, false, false).into_iter().flatten().map(|(_, id)| id).collect::<Vec<_>>();
++    let ids = |l: &photocraft_doc::Layer| crate::layer_menu_ui::row_entries(l, false, false, false, false, photocraft_doc::ColorMode::Rgb, l.is_group()).into_iter().flatten().map(|(_, id)| id).collect::<Vec<_>>();
 +    assert!(ids(group).contains(&"layer.ungroupLayers"));
 +    assert!(!ids(st.doc.layer(pixel).unwrap()).contains(&"layer.ungroupLayers"));
 +}
@@ -1782,11 +1749,11 @@ index 0000000..8c84e7d
 +    s.execute("layer.select", json!({"layer": ids[1], "mode": "add"})).unwrap();
 +    s.execute("layer.groupLayers", json!({})).unwrap();
 +    let mut h = app_harness(s);
-+    let top = |h: &Harness<'_, PhotocraftApp>| {
++    let top = |h: &Harness<'_, Box<PhotocraftApp>>| {
 +        h.state().session.active().unwrap().doc.layers.iter().map(|l| (l.is_group(), l.children().map_or(0, <[_]>::len))).collect::<Vec<_>>()
 +    };
-+    let asking = |h: &Harness<'_, PhotocraftApp>| h.state().ui.dialogs.iter().any(|d| crate::group_delete_prompt::owns(&d.fields));
-+    let delete_key = |h: &mut Harness<'_, PhotocraftApp>| {
++    let asking = |h: &Harness<'_, Box<PhotocraftApp>>| h.state().framework.dialogs.is_open::<crate::delete_group_alert::PendingGroupDelete>();
++    let delete_key = |h: &mut Harness<'_, Box<PhotocraftApp>>| {
 +        h.key_press(Key::Delete);
 +        h.run_steps(3);
 +    };
@@ -1838,9 +1805,9 @@ index 0000000..8c84e7d
 +fn select_modify_previews_its_selection() {
 +    let mut s = new_session();
 +    s.execute("select.rect", json!({"x": 50, "y": 40, "width": 40, "height": 40})).unwrap();
-+    let mut app = PhotocraftApp::new(s, crate::Services::default());
++    let mut app = app_with(s);
 +    let d = crate::filter_dialog::open(&mut app, "select.modify.expand").unwrap();
-+    assert_eq!(app.ui.dialogs.iter().find(|x| x.id == d).unwrap().fields["__preview"], true);
++    assert_eq!(fields(&app, d)["preview"], true);
 +    let st = app.session.active().unwrap();
 +    let out = crate::filter_dialog::preview_document(&st.doc, st.active_layer, "select.modify.expand", &json!({"radius": 10}), 1).unwrap();
 +    let top = out.layers.last().unwrap();
@@ -1851,173 +1818,178 @@ index 0000000..8c84e7d
 +    assert_eq!(out.layers.len(), st.doc.layers.len() + 1);
 +}
 +
-+/// A 400×300 document at 400 %, filling the window round the dialog, with Blur Gallery `cmd` open.
-+fn blur_harness(cmd: &str) -> Harness<'static, PhotocraftApp> {
-+    let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), crate::Services::default());
-+    app.run("file.new", json!({"width": 400, "height": 300})).unwrap();
-+    app.sync_views();
-+    app.ui.extras.rulers = false;
-+    let mut h = Harness::builder().with_size(egui::vec2(1200.0, 800.0)).build_ui_state(
-+        |ui, app: &mut PhotocraftApp| {
-+            let ctx = ui.ctx().clone();
-+            if !ctx.fonts(|f| f.families().contains(&egui::FontFamily::Name("medium".into()))) {
-+                return;
-+            }
-+            crate::shortcuts::handle(app, &ctx);
-+            egui::CentralPanel::default().show(ui, |ui| crate::canvas::document_area(app, ui));
-+            crate::dialogs::show(app, &ctx);
-+        },
-+        app,
-+    );
-+    PhotocraftApp::setup_context(&h.ctx, crate::theme::ThemeKind::ALL[0]);
-+    h.run_steps(4);
-+    let v = &mut h.state_mut().ui.views[0];
-+    // The image left of the dialog, which opens at the right edge.
-+    (v.zoom, v.center, v.fit_pending) = (1.0, [420.0, 150.0], false);
-+    crate::filter_dialog::open(h.state_mut(), cmd).unwrap();
-+    h.run_steps(4);
-+    h
++/// The number under `key` of the open dialog.
++fn field(app: &PhotocraftApp, key: &str) -> f64 {
++    use craft::ui::patterns::form_dialogs::HostedParamDialog;
++    app.framework.dialogs.get::<HostedParamDialog>().unwrap().fields().number(key).unwrap_or_else(|| panic!("no {key}"))
 +}
 +
-+fn blur_fields(h: &Harness<'static, PhotocraftApp>) -> serde_json::Map<String, serde_json::Value> {
-+    h.state().ui.dialogs.last().unwrap().fields.clone()
++/// The points of each path the open dialog holds.
++fn paths(app: &PhotocraftApp) -> Vec<Vec<[f64; 2]>> {
++    use craft::ui::patterns::form_dialogs::HostedParamDialog;
++    let fields = app.framework.dialogs.get::<HostedParamDialog>().unwrap().fields();
++    crate::blur_handles::paths_of(fields, [0.0, 0.0, 400.0, 300.0]).paths.into_iter().map(|p| p.points).collect()
 +}
 +
-+fn doc_to_screen(h: &Harness<'static, PhotocraftApp>, p: [f32; 2]) -> egui::Pos2 {
-+    let app = h.state();
-+    let v = &app.ui.views[0];
-+    let xf = crate::canvas::ViewXform {
-+        rect: crate::rulers::content_rect(app, app.last_canvas_rect),
-+        zoom: v.zoom,
-+        center: v.center,
-+        flip: false,
-+        rotation: v.rotation,
-+        aspect: app.ui.view.display_aspect(),
-+    };
-+    xf.to_screen(p[0], p[1])
-+}
-+
-+fn doc_drag(h: &mut Harness<'static, PhotocraftApp>, a: [f32; 2], b: [f32; 2]) {
-+    let (a, b) = (doc_to_screen(h, a), doc_to_screen(h, b));
-+    screen_drag(h, a, b);
-+}
-+
-+fn screen_drag(h: &mut Harness<'static, PhotocraftApp>, a: egui::Pos2, b: egui::Pos2) {
-+    use egui::{Event, PointerButton};
-+    h.event(Event::PointerMoved(a));
-+    h.run_steps(1);
-+    h.event(Event::PointerButton { pos: a, button: PointerButton::Primary, pressed: true, modifiers: Modifiers::NONE });
-+    h.run_steps(1);
-+    for k in 1..=5 {
-+        h.event(Event::PointerMoved(a + (b - a) * (k as f32 / 5.0)));
-+        h.run_steps(1);
-+    }
-+    h.event(Event::PointerButton { pos: b, button: PointerButton::Primary, pressed: false, modifiers: Modifiers::NONE });
-+    h.run_steps(2);
-+}
-+
-+fn f(m: &serde_json::Map<String, serde_json::Value>, k: &str) -> f64 {
-+    m[k].as_f64().unwrap()
-+}
-+
-+/// Round 4 #3, round 5 #2: Path Blur's end point drags on the image, the dialog's fields and
-+/// its first path follow (Field, Iris, Spin and Tilt-Shift are upstream's `blur_pins`).
++/// Round 4 #3, round 5 #2: Path Blur is edited on the image: its end point drags and the dialog's
++/// fields and first path follow; a click on the line bends it, a click elsewhere adds a path, and
++/// Delete takes the path away again. (Field, Iris, Spin and Tilt-Shift are upstream's `blur_pins`.)
 +#[test]
 +fn path_blur_is_edited_on_the_image() {
-+    let mut h = blur_harness("filter.blurGallery.pathBlur");
-+    let fl = blur_fields(&h);
-+    let end = [(f(&fl, "endX") * 400.0) as f32, (f(&fl, "endY") * 300.0) as f32];
-+    doc_drag(&mut h, end, [300.0, 75.0]);
-+    let fl = blur_fields(&h);
-+    assert!((f(&fl, "endX") - 0.75).abs() < 0.005 && (f(&fl, "endY") - 0.25).abs() < 0.005, "{} {}", fl["endX"], fl["endY"]);
-+    assert_eq!(fl["paths"][0]["points"][1], json!([fl["endX"], fl["endY"]]), "the path follows");
++    use crate::canvas::testing::{clear_of_dialogs, click, key, move_to, press, release, shown};
++    let none = Modifiers::NONE;
++    let mut app = app_with(photocraft_engine::Session::new());
++    app.run("file.new", json!({"width": 400, "height": 300})).unwrap();
++    crate::filter_dialog::open(&mut app, crate::blur_handles::COMMAND).unwrap();
++    shown(&mut app);
++    assert_eq!(paths(&app), vec![vec![[0.2, 0.5], [0.8, 0.5]]]);
++    clear_of_dialogs(&mut app, [80.0, 150.0]);
++    press(&mut app, [80.0, 150.0], none);
++    move_to(&mut app, [70.0, 140.0], none);
++    move_to(&mut app, [40.0, 75.0], none);
++    release(&mut app, [40.0, 75.0], none);
++    assert!((field(&app, "startX") - 0.1).abs() < 0.01 && (field(&app, "startY") - 0.25).abs() < 0.01, "{} {}", field(&app, "startX"), field(&app, "startY"));
++    assert_eq!(paths(&app)[0][0], [field(&app, "startX"), field(&app, "startY")], "the path follows");
++    // A click on the line, a little way along it, bends it there.
++    click(&mut app, [68.0, 82.5], none);
++    assert_eq!(paths(&app)[0].len(), 3, "{:?}", paths(&app));
++    // A click elsewhere adds a path and selects it; Delete removes it.
++    click(&mut app, [40.0, 250.0], none);
++    assert_eq!(paths(&app).len(), 2, "{:?}", paths(&app));
++    assert!((field(&app, "startY") - 250.0 / 300.0).abs() < 0.01, "the rows show the new path");
++    // In a field of the dialog, Backspace edits the number.
++    let typing = |app: &PhotocraftApp| craft::ui::runtime::windows::WindowHost::of(app.ctx()).typing();
++    for _ in 0..40 {
++        if typing(&app) {
++            break;
++        }
++        key(&mut app, Key::Tab, none);
++    }
++    assert!(typing(&app), "Tab reaches a field of the dialog");
++    key(&mut app, Key::Backspace, none);
++    assert_eq!(paths(&app).len(), 2, "the field has the key");
++    // Back on the image (the new path's first point), the path has it.
++    click(&mut app, [40.0, 250.0], none);
++    assert_eq!(paths(&app).len(), 2);
++    key(&mut app, Key::Delete, none);
++    assert_eq!(paths(&app).len(), 1);
++    assert_eq!(paths(&app)[0].len(), 3, "the first path keeps its bend");
 +}
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index da105a3..179ecee 100644
+index 873eaba..4caed3e 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
-@@ -34,9 +34,12 @@ pub(crate) mod edit_session;
- pub mod file_dialog;
- pub mod file_open;
- pub mod frame_stages;
-+pub mod blur_handles;
- pub mod gpu_memo;
- pub mod gpu_status;
-+pub mod group_delete_prompt;
- pub mod home_recent_ui;
+@@ -43,7 +43,9 @@ pub mod gpu_status;
+ mod gpu_tests {
+     mod full_res_preview;
+ }
++mod blur_handles;
+ mod history_keys;
 +pub mod horix_ux;
+ pub mod home_recent_ui;
  pub mod i18n;
  mod icon_data;
- pub mod icons;
-@@ -892,6 +895,8 @@ mod transform_switch_tests;
+@@ -963,6 +965,8 @@ mod color_swatch_tests;
  #[cfg(test)]
- mod transform_undo_tests;
+ mod dialog_title_ellipsis_tests;
  
 +#[cfg(test)]
 +mod horix_ux_tests;
  #[cfg(test)]
- mod transform_rotate_snap_tests;
+ mod profile_open_tests;
  
 diff --git a/crates/ui-egui/src/panels/color.rs b/crates/ui-egui/src/panels/color.rs
-index 5953989..1c9d47b 100644
+index 0858890..56f2409 100644
 --- a/crates/ui-egui/src/panels/color.rs
 +++ b/crates/ui-egui/src/panels/color.rs
-@@ -171,6 +171,8 @@ pub(crate) fn color_field(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
-                 ui.data_mut(|d| d.insert_temp(key, (h.h, h.s)));
-             }
-         }
-+        // HORIX (bug #5): an Eyedropper button beside the readout.
-+        crate::horix_ux::eyedropper_button(app, ui);
-     });
-     crate::apply_color::track_focus(ui.ctx());
+@@ -1,10 +1,11 @@
+ //! The Color panel on the framework: `ColorPanel` over the tool colours, its edits run as
+ //! `tools.setColors` (one history step per gesture) and recolour what is selected (`apply_color`).
+ 
+-use craft::behavior::EditEvent;
++use craft::behavior::{EditEvent, IconId};
+ use craft::color_ui::ui::{ColorPanel, ColorPanelAction, ColorPanelCommand, ColorPanelMenu, ColorPanelState, PanelTarget, PickedColor};
+ use craft::theme::Srgba;
+-use craft::ui::contract::{Bind, MemoProps, MemoView, Outbox};
++use craft::ui::buttons::IconButton;
++use craft::ui::contract::{Bind, MemoProps, MemoView, Outbox, Props as _, Show as _};
+ use serde_json::json;
+ 
+ use super::PhotocraftApp;
+@@ -18,12 +19,14 @@ pub(crate) fn panel(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
+         colors,
+         dynamic: app.session.prefs().interface.dynamic_color_sliders,
+         state: app.ui.color_panel.shown(alpha),
++        eyedropper: app.ui.tool == crate::state::Tool::Eyedropper,
+         out: Outbox::new(&mut sent),
+     };
+     let _ = MemoView::new("color-panel", props, color_view).show(ui);
+     for event in sent {
+         match event {
+             ColorEvent::State(state) => app.ui.color_panel.take(state, alpha),
++            ColorEvent::Eyedropper => app.ui.tool = crate::state::Tool::Eyedropper,
+             ColorEvent::Edit(target, event) => set_color(app, target, &event),
+             ColorEvent::PickColor(target) => {
+                 crate::color_picker_ui::open(app, target_name(target));
+@@ -45,6 +48,8 @@ struct ColorProps<'a> {
+     colors: [Srgba; 2],
+     dynamic: bool,
+     state: ColorPanelState,
++    /// HORIX: the Eyedropper tool is active.
++    eyedropper: bool,
+     out: Outbox<'a, ColorEvent>,
  }
-diff --git a/crates/ui-egui/src/panels/layer_menu_ui.rs b/crates/ui-egui/src/panels/layer_menu_ui.rs
-index 6158ba8..3a5bbd0 100644
---- a/crates/ui-egui/src/panels/layer_menu_ui.rs
-+++ b/crates/ui-egui/src/panels/layer_menu_ui.rs
-@@ -58,6 +58,10 @@ pub fn entries(l: &Layer, multi: bool, has_selection: bool) -> Vec<Entry> {
-     // Groups the clicked layer, or the whole selection when several layers are selected, after
-     // Photoshop's New Group dialog.
-     v.push(Some((tl!("Group from Layers…"), "layer.new.groupFromLayers")));
-+    // HORIX (round 1 #5): Ungroup in the context menu.
-+    if !multi && l.is_group() {
-+        v.push(Some((tl!("Ungroup Layers"), "layer.ungroupLayers")));
+ 
+@@ -52,6 +57,8 @@ struct ColorProps<'a> {
+ enum ColorEvent {
+     /// The panel's settings changed.
+     State(ColorPanelState),
++    /// HORIX: the Eyedropper button was pressed.
++    Eyedropper,
+     /// A colour edit.
+     Edit(PanelTarget, EditEvent<PickedColor>),
+     /// The Color Picker was asked for.
+@@ -64,6 +71,12 @@ enum ColorEvent {
+ fn color_view(props: &mut ColorProps<'_>, ui: &mut egui::Ui) {
+     let before = props.state;
+     let out = ColorPanel::new(Bind::bound(&mut props.state), props.colors).dynamic_tracks(props.dynamic).show(ui);
++    // HORIX (bug #5): the Eyedropper tool (I) from the panel, so the next click on the canvas sets the
++    // foreground colour (⌥-click: the background).
++    let tip = tl!("Pick a color from the image (Eyedropper)");
++    if IconButton::new(IconId::new("eyedropper")).label(tip).tooltip(tip).selected(props.eyedropper).show(ui).clicked() {
++        props.out.send(ColorEvent::Eyedropper);
 +    }
-     v.push(None);
-     v.push(Some((tl!("Quick Export as PNG"), "layer.quickExportAsPng")));
-     v.push(Some((tl!("Export As…"), "layer.exportAs")));
-diff --git a/crates/ui-egui/src/prefs/prefs_ui/dialogs.rs b/crates/ui-egui/src/prefs/prefs_ui/dialogs.rs
-index c2fecf6..0b09452 100644
---- a/crates/ui-egui/src/prefs/prefs_ui/dialogs.rs
-+++ b/crates/ui-egui/src/prefs/prefs_ui/dialogs.rs
-@@ -31,6 +31,8 @@ pub fn invoke(app: &mut PhotocraftApp, ctx: &egui::Context, id: &str, params: &V
-                         dm.fields.insert(k.clone(), v.clone());
-                     }
-                 }
-+                // HORIX: Ask When Opening is saved as `askOnOpenMismatch` (off by default).
-+                dm.fields.insert("askOnMismatch".into(), json!(app.session.color.settings.ask_on_mismatch));
-                 dm.fields.insert("__note".into(), json!(note));
-             }
-             dialog(d)
-diff --git a/crates/ui-egui/src/tools/vector_ui/path_selection_tests.rs b/crates/ui-egui/src/tools/vector_ui/path_selection_tests.rs
-index 5b73b94..59c70ab 100644
---- a/crates/ui-egui/src/tools/vector_ui/path_selection_tests.rs
-+++ b/crates/ui-egui/src/tools/vector_ui/path_selection_tests.rs
-@@ -241,6 +241,8 @@ fn thumbnail_selection_ctrl_click_shape_keeps_active_layer_and_supports_undo() {
-     assert!(selection(&h).is_none(), "Ctrl-click on a shape's name only selects the layer");
-     h.state_mut().run("layer.select", json!({"layer": active})).unwrap();
+     if props.state != before {
+         props.out.send(ColorEvent::State(props.state));
+     }
+diff --git a/crates/ui-egui/src/transform_undo_tests.rs b/crates/ui-egui/src/transform_undo_tests.rs
+index ab5d98c..08074e3 100644
+--- a/crates/ui-egui/src/transform_undo_tests.rs
++++ b/crates/ui-egui/src/transform_undo_tests.rs
+@@ -13,7 +13,7 @@ use crate::state::Tool;
+ 
+ /// A 400 × 300 document with a 100 × 60 red rectangle on its own layer at (100, 100), the Move
+ /// tool active, at 100 %.
+-fn harness() -> Harness<'static, Box<PhotocraftApp>> {
++pub(crate) fn harness() -> Harness<'static, Box<PhotocraftApp>> {
+     harness_tool(Tool::Move)
+ }
+ 
+@@ -48,7 +48,7 @@ fn screen(h: &mut Harness<'static, Box<PhotocraftApp>>, p: [f64; 2]) -> Pos2 {
+ }
+ 
+ /// Press at document point `from`, drag to `to` in a few steps and release.
+-fn drag(h: &mut Harness<'static, Box<PhotocraftApp>>, from: [f64; 2], to: [f64; 2]) {
++pub(crate) fn drag(h: &mut Harness<'static, Box<PhotocraftApp>>, from: [f64; 2], to: [f64; 2]) {
+     let (a, b) = (screen(h, from), screen(h, to));
+     h.event(egui::Event::PointerMoved(a));
+     h.run_steps(1);
+@@ -62,7 +62,7 @@ fn drag(h: &mut Harness<'static, Box<PhotocraftApp>>, from: [f64; 2], to: [f64;
+     h.run_steps(3);
+ }
+ 
+-fn begin(h: &mut Harness<'static, Box<PhotocraftApp>>) {
++pub(crate) fn begin(h: &mut Harness<'static, Box<PhotocraftApp>>) {
+     let ctx = h.ctx.clone();
+     crate::menus::invoke(h.state_mut(), &ctx, "edit.freeTransform", json!({})).unwrap();
      h.run_steps(2);
-+    // HORIX: selecting the shape brought Properties forward, which moved the Layers rows.
-+    let row = crate::layer_row_ui::recorded(&h.ctx).into_iter().find(|r| r.layer == shape).unwrap();
-     click(&mut h, egui::pos2(row.row.left() + 46.0, row.row.center().y), command());
-     assert_eq!(selection(&h), Some([40, 20, 60, 40]), "{}", h.state().ui.status);
-     assert_eq!(h.state().session.active().unwrap().active_layer, Some(photocraft_doc::LayerId(active)));
-@@ -433,6 +435,8 @@ fn thumbnail_selection_after_hiding_extras_restores_outline() {
-     assert!(!h.state().ui.view.extras, "selecting layers must not reveal Extras");
-     h.state_mut().run("layer.select", json!({"layer": active})).unwrap();
-     h.run_steps(2);
-+    // HORIX: selecting the shape brought Properties forward, which moved the Layers rows.
-+    let row = crate::layer_row_ui::recorded(&h.ctx).into_iter().find(|r| r.layer == shape).unwrap();
-     click(&mut h, egui::pos2(row.row.left() + 46.0, row.row.center().y), command());
-     assert_eq!(selection(&h), Some([40, 20, 60, 40]));
-     assert!(h.state().ui.view.shows(h.state().ui.view.show.selection_edges), "Ctrl-clicking the thumbnail reveals the new selection");

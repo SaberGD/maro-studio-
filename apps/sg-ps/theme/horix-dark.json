@@ -1,0 +1,53 @@
+{
+  "schema": "craft-design-theme",
+  "schema_version": 1,
+  "id": "horix.dark",
+  "name": "HORIX",
+  "version": 1,
+  "variants": "dark",
+  "contrast_intent": "standard",
+  "seeds": {
+    "accent": "#ea993f",
+    "neutral": "#1a1a1c",
+    "status": {
+      "bad": "#f06060",
+      "good": "#85dc6a",
+      "info": "#ea993f",
+      "warn": "#f0be5a"
+    }
+  },
+  "shape": {
+    "button_radius": 4.0
+  },
+  "dark": {
+    "accent.border": "#ea993f78",
+    "accent.soft": "#ea993f2e",
+    "accent.solid": "#ea993f",
+    "accent.strong": "#f3efe8",
+    "accent.text": "#f6c894",
+    "caption.close_hover": "#d63c32",
+    "caption.close_text": "#ffffff",
+    "data.scope": "#0e0e0f",
+    "line.border": "#28282c",
+    "line.control_edge": "#343439",
+    "line.divider": "#26262a",
+    "overlay.cursor": "#ffffff",
+    "state.hover": "#2c2c30",
+    "state.pressed": "#38383e",
+    "state.selected": "#2c2c30",
+    "status.bad.fg": "#f06060",
+    "status.warn.fg": "#f0be5a",
+    "surface.background": "#111112",
+    "surface.canvas": "#0e0e0f",
+    "surface.canvas_pattern": "#2e2e32",
+    "surface.chrome": "#141415",
+    "surface.panel": "#1a1a1c",
+    "surface.shadow": "#0000008c",
+    "surface.sunken": "#232326",
+    "text.faint": "#8e8e96",
+    "text.muted": "#a8a8b0",
+    "text.normal": "#f3efe8",
+    "text.on_accent": "#141314",
+    "text.on_strong": "#141314"
+  }
+}

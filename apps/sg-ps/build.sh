@@ -2,8 +2,8 @@
 # Build HORIX (rebranded PhotoCraft Web) and package it for Hostinger.
 #
 # Usage: apps/sg-ps/build.sh [photocraft-source.tar.gz]
-#   default source: archive/photocraft/photocraft-source-0.23.1.tar.gz
-# Needs: Rust >= 1.95, `rustup target add wasm32-unknown-unknown`, `cargo install trunk --locked`, zip.
+#   default source: archive/photocraft/photocraft-source-0.24.6.tar.gz
+# Needs: Rust >= 1.95, `rustup target add wasm32-unknown-unknown`, `cargo install trunk --locked`, zip, git (craft-fonts).
 # Output: deploy/sg-ps/sg-ps-<version>-hostinger.zip, with three folders:
 #   horix/      the editor, deployed at the root of https://horix.live/
 #   downloads/  the desktop download page, deployed at the root of https://horix.si/
@@ -13,7 +13,7 @@ PYTHON="$(command -v python3)"
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
-SRC_TGZ="${1:-$REPO/archive/photocraft/photocraft-source-0.23.1.tar.gz}"
+SRC_TGZ="${1:-$REPO/archive/photocraft/photocraft-source-0.24.6.tar.gz}"
 WORK="${SGPS_WORK:-$REPO/.sgps-build}"
 OUT="$REPO/deploy/sg-ps"
 
@@ -70,6 +70,13 @@ cp "$HERE/assets/horix-favicon.svg" "$DL/horix-favicon.svg"
 mkdir -p "$DL/fonts" "$APP/fonts"
 cp "$HERE"/assets/fonts/*.woff2 "$DL/fonts/"
 cp "$HERE"/assets/fonts/*.woff2 "$APP/fonts/"
+# Noto Sans Arabic for the Arabic interface: the editor reads fonts/manifest.txt and fetches the
+# face when the interface or a text layer needs it. Without it the browser draws each letter on
+# its own, unjoined (it has no system fonts to give the editor).
+CRAFT_FONTS_DIR="${CRAFT_FONTS_DIR:-$("$HERE/../horix-common/craft-fonts.sh" "$WORK/src" "$WORK")}"
+grep 'NotoSansArabic\.ttf' "$CRAFT_FONTS_DIR/fonts/manifest.txt" > "$APP/fonts/manifest.txt"
+mkdir -p "$APP/fonts/noto-sans-arabic"
+cp "$CRAFT_FONTS_DIR/fonts/noto-sans-arabic/NotoSansArabic.ttf" "$APP/fonts/noto-sans-arabic/"
 cp "$HERE/hosting/waitlist.php" "$DL/waitlist.php"
 # The old address: everything moves permanently to the new domains.
 cp -R "$HERE/hosting/redirect" "$WORK/site/redirect"
@@ -86,6 +93,8 @@ cp "$WORK/src/LICENSE-MIT" "$APP/LICENSE.txt"
   cat "$HERE/assets/fonts/OFL-BarlowCondensed.txt"
   printf '\n==== OFL-Cairo.txt (download page) ====\n\n'
   cat "$HERE/assets/fonts/OFL-Cairo.txt"
+  printf '\n==== OFL-NotoSansArabic.txt (fonts/noto-sans-arabic) ====\n\n'
+  cat "$CRAFT_FONTS_DIR/fonts/noto-sans-arabic/OFL.txt"
   printf '\n==== MobileSAM (models/) ====\n\n'
   printf 'MobileSAM, Copyright the MobileSAM authors (github.com/ChaoningZhang/MobileSAM). ONNX export by\nhuggingface.co/Acly/MobileSAM (MIT). Mask decoder from Segment Anything, Copyright Meta Platforms, Inc.\nRuns in the browser with Microsoft onnxruntime-web (MIT), loaded from cdn.jsdelivr.net.\n\n'
   cat "$HERE/ai/LICENSE-MobileSAM.txt"
