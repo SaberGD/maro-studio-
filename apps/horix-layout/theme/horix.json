@@ -1,0 +1,48 @@
+{
+  "schema": "craft-design-theme",
+  "schema_version": 1,
+  "id": "horix.layout",
+  "name": "HORIX",
+  "version": 1,
+  "author": "Saber Group",
+  "variants": "dark",
+  "contrast_intent": "standard",
+  "seeds": {
+    "accent": "$AMBER",
+    "neutral": "$card",
+    "status": {
+      "bad": "#f06060",
+      "good": "#85dc6a",
+      "info": "$AMBER",
+      "warn": "#f0be5a"
+    }
+  },
+  "shape": null,
+  "dark": {
+    "accent.fill": "$RED",
+    "accent.indicator": "$AMBER",
+    "accent.soft": "$canvas",
+    "accent.text": "$accent_text",
+    "caption.close_hover": "$RED",
+    "caption.close_text": "#ffffff",
+    "line.border": "$border",
+    "line.control_edge": "$field_border",
+    "line.divider": "$edge",
+    "line.focus": "$AMBER",
+    "line.mark": "#7a7a82",
+    "state.hover": "$hover",
+    "state.pressed": "$canvas",
+    "state.selected": "$pressed",
+    "surface.background": "$dock",
+    "surface.canvas": "$canvas",
+    "surface.chrome": "$chrome",
+    "surface.control": "$field",
+    "surface.panel": "$card",
+    "surface.sunken": "$field",
+    "text.disabled": "$text_faint",
+    "text.faint": "$text_dim",
+    "text.muted": "$icon",
+    "text.normal": "#e6e3de",
+    "text.on_accent_indicator": "#141314"
+  }
+}

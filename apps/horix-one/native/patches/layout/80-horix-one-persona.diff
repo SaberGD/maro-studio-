@@ -1,5 +1,5 @@
 diff --git a/apps/designcraft/Cargo.toml b/apps/designcraft/Cargo.toml
-index 359e004..47566ac 100644
+index cfbff70..10bcf13 100644
 --- a/apps/designcraft/Cargo.toml
 +++ b/apps/designcraft/Cargo.toml
 @@ -10,6 +10,18 @@ default-run = "designcraft"
@@ -19,10 +19,10 @@ index 359e004..47566ac 100644
 +path = "src/main.rs"
 +
  [dependencies]
+ craft-nightly = { workspace = true }
  designcraft-engine = { workspace = true }
- designcraft-ui-egui = { workspace = true }
 diff --git a/apps/designcraft/src/main.rs b/apps/designcraft/src/main.rs
-index 4d48adf..673dd02 100644
+index ccfe8d9..9c25dd9 100644
 --- a/apps/designcraft/src/main.rs
 +++ b/apps/designcraft/src/main.rs
 @@ -11,6 +11,8 @@
@@ -34,8 +34,8 @@ index 4d48adf..673dd02 100644
  #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
  
  #[cfg(target_os = "macos")]
-@@ -62,6 +64,86 @@ struct App {
-     unclean_notice_shown: bool,
+@@ -63,6 +65,106 @@ struct App {
+     opener_failures: OpenerFailures,
  }
  
 +/// HORIX One: Horix Layout as the Layout persona of HORIX's window. HORIX's start-up made the
@@ -44,20 +44,32 @@ index 4d48adf..673dd02 100644
 +/// standalone app). The menus stay inside the window.
 +pub struct Persona {
 +    app: DesignApp,
++    /// Reveals that failed on their own thread, for the status line.
++    opener_failures: OpenerFailures,
 +}
 +
-+pub fn horix_one_persona(custom_titlebar: bool) -> Persona {
++/// Called while HORIX creates its app, before the context's first pass: the Craft framework, which draws the
++/// interface since DesignCraft 0.23, refuses to install inside one. HORIX keeps the window borderless
++/// (`window_frame`), so this app's own service for it stays unset.
++pub fn horix_one_persona(cc: &eframe::CreationContext<'_>, custom_titlebar: bool) -> Persona {
 +    let mut session = Session::new();
 +    session.recovery_dir = profile::recovery_dir();
 +    let recovered = session.execute("file.recovery.open", &serde_json::json!({})).ok();
-+    let mut app = DesignApp::new(session, services());
++    let opener_failures = OpenerFailures::default();
++    let mut app = DesignApp::new(session, services(&cc.egui_ctx, &opener_failures));
++    // The window's frame first: the framework's title bar follows it.
++    app.integrated_titlebar = false;
++    app.custom_titlebar = custom_titlebar;
++    app.install_native_framework(&cc.egui_ctx, cc);
 +    load_prefs(&mut app);
++    // The theme the HORIX apps share, as the standalone app opens it.
++    if !no_prefs() {
++        app.appearance = designcraft_ui_egui::appearance::Appearance::open(&cc.egui_ctx);
++    }
 +    if let Some(n) = recovered.as_ref().and_then(|r| r["opened"].as_array()).map(Vec::len).filter(|n| *n > 0) {
 +        app.status(format!("Recovered {n} unsaved document{} from the last session.", if n == 1 { "" } else { "s" }));
 +    }
-+    app.integrated_titlebar = false;
-+    app.custom_titlebar = custom_titlebar;
-+    Persona { app }
++    Persona { app, opener_failures }
 +}
 +
 +impl Persona {
@@ -101,6 +113,14 @@ index 4d48adf..673dd02 100644
 +        self.app.raw_input_hook(ctx, raw);
 +    }
 +    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
++        if ui.ctx().current_pass_index() == 0 {
++            let failed = std::mem::take(&mut *self.opener_failures.lock().unwrap_or_else(std::sync::PoisonError::into_inner));
++            for line in failed {
++                self.app.status(line);
++            }
++        }
++        #[cfg(target_os = "macos")]
++        self.app.set_input_source(selected_input_source());
 +        self.app.ui(ui);
 +        #[cfg(target_os = "macos")]
 +        if self.app.take_ime_discard() {
@@ -122,11 +142,11 @@ index 4d48adf..673dd02 100644
      fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
          self.startup.enter();
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index 7b6eee3..90592d3 100644
+index 0e53b4f..2b78f35 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
-@@ -177,6 +177,14 @@ impl DesignApp {
-         }
+@@ -264,6 +264,14 @@ impl DesignApp {
+         self.session.refresh_outlines();
      }
  
 +    /// HORIX One: its window shows another persona's interface too, with that persona's fonts and

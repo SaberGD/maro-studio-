@@ -1,5 +1,5 @@
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 1386844..2353ce0 100644
+index d7899b9..1fa108a 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -17,6 +17,7 @@ pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
@@ -9,56 +9,50 @@ index 1386844..2353ce0 100644
 +pub mod horix_chords;
  pub mod horix_home;
  pub mod about;
- pub mod canvas;
-diff --git a/crates/ui-egui/src/panels/color_panel_tests.rs b/crates/ui-egui/src/panels/color_panel_tests.rs
-index 1532161..a7d2094 100644
---- a/crates/ui-egui/src/panels/color_panel_tests.rs
-+++ b/crates/ui-egui/src/panels/color_panel_tests.rs
-@@ -64,7 +64,8 @@ fn a_typed_tint_is_kept_while_typing_and_applied_on_enter_or_leaving_the_field()
-     h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
-     h.event(egui::Event::Text("150".into()));
-     h.run_steps(3);
--    let away = egui::pos2(300.0, 310.0);
-+    // In the panel's left margin: HORIX Colour Chords fill the space under the panel.
-+    let away = egui::pos2(2.0, 310.0);
-     h.hover_at(away);
-     h.drag_at(away);
-     h.drop_at(away);
+ #[cfg(not(target_arch = "wasm32"))]
 diff --git a/crates/ui-egui/src/panels/swatches.rs b/crates/ui-egui/src/panels/swatches.rs
-index 265b457..779250d 100644
+index 9030a62..43721d6 100644
 --- a/crates/ui-egui/src/panels/swatches.rs
 +++ b/crates/ui-egui/src/panels/swatches.rs
-@@ -743,6 +743,33 @@ pub fn color_panel(app: &mut DesignApp, ui: &mut egui::Ui) {
+@@ -1542,6 +1542,41 @@ mod framework {
+         if Button::new(tr(&lang, "Add to Swatches").to_owned()).id_salt("add-to-swatches").enabled(unnamed).show(ui).clicked() {
              let _ = app.run("swatch.addToSwatches", json!({"swatch": name, "target": target}));
          }
-     });
-+    horix_chords(app, ui, c.to_rgb(), target, text, &doc);
-+}
-+
-+/// HORIX Colour Chords (Affinity's, crate::horix_chords) under the Color panel, from the colour
-+/// shown: a click on a colour applies it as the ramp does, Add to Swatches makes the chord's colours
-+/// swatches in a colour group of their own.
-+fn horix_chords(app: &mut DesignApp, ui: &mut egui::Ui, base: [f32; 3], target: &str, text: bool, doc: &designcraft_doc::Document) {
-+    ui.add_space(10.0);
-+    ui.separator();
-+    match crate::horix_chords::section(ui, "layout", base, true) {
-+        Some(crate::horix_chords::ChordAction::Use(c)) => {
-+            let _ = app.run("object.color", json!({"color": {"model": "rgb", "r": c[0], "g": c[1], "b": c[2]}, "target": target, "text": text}));
-+        }
-+        Some(crate::horix_chords::ChordAction::AddToSwatches { group, colors }) => {
-+            let names: Vec<String> = colors
-+                .iter()
-+                .filter_map(|c| app.run("swatch.create", json!({"color": crate::horix_chords::hex(*c)})).ok())
-+                .filter_map(|r| r["name"].as_str().map(str::to_string))
-+                .collect();
-+            let taken = |n: &str| doc.color_groups.iter().any(|g| g.name == n);
-+            let name = (1..).map(|i| if i == 1 { group.clone() } else { format!("{group} {i}") }).find(|n| !taken(n)).unwrap_or(group);
-+            if !names.is_empty() {
-+                let _ = app.run("swatch.newColorGroup", json!({"name": name, "swatches": names}));
-+            }
-+        }
-+        None => {}
++        horix_chords(app, ui, c.to_rgb(), target, text, &doc);
 +    }
- }
++
++    /// HORIX Colour Chords (Affinity's, crate::horix_chords) under the Color panel, from the colour shown: a click on a
++    /// colour applies it as the spectrum does, Add to Swatches makes the chord's colours swatches in a colour group of
++    /// their own.
++    fn horix_chords(app: &mut DesignApp, ui: &mut Ui, base: [f32; 3], target: &str, text: bool, doc: &designcraft_doc::Document) {
++        ui.add_space(10.0);
++        ui.separator();
++        let action = crate::horix_chords::section(ui, "layout", base, true);
++        // The panel takes the height it measured, a little less than plain egui rows end up with: room for the last one.
++        ui.add_space(14.0);
++        // A run that only measures the panel applies nothing.
++        if ui.is_sizing_pass() || craft_ui_widgets::runtime::measure::active(ui.ctx()) {
++            return;
++        }
++        match action {
++            Some(crate::horix_chords::ChordAction::Use(c)) => {
++                let color = json!({"model": "rgb", "r": c[0], "g": c[1], "b": c[2]});
++                let _ = app.run("object.color", json!({"color": color, "target": target, "text": text}));
++            }
++            Some(crate::horix_chords::ChordAction::AddToSwatches { group, colors }) => {
++                let names: Vec<String> = colors
++                    .iter()
++                    .filter_map(|c| app.run("swatch.create", json!({"color": crate::horix_chords::hex(*c)})).ok())
++                    .filter_map(|r| r["name"].as_str().map(str::to_string))
++                    .collect();
++                let taken = |n: &str| doc.color_groups.iter().any(|g| g.name == n);
++                let name = (1..).map(|i| if i == 1 { group.clone() } else { format!("{group} {i}") }).find(|n| !taken(n)).unwrap_or(group);
++                if !names.is_empty() {
++                    let _ = app.run("swatch.newColorGroup", json!({"name": name, "swatches": names}));
++                }
++            }
++            None => {}
++        }
+     }
  
- /// The Color Picker's fields for `color` (`None`: black): its values in its own model, so OK
+     /// Under the channels, the spectrum or the colour wheel, as chosen on the row above them (kept in the preferences);
