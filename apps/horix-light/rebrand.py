@@ -203,6 +203,25 @@ def name_leftovers(root: Path) -> None:
     ])
 
 
+def whats_new(root: Path) -> None:
+    """Help › What's New without the sections on what Horix Light leaves out (see agents, updates)."""
+    path = root / "docs/whats-new.md"
+    text = path.read_text(encoding="utf-8")
+    for title in ("### AI agents in the open window\n", "### Skip the update check at startup\n"):
+        head, found, rest = text.partition(title)
+        if not found or "\n### " not in rest:
+            hx.fail(f"docs/whats-new.md: section not found: {title.strip()}")
+        text = head + rest[rest.index("\n### ") + 1:]
+    path.write_text(text, encoding="utf-8")
+
+
+def map_agent(root: Path) -> None:
+    """The map tile servers' User-Agent names the app and where to find it (OSMF policy): ours."""
+    hx.edit(root, "crates/engine/src/map/source.rs", [
+        ("(+https://github.com/storytold/lightcraft)", f"(+{hx.DOWNLOADS_PAGE})"),
+    ])
+
+
 def main() -> None:
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -214,6 +233,8 @@ def main() -> None:
     web(root)
     updates(root)
     agents(root)
+    whats_new(root)
+    map_agent(root)
     hx.exe_version(root, "apps/lightcraft/build.rs")
     dropped = drop_branded_translations_json(root)
     name_leftovers(root)
