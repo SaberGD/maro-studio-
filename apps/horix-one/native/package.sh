@@ -114,7 +114,7 @@ PYEOF
   macos)
     export MACOSX_DEPLOYMENT_TARGET=11.0
     "$REPO/apps/horix-common/pinned-rust.sh" "$PIXEL" aarch64-apple-darwin x86_64-apple-darwin
-    (cd "$PIXEL" && cargo build --release --locked -p photocraft --target aarch64-apple-darwin --target x86_64-apple-darwin)
+    "$REPO/apps/horix-common/mac-build.sh" "$PIXEL" photocraft
     for t in aarch64 x86_64; do fonts_inside "$TARGET_DIR/$t-apple-darwin/release/photocraft"; done
     BUNDLE="$WORK/pkg/$NAME.app"
     mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources" "$BUNDLE/Contents/Frameworks"

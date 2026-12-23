@@ -81,7 +81,7 @@ PYEOF
   macos)
     export MACOSX_DEPLOYMENT_TARGET=11.0
     "$REPO/apps/horix-common/pinned-rust.sh" "$WORK/src" aarch64-apple-darwin x86_64-apple-darwin
-    (cd "$WORK/src" && cargo build --release --locked -p "$UP" --target aarch64-apple-darwin --target x86_64-apple-darwin)
+    "$HERE/mac-build.sh" "$WORK/src" "$UP"
     for t in aarch64 x86_64; do fonts_inside "$TARGET_DIR/$t-apple-darwin/release/$UP"; done
     BUNDLE="$WORK/pkg/$NAME.app"
     mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources"

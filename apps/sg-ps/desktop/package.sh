@@ -127,7 +127,7 @@ PYEOF
   macos)
     export MACOSX_DEPLOYMENT_TARGET=11.0
     "$HERE/../../horix-common/pinned-rust.sh" "$WORK/src" aarch64-apple-darwin x86_64-apple-darwin
-    (cd "$WORK/src" && cargo build --release --locked -p photocraft --target aarch64-apple-darwin --target x86_64-apple-darwin)
+    "$HERE/../../horix-common/mac-build.sh" "$WORK/src" photocraft
     APP="$WORK/pkg/HORIX.app"
     mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
     lipo -create -output "$APP/Contents/MacOS/HORIX" \
