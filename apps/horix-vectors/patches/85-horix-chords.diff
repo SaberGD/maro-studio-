@@ -1,44 +1,140 @@
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index f076197..425c440 100644
+index be1eb1a..3066509 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
-@@ -26,6 +26,7 @@ pub mod addons;
- pub mod background;
+@@ -56,6 +56,7 @@ pub mod graphics;
+ pub mod hang_beacon;
  /// HORIX Home (shared by the HORIX family) and Horix Vectors' use of it.
  pub mod horix_app_home;
 +pub mod horix_chords;
  pub mod horix_home;
- mod brand;
- pub mod canvas;
+ pub mod i18n;
+ pub mod icon_data;
+diff --git a/crates/ui-egui/src/dock/inputs.rs b/crates/ui-egui/src/dock/inputs.rs
+index ea7578a..2493b81 100644
+--- a/crates/ui-egui/src/dock/inputs.rs
++++ b/crates/ui-egui/src/dock/inputs.rs
+@@ -118,6 +118,7 @@ pub(super) fn panel(app: &VectorcraftApp, ctx: &Context, id: &str) -> u64 {
+                 session.previews_stop(),
+                 session.tool_mesh_points().cloned(),
+                 text_context(app, ctx),
++                panels::color::chords_state(ctx),
+             ),
+         ),
+         "colorThemes" => {
 diff --git a/crates/ui-egui/src/panels/color.rs b/crates/ui-egui/src/panels/color.rs
-index e58ca56..723f6c3 100644
+index 6e1eb0a..7c2edf5 100644
 --- a/crates/ui-egui/src/panels/color.rs
 +++ b/crates/ui-egui/src/panels/color.rs
-@@ -763,6 +763,27 @@ pub fn show(app: &mut VectorcraftApp, ui: &mut Ui) {
-         set_pstate(ui.ctx(), "color-comps", Some((key, comps2)));
-         choose(app, &tgt, c, phase, false);
-     }
-+    horix_chords(app, ui, &tgt, color);
+@@ -768,6 +768,111 @@ fn well_color(paint: &Paint) -> Srgba {
+ /// Draw numeric paint controls and run what they report, in the Color panel.
+ pub fn show(app: &mut VectorcraftApp, ui: &mut Ui) {
+     show_in(app, ui, Place::Panel);
++    horix_chords(app, ui);
 +}
 +
 +/// HORIX Colour Chords (Affinity's, crate::horix_chords) under the panel, from the active colour: a
 +/// click on a colour applies it as the panel does (and, as any colour the panel chooses, makes it
 +/// the Color Guide's base), Add to Swatches saves the chord as a swatch group of the document (one
-+/// undo step).
-+fn horix_chords(app: &mut VectorcraftApp, ui: &mut Ui, tgt: &Target, color: Option<Color>) {
-+    let Some(base) = color else { return };
-+    ui.add_space(10.0);
-+    ui.separator();
-+    match crate::horix_chords::section(ui, "vectors", base.to_rgb(), app.session.active().is_some()) {
-+        Some(crate::horix_chords::ChordAction::Use(c)) => choose(app, tgt, Color::rgb(c[0], c[1], c[2]), Live::Released, false),
++/// undo step). The panel's inputs (dock/inputs.rs) include the chord chosen, or it would keep its
++/// last picture.
++fn horix_chords(app: &mut VectorcraftApp, ui: &mut Ui) {
++    let tgt = target(app, ui);
++    let Some(base) = tgt.color() else { return };
++    // The panel measures its contents in runs of their own before it shows them. Those only take the section's room:
++    // its widgets have the same ids in each run, and its open menu would show once for each.
++    let ctx = ui.ctx().clone();
++    let folded = chords_state(&ctx).is_some_and(|((_, folded), _)| folded);
++    let room = egui::Id::unique(("horix-chords-room", CHORDS_ID, folded));
++    if ui.is_sizing_pass() || craft::ui::runtime::measure::active(&ctx) {
++        let height = ctx.data(|d| d.get_temp(room)).unwrap_or(if folded { 44.0 } else { 134.0 });
++        ui.allocate_space(egui::vec2(ui.available_width().clamp(60.0, 200.0), height));
++        return;
++    }
++    let top = ui.cursor().top();
++    let (enabled, swatches) = (super::paint_controls_enabled(app), app.session.active().is_some());
++    let visuals = chords_visuals(&app.session.prefs);
++    let section = |ui: &mut Ui| {
++        *ui.visuals_mut() = visuals;
++        ui.add_space(10.0);
++        ui.separator();
++        crate::horix_chords::section(ui, CHORDS_ID, base.to_rgb(), swatches)
++    };
++    let action = ui.add_enabled_ui(enabled, section).inner;
++    // The room for the next measuring runs: another one than they took lays the panel out again.
++    let height = ui.min_rect().bottom() - top;
++    if ctx.data(|d| d.get_temp::<f32>(room)).is_none_or(|h| (h - height).abs() > 0.5) {
++        ctx.data_mut(|d| {
++            d.insert_temp(room, height);
++            let laid_out = d.get_temp::<u64>(egui::Id::unique(CHORDS_ROOM)).unwrap_or_default();
++            d.insert_temp(egui::Id::unique(CHORDS_ROOM), laid_out + 1);
++        });
++        ctx.request_repaint();
++    }
++    match action {
++        Some(crate::horix_chords::ChordAction::Use(c)) => choose(app, &tgt, Color::rgb(c[0], c[1], c[2]), Live::Released, false),
 +        Some(crate::horix_chords::ChordAction::AddToSwatches { group, colors }) => {
 +            let colors: Vec<String> = colors.into_iter().map(crate::horix_chords::hex).collect();
 +            if let Err(e) = app.run("swatch.newGroup", json!({"name": group, "colors": colors})) {
-+                app.ui.status = e.to_string();
++                app.status(e);
 +            }
 +        }
 +        None => {}
 +    }
++}
++
++/// egui's own look in the interface's theme: the section is drawn with egui's widgets, whose style the
++/// framework leaves alone (egui's default, light or dark as the system is).
++fn chords_visuals(prefs: &vectorcraft_engine::Prefs) -> egui::Visuals {
++    use craft::theme::{Appearance, Contrast, Mode, ModeChoice, Size, TextSize, builtins, resolve};
++    use craft::ui::style::rgba_color;
++    let (id, mode, _) = crate::theme::root_theme(prefs);
++    let light = matches!(mode, ModeChoice::Light);
++    let mut v = if light { egui::Visuals::light() } else { egui::Visuals::dark() };
++    let horix = crate::theme::horix_theme(&id);
++    let Some(theme) = horix.as_deref().or_else(|| builtins().iter().find(|t| t.id == id)) else { return v };
++    let appearance = Appearance {
++        mode: if light { Mode::Light } else { Mode::Dark },
++        contrast: if prefs.ui_contrast == "high" { Contrast::High } else { Contrast::Standard },
++        size: Size::default(),
++        text_size: TextSize::default(),
++        reduced_motion: false,
++    };
++    let c = resolve(theme, appearance, None).tokens.color;
++    let (normal, edge) = (rgba_color(c.text.normal), rgba_color(c.line.control_edge));
++    v.weak_text_color = Some(rgba_color(c.text.faint));
++    v.window_fill = rgba_color(c.surface.panel);
++    v.panel_fill = v.window_fill;
++    v.window_stroke.color = edge;
++    v.selection.bg_fill = rgba_color(c.state.selected);
++    v.selection.stroke.color = normal;
++    let w = &mut v.widgets;
++    for (look, fill) in [
++        (&mut w.noninteractive, c.surface.panel),
++        (&mut w.inactive, c.surface.control),
++        (&mut w.hovered, c.state.hover),
++        (&mut w.active, c.state.pressed),
++        (&mut w.open, c.state.pressed),
++    ] {
++        (look.bg_fill, look.weak_bg_fill) = (rgba_color(fill), rgba_color(fill));
++        (look.fg_stroke.color, look.bg_stroke.color) = (normal, edge);
++    }
++    v
++}
++
++/// The section's id in [`crate::horix_chords`].
++const CHORDS_ID: &str = "vectors";
++
++/// Counts the changes of the section's height.
++const CHORDS_ROOM: &str = "horix-chords-room-changes";
++
++/// What the section shows beside the colour: the chord chosen and whether it is folded, as
++/// [`crate::horix_chords::section`] keeps them, and how often its height changed.
++pub(crate) fn chords_state(ctx: &egui::Context) -> Option<((usize, bool), u64)> {
++    ctx.data_mut(|d| {
++        let state = d.get_persisted(egui::Id::new(("horix-chords", CHORDS_ID)))?;
++        Some((state, d.get_temp(egui::Id::unique(CHORDS_ROOM)).unwrap_or_default()))
++    })
  }
  
- pub fn menu(app: &mut VectorcraftApp, ui: &mut Ui) {
+ /// [`show`] in a pop-up, with the pop-ups' own Hide Options and Show Recent Colors.
