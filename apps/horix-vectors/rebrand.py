@@ -256,7 +256,7 @@ opt-level = 3
 
 def web_profile(root: Path) -> None:
     """Build the wasm of the app and of its plug-in worker with [`WEB_PROFILE`]."""
-    hx.edit(root, "Cargo.toml", [("[patch.crates-io]\n", WEB_PROFILE + "\n[patch.crates-io]\n")])
+    hx.edit(root, "Cargo.toml", [("[profile.release]\n", WEB_PROFILE + "\n[profile.release]\n")])
     hx.edit(root, WEB, [
         ('data-bin="vectorcraft-web" data-wasm-opt', 'data-bin="vectorcraft-web" data-cargo-profile="web-release" data-wasm-opt'),
         ('data-type="worker" data-loader-shim data-wasm-opt',
