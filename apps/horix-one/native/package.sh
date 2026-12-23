@@ -86,6 +86,10 @@ case "$OS" in
     export HORIX_PORTABLE=1
     # The exe reports this version, which HORIX Launcher checks after unpacking.
     export HORIX_VERSION="$VERSION"
+    # Three apps' interfaces compile side by side here: with one codegen unit each and ThinLTO they
+    # need more than the hosted Windows machine's 16 GB (rustc: "out of memory").
+    export CARGO_PROFILE_RELEASE_LTO="${CARGO_PROFILE_RELEASE_LTO:-false}"
+    export CARGO_PROFILE_RELEASE_CODEGEN_UNITS="${CARGO_PROFILE_RELEASE_CODEGEN_UNITS:-16}"
     (cd "$PIXEL" && cargo build --release --locked -p photocraft --target "$T")
     fonts_inside "$TARGET_DIR/$T/release/photocraft.exe"
     PKG="$WORK/pkg/win"
