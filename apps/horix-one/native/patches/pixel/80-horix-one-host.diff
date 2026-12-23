@@ -65,13 +65,22 @@ index ea4f22b..195bc15 100644
          options,
          Box::new(move |cc| {
              created_in_callback.store(true, std::sync::atomic::Ordering::Relaxed);
-@@ -922,7 +926,8 @@ fn main() -> eframe::Result {
+@@ -732,6 +736,8 @@ fn main() -> eframe::Result {
+             };
+             #[cfg(not(target_os = "linux"))]
+             let session = Session::new();
++            // HORIX One: before Pixel's runtime (`horix_one::Gates`).
++            let gates = horix_one::Gates::new(&cc.egui_ctx);
+             // Before the first pass: the one install of the craft runtime must see every pass from
+             // the first (R71); the app then runs on that context.
+             PhotocraftApp::setup_window(&cc.egui_ctx, Default::default(), decision, services::config_dir().as_deref());
+@@ -922,7 +928,8 @@ fn main() -> eframe::Result {
              if let Some(ControlNotice { title, lines }) = control_warning {
                  photocraft_ui_egui::notices::post(&mut app, title, lines, craft::theme::variant::Tone::Neutral, None);
              }
 -            Ok(app)
 +            // HORIX One: this window shows Horix Vectors and Horix Layout too, as personas.
-+            Ok(Box::new(horix_one::One::new(cc, app, integrated_frame, !files.is_empty())))
++            Ok(Box::new(horix_one::One::new(cc, app, integrated_frame, !files.is_empty(), gates)))
          }),
      );
      // This is a controlled return, even for a handled startup error or CPU relaunch. Release
