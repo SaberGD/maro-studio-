@@ -80,9 +80,7 @@ PYEOF
     ;;
   macos)
     export MACOSX_DEPLOYMENT_TARGET=11.0
-    # A source with a rust-toolchain.toml (VectorCraft 0.27) builds with the release it pins, not the
-    # runner's stable: that one needs both Mac targets too.
-    if command -v rustup >/dev/null 2>&1; then (cd "$WORK/src" && rustup target add aarch64-apple-darwin x86_64-apple-darwin); fi
+    "$REPO/apps/horix-common/pinned-rust.sh" "$WORK/src" aarch64-apple-darwin x86_64-apple-darwin
     (cd "$WORK/src" && cargo build --release --locked -p "$UP" --target aarch64-apple-darwin --target x86_64-apple-darwin)
     for t in aarch64 x86_64; do fonts_inside "$TARGET_DIR/$t-apple-darwin/release/$UP"; done
     BUNDLE="$WORK/pkg/$NAME.app"

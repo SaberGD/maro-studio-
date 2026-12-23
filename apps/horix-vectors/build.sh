@@ -32,6 +32,7 @@ for d in $(sed -n 's/^[^#][^|]*|[^|]*| *fonts\/\([^/]*\)\/.*/\1/p' "$WEB_FONTS/f
 done
 export CRAFT_FONTS_DIR="$WEB_FONTS"
 
+"$HERE/../horix-common/pinned-rust.sh" "$WORK/src" wasm32-unknown-unknown
 (cd "$WORK/src/apps/vectorcraft-web" && CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$WORK/target}" trunk build --release)
 
 # The faces the page fetches (Noto Sans Arabic draws the Arabic interface): fonts/<hash>/ and
