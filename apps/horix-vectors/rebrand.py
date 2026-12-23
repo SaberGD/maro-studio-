@@ -238,6 +238,32 @@ def web(root: Path) -> None:
     ])
 
 
+# The browser build's profile. Upstream's release profile (opt-level 3 over 16 units since 0.27) makes a
+# 227 MB wasm, and its wasm-opt step needs more memory than a CI runner has. As HORIX's own `wasm-release`:
+# size first, with the code that draws and works on pixels kept fast.
+WEB_PROFILE = """[profile.web-release]
+inherits = "release"
+opt-level = "s"
+lto = "thin"
+codegen-units = 16
+strip = "debuginfo"
+""" + "".join(f"""
+[profile.web-release.package.{name}]
+opt-level = 3
+""" for name in ("vectorcraft-render", "vectorcraft-effects", "vectorcraft-color", "tiny-skia", "vello_common",
+                 "vello_cpu", "fearless_simd", "kurbo", "linesweeper", "moxcms"))
+
+
+def web_profile(root: Path) -> None:
+    """Build the wasm of the app and of its plug-in worker with [`WEB_PROFILE`]."""
+    hx.edit(root, "Cargo.toml", [("[patch.crates-io]\n", WEB_PROFILE + "\n[patch.crates-io]\n")])
+    hx.edit(root, WEB, [
+        ('data-bin="vectorcraft-web" data-wasm-opt', 'data-bin="vectorcraft-web" data-cargo-profile="web-release" data-wasm-opt'),
+        ('data-type="worker" data-loader-shim data-wasm-opt',
+         'data-type="worker" data-loader-shim data-cargo-profile="web-release" data-wasm-opt'),
+    ])
+
+
 def web_prefs(root: Path) -> None:
     """Preferences in the browser: upstream's web build keeps none, so Brightness (and every other
     preference) went back to the default on the next visit. They now live in localStorage, read at
@@ -359,6 +385,7 @@ def main() -> None:
     links(root)
     theme(root)
     web(root)
+    web_profile(root)
     web_prefs(root)
     updates(root)
     agents(root)
