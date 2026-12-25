@@ -69,6 +69,8 @@ def links(root: Path) -> None:
         ('link(ui, "github", Icon::Code,', 'link(ui, "github", Icon::Chat,'),
         ('link(ui, "reportIssue", Icon::Code,', 'link(ui, "reportIssue", Icon::Chat,'),
     ])
+    # The graphics start-up message (the shared rename does not reach a name right after "\\n").
+    hx.edit(root, "apps/filmcraft/src/graphics.rs", [('"\\n\\nFilmCraft {} ({} {})"', '"\\n\\nHorix Video {} ({} {})"')])
     hx.edit(root, f"{UI}/header.rs", [('        let label = "Discord";\n', '        let label = "Saber Group";\n')])
     hx.edit(root, f"{UI}/panels/keyboard.rs", [
         ('pub const HELP_URL: &str = "https://github.com/storytold/filmcraft/tree/main/docs";', f'pub const HELP_URL: &str = "{hx.DOWNLOADS_PAGE}";'),
