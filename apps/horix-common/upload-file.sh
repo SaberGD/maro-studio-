@@ -11,21 +11,26 @@ USERNAME="${HOSTINGER_USERNAME:-u570689065}"
 : "${HOSTINGER_API_TOKEN:?set HOSTINGER_API_TOKEN (hPanel > Account > API)}"
 [ -f "$FILE" ] || { echo "error: $FILE not found" >&2; exit 1; }
 
-c="$(curl -fsS -X POST -H "Authorization: Bearer $HOSTINGER_API_TOKEN" -H "Content-Type: application/json" \
+# Limit connection setup only so large PATCH transfers can still finish.
+hostinger_request() {
+  curl -fsS --connect-timeout 15 --retry 4 --retry-connrefused "$@"
+}
+
+c="$(hostinger_request -X POST -H "Authorization: Bearer $HOSTINGER_API_TOKEN" -H "Content-Type: application/json" \
   -H "Accept: application/json" "$API/files/upload-urls" -d "{\"username\":\"$USERNAME\",\"domain\":\"$DOMAIN\"}")"
 URL="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["url"])' "$c")"
 AUTH="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["auth_key"])' "$c")"
 REST="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["rest_auth_key"])' "$c")"
 size() { stat -c%s "$1" 2>/dev/null || stat -f%z "$1"; }
 n="$(size "$FILE")"
-curl -fsS -o /dev/null -X POST "${URL%/}/$DEST?override=true" \
+hostinger_request -o /dev/null -X POST "${URL%/}/$DEST?override=true" \
   -H "X-Auth: $AUTH" -H "X-Auth-Rest: $REST" -H "Tus-Resumable: 1.0.0" -H "Upload-Length: $n" -H "Upload-Offset: 0"
 # The bytes in 64 MB PATCH requests: one request the size of a whole download may be refused.
 off=0; part="$(mktemp)"
 trap 'rm -f "$part"' EXIT
 while [ "$off" -lt "$n" ]; do
   dd if="$FILE" of="$part" bs=1048576 skip=$((off / 1048576)) count=64 status=none
-  got="$(curl -fsS -D - -o /dev/null -X PATCH "${URL%/}/$DEST?override=true" \
+  got="$(hostinger_request -D - -o /dev/null -X PATCH "${URL%/}/$DEST?override=true" \
     -H "X-Auth: $AUTH" -H "X-Auth-Rest: $REST" -H "Tus-Resumable: 1.0.0" \
     -H "Content-Type: application/offset+octet-stream" -H "Upload-Offset: $off" \
     --data-binary "@$part" | tr -d '\r' | awk 'tolower($1)=="upload-offset:" {print $2}')"
