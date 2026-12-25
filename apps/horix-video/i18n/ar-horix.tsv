@@ -370,7 +370,7 @@
 	Send exports here with Send to Queue, then start the queue.	أرسل عمليات التصدير إلى هنا بزر "إضافة للقائمة"، ثم ابدأ القائمة.
 	Hardware Encoding	الترميز بالعتاد
 	Use the hardware encoder when available	استخدام مرمّز كارت الشاشة عند توفره
-	0. Export Script text	0. تصدير نص النص السينمائي
+	0. Export Script text	0. تصدير النص السينمائي
 	1. Import Text	1. استيراد نص
 	2. Add clips	2. إضافة المقاطع
 	3. Follow candles	3. متابعة الأشرطة
