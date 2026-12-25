@@ -71,3 +71,14 @@ for key, rgb in colors.items():
     if not n:
         raise ValueError(key)
 theme.write_text(text, encoding='utf8')
+
+# Only edit the built-in composition, never the contents of user projects.
+demo = root / 'crates/engine/src/home/demo.rs'
+replace(demo, 'EffectCraft Intro', 'HORIX Motion Intro')
+replace(demo, 'Built with EffectCraft', 'Saber Group')
+replace(demo, '"EFFECTCRAFT"', '"HORIX MOTION"')
+replace(demo, 'size: 148.0', 'size: 130.0')
+replace(ui/'header.rs', 'tr("Discord")', 'tr("Saber Group")')
+replace(ui/'header.rs', 'Join the ArtCraft community on Discord', 'Saber Group on Facebook')
+for path in (ui/'header.rs', ui/'panels/home.rs'):
+    replace(path, '0x58, 0x65, 0xf2', '0xd6, 0x3c, 0x32')

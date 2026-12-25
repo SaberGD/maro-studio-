@@ -38,7 +38,12 @@ jobs:
           mv target/web/dist ../horix-motion
           cp LICENSE-* NOTICE ATTRIBUTION.md assets/fonts/OFL* ../horix-motion/
           cd ..
-          printf 'AddType application/wasm .wasm\n<IfModule mod_headers.c>\nHeader set Cache-Control "no-cache"\n</IfModule>\n' >horix-motion/.htaccess
+          sudo apt-get update -qq
+          sudo apt-get install -y brotli
+          cp apps/horix-common/htaccess-compressed-wasm horix-motion/.htaccess
+          wasm=horix-motion/effectcraft_web_bg.wasm
+          gzip -9 -c "$wasm" > "$wasm.gz"
+          brotli -q 6 -k "$wasm"
           zip -qr motion.zip horix-motion
       - uses: actions/upload-artifact@v6
         with:
