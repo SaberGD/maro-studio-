@@ -1,0 +1,50 @@
+name: HORIX Motion preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [horix-motion]
+    paths: ['apps/horix-motion/**', '.github/workflows/horix-motion.yml']
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            apps/horix-motion
+            apps/horix-common
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: storytold/effectcraft
+          ref: f34b176a0ced3c852ecc5be9addffcfdbbdc1573
+          path: source
+          persist-credentials: false
+      - run: python3 -I apps/horix-motion/rebrand.py source
+      - name: Build native editor
+        working-directory: source
+        env:
+          CARGO_PROFILE_RELEASE_LTO: "false"
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+          CARGO_PROFILE_RELEASE_OPT_LEVEL: "1"
+          CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+        run: |
+          rustup toolchain install stable --profile minimal
+          cargo +stable build --release --locked -p effectcraft
+      - name: Package preview
+        run: bash apps/horix-motion/package.sh
+      - uses: actions/upload-artifact@v6
+        with:
+          name: HORIX-Motion-${{ runner.os }}-${{ runner.arch }}
+          path: out/
+          if-no-files-found: error

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>HORIX Motion</string>
+<key>CFBundleIdentifier</key><string>com.sabergroup.horixmotion</string>
+<key>CFBundleExecutable</key><string>HorixMotion</string>
+<key>CFBundleIconFile</key><string>Motion.icns</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>0.1.0</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSMicrophoneUsageDescription</key><string>Record audio in HORIX Motion.</string>
+</dict></plist>
