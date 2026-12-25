@@ -28,7 +28,7 @@ replace(ui/'header.rs', '../../../docs/brand/artcraft-mark.png',
         '../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.effectcraft.png')
 replace(app/'src/main.rs','stable_services() && startup_update_check(control_port)', 'false')
 updates = ui/'updates_ui.rs'
-body = updates.read_text()
+body = updates.read_text(encoding='utf8')
 replace(updates, body[body.index('    // A Nightly session'):body.index('\n}',body.index('    // A Nightly session'))],
         '    app.ui.status = "HORIX Motion preview • Saber Group • horix.si".into();')
 replace(app/'build.rs','"effectcraft.exe"', '"HorixMotion.exe"')
@@ -44,7 +44,7 @@ replace(links,'https://discord.gg/artcraft',hx.FACEBOOK)
 replace(links,'https://getartcraft.com/apps/effectcraft',hx.DOWNLOADS_PAGE)
 replace(links,'"https://getartcraft.com"',f'"{hx.SABER_SITE}"')
 replace(links,'https://github.com/storytold/effectcraft','https://github.com/SaberGD/maro-studio-')
-replace(links,links.read_text().split('pub const SIBLINGS:')[1].split(';')[0],
+replace(links,links.read_text(encoding='utf8').split('pub const SIBLINGS:')[1].split(';')[0],
         ' &[(&str, &str)] = &[("HORIX","photocraft"),("HORIX Vectors","vectorcraft"),("HORIX Light","lightcraft"),("HORIX Layout","designcraft")]')
 replace(links,'https://getartcraft.com/apps/{slug}', 'https://horix.si/#{slug}')
 replace(links,'https://github.com/storytold/{slug}', 'https://github.com/SaberGD/maro-studio-#{slug}')
@@ -60,7 +60,7 @@ for path in [*ui.rglob('*.rs'), *app.rglob('*.rs'), links, dirs]:
         path.write_text(branded, encoding='utf8')
 
 theme = ui/'theme.rs'
-text = theme.read_text()
+text = theme.read_text(encoding='utf8')
 colors = dict(app_bg=hx.UI['canvas'], header_bg=hx.UI['chrome'], panel_bg=hx.UI['card'],
               accent=hx.AMBER, focus=hx.AMBER, accent_hover=0xFFB763, text=hx.IVORY,
               tab_text_active=hx.IVORY, hover=hx.UI['hover'], pressed=hx.UI['pressed'],
@@ -70,4 +70,4 @@ for key, rgb in colors.items():
                       f'            {key}: Color32::from_rgb({rgb>>16}, {(rgb>>8)&255}, {rgb&255})',text,count=1)
     if not n:
         raise ValueError(key)
-theme.write_text(text)
+theme.write_text(text, encoding='utf8')

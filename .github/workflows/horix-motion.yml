@@ -30,7 +30,7 @@ jobs:
           ref: f34b176a0ced3c852ecc5be9addffcfdbbdc1573
           path: source
           persist-credentials: false
-      - run: python3 -I apps/horix-motion/rebrand.py source
+      - run: python3 -X utf8 -I apps/horix-motion/rebrand.py source
       - name: Build native editor
         working-directory: source
         env:

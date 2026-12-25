@@ -2,6 +2,8 @@
 set -euo pipefail
 mkdir -p out
 cp source/{NOTICE,LICENSE-MIT,LICENSE-APACHE,ATTRIBUTION.md} out/
+cp source/assets/fonts/OFL-*.txt out/
+printf "%s\n" "HORIX Motion preview by Saber Group. Based on EffectCraft 0.27.0. Modified UI, branding, settings location and update checks." >out/CHANGES.txt
 if [[ "$RUNNER_OS" = Windows ]]; then
   cp source/target/release/effectcraft.exe out/HorixMotion.exe
 else
