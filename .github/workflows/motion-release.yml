@@ -1,0 +1,41 @@
+name: Publish Motion 0.27.0
+on:
+  push:
+    branches: [horix-motion]
+    paths: ['.github/workflows/motion-release.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  package:
+    runs-on: macos-15
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: 51836423637
+          github-token: ${{ github.token }}
+          pattern: HORIX-Motion-*
+      - name: Prepare Launcher packages
+        run: |
+          mkdir dist
+          cd HORIX-Motion-Windows-X64
+          mv HorixMotion.exe horix-motion.exe
+          touch portable.txt
+          zip -q ../dist/horix-motion-0.27.0-windows-x64-portable.zip *
+          cd ../HORIX-Motion-macOS-ARM64
+          ditto -x -k HORIX-Motion.zip .
+          mkdir stage
+          mv "HORIX Motion.app" *.txt NOTICE LICENSE-* ATTRIBUTION.md stage/
+          app="stage/HORIX Motion.app"
+          plutil -replace CFBundleShortVersionString -string 0.27.0 "$app/Contents/Info.plist"
+          codesign --force --sign - "$app"
+          codesign --verify --strict "$app"
+          ln -s /Applications stage/Applications
+          hdiutil create -volname "HORIX Motion" -srcfolder stage -format UDZO ../dist/horix-motion-0.27.0-macos-arm64.dmg
+          cd ../dist
+          shasum -a 256 horix-* > SHA256SUMS.txt
+      - name: Publish desktop downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create horix-motion-v0.27.0 dist/* --repo "$GITHUB_REPOSITORY" --target 83f29dd79d2020f57f1f8346f4bf0f1c12899bf8 --latest=false --title "HORIX Motion 0.27.0" --notes "Saber Group motion graphics preview based on EffectCraft 0.27.0. Windows x64 portable and Apple Silicon macOS. No publisher signature or Apple notarization. Back up projects before testing."
