@@ -1,0 +1,69 @@
+name: HORIX Motion web
+on:
+  workflow_dispatch:
+  push:
+    branches: [horix-motion]
+    paths: ['.github/workflows/motion-web.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            apps/horix-common
+            apps/horix-motion
+      - uses: actions/checkout@v6
+        with:
+          repository: storytold/effectcraft
+          ref: f34b176a0ced3c852ecc5be9addffcfdbbdc1573
+          path: source
+          persist-credentials: false
+      - name: Build web editor
+        env:
+          CARGO_PROFILE_RELEASE_LTO: "false"
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+          CARGO_PROFILE_RELEASE_OPT_LEVEL: "s"
+        run: |
+          python3 -I apps/horix-motion/rebrand.py source
+          cp apps/horix-motion/assets/app-icon/favicon.svg source/apps/effectcraft-web/web/
+          cp apps/horix-motion/assets/app-icon/icon-512.png source/assets/app-icon/hicolor/512x512/apps/ai.storyteller.effectcraft.png
+          cd source
+          sed -i 's/EffectCraft/HORIX Motion/g;s/#1b1c1f/#141415/g' apps/effectcraft-web/web/{index.html,manifest.webmanifest}
+          sed -i "/<head>/a <meta name=\"horix-build\" content=\"$GITHUB_SHA\">" apps/effectcraft-web/web/index.html
+          rustup target add wasm32-unknown-unknown
+          v=0.2.129
+          curl -fsSL --retry 3 "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/$v/wasm-bindgen-$v-x86_64-unknown-linux-musl.tar.gz" | sudo tar xz -C /usr/local/bin --strip-components=1 "wasm-bindgen-$v-x86_64-unknown-linux-musl/wasm-bindgen"
+          cargo xtask web
+          mv target/web/dist ../horix-motion
+          cp LICENSE-* NOTICE ATTRIBUTION.md assets/fonts/OFL* ../horix-motion/
+          cd ..
+          printf 'AddType application/wasm .wasm\n<IfModule mod_headers.c>\nHeader set Cache-Control "no-cache"\n</IfModule>\n' >horix-motion/.htaccess
+          zip -qr motion.zip horix-motion
+      - uses: actions/upload-artifact@v6
+        with:
+          name: motion-web
+          path: motion.zip
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: apps/horix-common
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: motion-web
+      - name: Publish motion.horix.live
+        env:
+          HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
+          HOSTINGER_USERNAME: ${{ vars.HOSTINGER_USERNAME || 'u570689065' }}
+        run: |
+          apps/horix-common/ensure-subdomain.sh motion.horix.live horix.live > "$RUNNER_TEMP/target"
+          grep -Fxq 'UPLOAD_DOMAIN=horix.live' "$RUNNER_TEMP/target" && grep -Fxq 'UPLOAD_DIR=motion' "$RUNNER_TEMP/target" || grep -Fxq 'UPLOAD_DOMAIN=motion.horix.live' "$RUNNER_TEMP/target"
+          export $(cat "$RUNNER_TEMP/target")
+          apps/horix-common/deploy-static.sh motion.zip horix-motion motion.horix.live
