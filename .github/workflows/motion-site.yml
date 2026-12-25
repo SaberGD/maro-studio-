@@ -1,0 +1,43 @@
+name: Publish HORIX download pages
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  pages:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            apps/horix-common
+            apps/sg-ps/hosting/download
+            apps/sg-ps/prepare_download.py
+          sparse-checkout-cone-mode: false
+      - name: Check dependencies and prepare both languages
+        working-directory: apps/sg-ps/hosting/download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view horix-motion-v0.27.0 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' > /tmp/files
+          grep -Fx horix-motion-0.27.0-windows-x64-portable.zip /tmp/files
+          grep -Fx horix-motion-0.27.0-macos-arm64.dmg /tmp/files
+          curl -fsSL --retry 3 https://motion.horix.live/ | grep 'HORIX Motion'
+          curl -fsSL --retry 3 https://horix.si/launcher/icons/horix-motion.png -o /tmp/icon
+          python3 -I ../../prepare_download.py . "$GITHUB_SHA"
+          for f in styles.*.css script.*.js; do
+            curl -fsSL --retry 3 "https://horix.si/$f" -o /tmp/asset
+            cmp "$f" /tmp/asset
+          done
+      - name: Publish only the two landing pages
+        env:
+          HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
+          HOSTINGER_USERNAME: ${{ vars.HOSTINGER_USERNAME || 'u570689065' }}
+        run: |
+          for page in en.html index.html; do
+            file="apps/sg-ps/hosting/download/$page"
+            apps/horix-common/upload-file.sh "$file" horix.si "$page"
+            curl -fsSL --retry 4 "https://horix.si/$page?v=$GITHUB_SHA" -o /tmp/live
+            cmp "$file" /tmp/live
+          done

@@ -42,6 +42,8 @@ APPS = [
      "https://vectors.horix.live", "horix-vectors-v"),
     ("horix-light", "Horix Light", "Photo library and raw development", [[0x4a, 0x44, 0x40], [0x4a, 0x44, 0x40], [0xd8, 0xd0, 0xc6]],
      "https://light.horix.live", "horix-light-v"),
+    ("horix-motion", "HORIX Motion", "Motion graphics and compositing", [[0xd6, 0x3c, 0x32], [0x14, 0x13, 0x14], [0xea, 0x99, 0x3f]],
+     "https://motion.horix.live", "horix-motion-v"),
     ("horix-layout", "Horix Layout", "Page layout and publishing", [[0xf3, 0xef, 0xe8], [0x5a, 0x52, 0x4a], [0xf3, 0xef, 0xe8]],
      "https://layout.horix.live", "horix-layout-v"),
 ]
@@ -254,7 +256,7 @@ SCREENSHOTS_BASE = "https://horix.si/launcher/screenshots"
 
 DETAILS = """const PLATFORMS: &str = "Windows, macOS, web";
 
-pub const DETAILS: [AppDetails; 5] = [
+pub const DETAILS: [AppDetails; 6] = [
     AppDetails {
         id: "horix-one",
         headline: "Vector, Pixel and Layout in one app.",
@@ -330,6 +332,17 @@ pub const DETAILS: [AppDetails; 5] = [
             shot("develop", "Developing a photo"),
         ],
         platforms: PLATFORMS,
+    },
+    AppDetails {
+        id: "horix-motion",
+        headline: "Animate graphics and composite scenes.",
+        about: "Build compositions from layers, animate text and shapes, and preview the timeline. Preview release by Saber Group based on EffectCraft. Back up your projects before testing.",
+        features: &[
+            feature("Keyframes", "Animate position, rotation and scale over time."),
+            feature("Compositing", "Combine layers, masks and effects in one composition."),
+        ],
+        shots: &[],
+        platforms: "Windows x64, macOS Apple Silicon, web",
     },
     AppDetails {
         id: "horix-layout",
