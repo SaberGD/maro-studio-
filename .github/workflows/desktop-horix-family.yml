@@ -12,6 +12,11 @@ on:
         type: choice
         options: [all, vectors, light, layout, video]
         default: all
+      os:
+        description: "Which systems (macos-intel: when GitHub has no Apple Silicon machines free; the app is the same)"
+        type: choice
+        options: [both, windows, macos, macos-intel]
+        default: both
   push:
     branches: [claude/nice-shannon-7w6xo5]
     paths:
@@ -53,7 +58,7 @@ jobs:
       fail-fast: false
       matrix:
         app: ${{ fromJSON(needs.plan.outputs.apps) }}
-        os: [windows-latest, macos-latest]
+        os: ${{ fromJSON(inputs.os == 'windows' && '["windows-latest"]' || inputs.os == 'macos' && '["macos-latest"]' || inputs.os == 'macos-intel' && '["macos-15-intel"]' || '["windows-latest","macos-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 180
     defaults:
@@ -75,8 +80,8 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             .horix-target-${{ matrix.app }}
-          key: horix-desktop-${{ matrix.app }}-${{ runner.os }}-${{ hashFiles(format('apps/horix-{0}/**', matrix.app), 'apps/horix-common/**') }}
-          restore-keys: horix-desktop-${{ matrix.app }}-${{ runner.os }}-
+          key: horix-desktop${{ runner.os == 'macOS' && runner.arch == 'X64' && '-intel' || '' }}-${{ matrix.app }}-${{ runner.os }}-${{ hashFiles(format('apps/horix-{0}/**', matrix.app), 'apps/horix-common/**') }}
+          restore-keys: horix-desktop${{ runner.os == 'macOS' && runner.arch == 'X64' && '-intel' || '' }}-${{ matrix.app }}-${{ runner.os }}-
       - name: Build and package
         run: apps/horix-common/desktop-package.sh ${{ matrix.app }} ${{ runner.os == 'macOS' && 'macos' || 'windows' }}
       - uses: actions/upload-artifact@v4

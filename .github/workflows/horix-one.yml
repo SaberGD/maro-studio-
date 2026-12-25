@@ -35,9 +35,14 @@ on:
         description: "Windows and macOS only: leave the web version alone"
         type: boolean
         default: false
+      os:
+        description: "Which systems (macos-intel: when GitHub has no Apple Silicon machines free; the app is the same)"
+        type: choice
+        options: [both, windows, macos, macos-intel]
+        default: both
 
 concurrency:
-  group: horix-one-${{ github.ref }}
+  group: horix-one-${{ github.ref }}-${{ inputs.os }}
   cancel-in-progress: true
 
 permissions:
@@ -166,7 +171,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: ${{ fromJSON(inputs.os == 'windows' && '["windows-latest"]' || inputs.os == 'macos' && '["macos-latest"]' || inputs.os == 'macos-intel' && '["macos-15-intel"]' || '["windows-latest","macos-latest"]') }}
     runs-on: ${{ matrix.os }}
     # Four apps in one, twice on the Mac (Apple Silicon and Intel); the hosted limit is 360.
     timeout-minutes: 355
@@ -189,8 +194,8 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             .horix-target-one
-          key: horix-one-native-${{ runner.os }}-${{ hashFiles('apps/horix-one/native/**', 'apps/sg-ps/patches/**', 'archive/photocraft/*.tar.gz', 'archive/vectorcraft/*.tar.gz', 'archive/designcraft/*.tar.gz', 'archive/filmcraft/*.tar.gz') }}
-          restore-keys: horix-one-native-${{ runner.os }}-
+          key: horix-one-native${{ runner.os == 'macOS' && runner.arch == 'X64' && '-intel' || '' }}-${{ runner.os }}-${{ hashFiles('apps/horix-one/native/**', 'apps/sg-ps/patches/**', 'archive/photocraft/*.tar.gz', 'archive/vectorcraft/*.tar.gz', 'archive/designcraft/*.tar.gz', 'archive/filmcraft/*.tar.gz') }}
+          restore-keys: horix-one-native${{ runner.os == 'macOS' && runner.arch == 'X64' && '-intel' || '' }}-${{ runner.os }}-
       - name: Build and package
         run: apps/horix-one/native/package.sh ${{ runner.os == 'macOS' && 'macos' || 'windows' }}
       - name: Starts and reports its version
