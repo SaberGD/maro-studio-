@@ -167,13 +167,9 @@ jobs:
     # Native: HORIX (Pixel), Horix Vectors (Vector), Horix Layout (Layout) and Horix Video (Video) built into one app
     # (apps/horix-one/native). On the default branch and by hand only: the Windows and (above all)
     # macOS runners use up the Actions minutes, so a working branch builds the web site only.
-    if: github.ref_name == github.event.repository.default_branch || github.event_name == 'workflow_dispatch'
-    strategy:
-      fail-fast: false
-      matrix:
-        os: ${{ fromJSON(inputs.os == 'windows' && '["windows-latest"]' || inputs.os == 'macos' && '["macos-latest"]' || inputs.os == 'macos-intel' && '["macos-15-intel"]' || '["windows-latest","macos-latest"]') }}
-    runs-on: ${{ matrix.os }}
-    # Four apps in one, twice on the Mac (Apple Silicon and Intel); the hosted limit is 360.
+    if: ${{ (github.ref_name == github.event.repository.default_branch || github.event_name == 'workflow_dispatch') && !startsWith(inputs.os, 'macos') }}
+    runs-on: windows-latest
+    # Four apps in one; the hosted limit is 360.
     timeout-minutes: 355
     defaults:
       run:
@@ -187,7 +183,6 @@ jobs:
         run: |
           rustup toolchain install stable --profile minimal
           rustup default stable
-          if [ "$RUNNER_OS" = macOS ]; then rustup target add aarch64-apple-darwin x86_64-apple-darwin; fi
       - uses: actions/cache/restore@v4
         id: cache
         with:
@@ -195,10 +190,12 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             .horix-target-one
-          key: horix-one-native${{ runner.os == 'macOS' && runner.arch == 'X64' && '-intel' || '' }}-${{ runner.os }}-${{ hashFiles('apps/horix-one/native/**', 'apps/sg-ps/patches/**', 'archive/photocraft/*.tar.gz', 'archive/vectorcraft/*.tar.gz', 'archive/designcraft/*.tar.gz', 'archive/filmcraft/*.tar.gz') }}
-          restore-keys: horix-one-native${{ runner.os == 'macOS' && runner.arch == 'X64' && '-intel' || '' }}-${{ runner.os }}-
+          key: horix-one-native-Windows-${{ hashFiles('apps/horix-one/native/**', 'apps/sg-ps/patches/**', 'archive/photocraft/*.tar.gz', 'archive/vectorcraft/*.tar.gz', 'archive/designcraft/*.tar.gz', 'archive/filmcraft/*.tar.gz') }}
+          restore-keys: horix-one-native-Windows-
       - name: Build and package
-        run: apps/horix-one/native/package.sh ${{ runner.os == 'macOS' && 'macos' || 'windows' }}
+        # Stops in time to keep what it compiled.
+        timeout-minutes: 325
+        run: apps/horix-one/native/package.sh windows
       # A failed build too: the next one starts from what it compiled (hours of it).
       - uses: actions/cache/save@v4
         if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' }}
@@ -207,28 +204,96 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             .horix-target-one
-          key: horix-one-native${{ runner.os == 'macOS' && runner.arch == 'X64' && '-intel' || '' }}-${{ runner.os }}-${{ hashFiles('apps/horix-one/native/**', 'apps/sg-ps/patches/**', 'archive/photocraft/*.tar.gz', 'archive/vectorcraft/*.tar.gz', 'archive/designcraft/*.tar.gz', 'archive/filmcraft/*.tar.gz') }}
+          key: horix-one-native-Windows-${{ hashFiles('apps/horix-one/native/**', 'apps/sg-ps/patches/**', 'archive/photocraft/*.tar.gz', 'archive/vectorcraft/*.tar.gz', 'archive/designcraft/*.tar.gz', 'archive/filmcraft/*.tar.gz') }}
       - name: Starts and reports its version
         run: |
           V="$(tr -d '[:space:]' < apps/horix-one/VERSION).${{ github.run_number }}"
           W=.horix-build/one-native/pkg
-          if [ "$RUNNER_OS" = Windows ]; then
-            # HORIX Launcher checks the exe's version after unpacking.
-            got="$(powershell -NoProfile -Command "(Get-Item '$W/win/horix-one.exe').VersionInfo.ProductVersion" | tr -d '\r')"
-            [ "$got" = "$V" ] || { echo "::error::horix-one.exe reports version '$got', expected $V"; exit 1; }
-            "$W/win/horix-one.exe" --version
-          else
-            "$W/HORIX One.app/Contents/MacOS/HORIX One" --version
-          fi
+          # HORIX Launcher checks the exe's version after unpacking.
+          got="$(powershell -NoProfile -Command "(Get-Item '$W/win/horix-one.exe').VersionInfo.ProductVersion" | tr -d '\r')"
+          [ "$got" = "$V" ] || { echo "::error::horix-one.exe reports version '$got', expected $V"; exit 1; }
+          "$W/win/horix-one.exe" --version
       - uses: actions/upload-artifact@v4
         with:
-          name: horix-one-desktop-${{ runner.os }}
+          name: horix-one-desktop-Windows
+          path: deploy/horix-one-desktop/*
+          retention-days: 30
+
+  mac-half:
+    # The Mac app is one program for Apple Silicon and one for Intel: over three hours each, so one
+    # machine doesn't make both within the hosted limit (360 minutes).
+    if: ${{ (github.ref_name == github.event.repository.default_branch || github.event_name == 'workflow_dispatch') && inputs.os != 'windows' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [aarch64, x86_64]
+    runs-on: ${{ inputs.os == 'macos-intel' && 'macos-15-intel' || 'macos-latest' }}
+    timeout-minutes: 355
+    env:
+      HORIX_BUILD_NUMBER: ${{ github.run_number }}
+      CARGO_TARGET_DIR: ${{ github.workspace }}/.horix-target-one
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add ${{ matrix.arch }}-apple-darwin
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            .horix-target-one
+          key: horix-one-native-macOS-${{ runner.arch }}-${{ matrix.arch }}-${{ hashFiles('apps/horix-one/native/**', 'apps/sg-ps/patches/**', 'archive/photocraft/*.tar.gz', 'archive/vectorcraft/*.tar.gz', 'archive/designcraft/*.tar.gz', 'archive/filmcraft/*.tar.gz') }}
+          restore-keys: horix-one-native-macOS-${{ runner.arch }}-${{ matrix.arch }}-
+      - name: Build and package
+        # Stops in time to keep what it compiled.
+        timeout-minutes: 325
+        run: apps/horix-one/native/package.sh macos-binary ${{ matrix.arch }}
+      # A failed build too: the next one starts from what it compiled (hours of it).
+      - uses: actions/cache/save@v4
+        if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' }}
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            .horix-target-one
+          key: horix-one-native-macOS-${{ runner.arch }}-${{ matrix.arch }}-${{ hashFiles('apps/horix-one/native/**', 'apps/sg-ps/patches/**', 'archive/photocraft/*.tar.gz', 'archive/vectorcraft/*.tar.gz', 'archive/designcraft/*.tar.gz', 'archive/filmcraft/*.tar.gz') }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horix-one-mac-${{ matrix.arch }}
+          path: deploy/horix-one-mac/*
+          retention-days: 7
+
+  desktop-mac:
+    # Both halves in one app and its disk image.
+    needs: mac-half
+    runs-on: ${{ inputs.os == 'macos-intel' && 'macos-15-intel' || 'macos-latest' }}
+    timeout-minutes: 60
+    env:
+      HORIX_BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: horix-one-mac-*
+          path: mac-halves
+          merge-multiple: true
+      - name: Package
+        run: HORIX_ONE_MAC_BINARIES="$PWD/mac-halves" apps/horix-one/native/package.sh macos
+      - name: Starts and reports its version
+        run: '".horix-build/one-native/pkg/HORIX One.app/Contents/MacOS/HORIX One" --version'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horix-one-desktop-macOS
           path: deploy/horix-one-desktop/*
           retention-days: 30
 
   release:
-    needs: [plan, desktop]
-    if: ${{ !cancelled() && needs.plan.outputs.release == 'true' && needs.desktop.result == 'success' }}
+    needs: [plan, desktop, desktop-mac]
+    if: ${{ !cancelled() && needs.plan.outputs.release == 'true' && needs.desktop.result == 'success' && needs.desktop-mac.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
