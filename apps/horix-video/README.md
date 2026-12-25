@@ -1,6 +1,6 @@
 # Horix Video
 
-العنوان: https://video.horix.live/
+برنامج كمبيوتر لويندوز وماك. نسخة الويب (https://video.horix.live/) لسه منزلتش، وهي آخر خطوة.
 
 **Horix Video** هو برنامج مونتاج الفيديو (بديل Premiere Pro) من عيلة HORIX بتاعة أكاديمية صابر جروب. مبني على [FilmCraft](https://github.com/storytold/filmcraft) المفتوح المصدر (MIT OR Apache-2.0)، الإصدار **0.21.1** (tag `v0.21.1`، commit `b2853f1`).
 

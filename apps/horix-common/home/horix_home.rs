@@ -27,7 +27,8 @@ pub const FAMILY: &[(&str, &str, Icon, &str)] = &[
     ("horix-vectors", "HORIX Vectors", Icon::Pen, "https://vectors.horix.live/"),
     ("horix-layout", "HORIX Layout", Icon::Book, "https://layout.horix.live/"),
     ("horix-light", "HORIX Light", Icon::Camera, "https://light.horix.live/"),
-    ("horix-video", "HORIX Video", Icon::Clapperboard, "https://video.horix.live/"),
+    // No web version yet: the downloads page. https://video.horix.live/ once it is up.
+    ("horix-video", "HORIX Video", Icon::Clapperboard, DOWNLOADS),
 ];
 
 // HORIX's own dark theme (the same in every HORIX app): Horus Ink, its greys, Falcon Ivory for

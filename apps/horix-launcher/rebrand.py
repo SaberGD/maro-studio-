@@ -46,7 +46,8 @@ APPS = [
     ("horix-layout", "Horix Layout", "Page layout and publishing", [[0xf3, 0xef, 0xe8], [0x5a, 0x52, 0x4a], [0xf3, 0xef, 0xe8]],
      "https://layout.horix.live", "horix-layout-v"),
     ("horix-video", "Horix Video", "Video editing", [[0x2f, 0x6f, 0x73], [0x1f, 0x5a, 0x5e], [0x7f, 0xc4, 0xc8]],
-     "https://video.horix.live", "horix-video-v"),
+     # No web version yet: the downloads page. https://video.horix.live once it is up.
+     "https://horix.si/", "horix-video-v"),
 ]
 
 
@@ -358,7 +359,7 @@ pub const DETAILS: [AppDetails; 6] = [
         about: "Video editing in the spirit of Premiere, new to the HORIX family: a multi-track timeline with a \\
             source and a program monitor, effects and transitions with keyframes, colour grading, titles, \\
             captions and an audio mixer. It is an early version: keep your originals, and try an export before \\
-            you rely on it for a deadline. It runs on the desktop and in the browser at video.horix.live.",
+            you rely on it for a deadline.",
         features: &[
             feature("A timeline you know", "Ripple, roll, slip and slide, multicam, nested sequences and the shortcuts Premiere users have in hand."),
             feature("Colour and effects", "Colour grading with scopes, about 90 effects and 30 transitions, all with keyframes."),
@@ -369,7 +370,7 @@ pub const DETAILS: [AppDetails; 6] = [
             shot("editing", "A cut on the timeline"),
             shot("start", "Horix Video, ready for footage"),
         ],
-        platforms: PLATFORMS,
+        platforms: "Windows, macOS",
     },
 ];
 """
