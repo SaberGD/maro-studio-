@@ -188,7 +188,8 @@ jobs:
           rustup toolchain install stable --profile minimal
           rustup default stable
           if [ "$RUNNER_OS" = macOS ]; then rustup target add aarch64-apple-darwin x86_64-apple-darwin; fi
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
+        id: cache
         with:
           path: |
             ~/.cargo/registry
@@ -198,6 +199,15 @@ jobs:
           restore-keys: horix-one-native${{ runner.os == 'macOS' && runner.arch == 'X64' && '-intel' || '' }}-${{ runner.os }}-
       - name: Build and package
         run: apps/horix-one/native/package.sh ${{ runner.os == 'macOS' && 'macos' || 'windows' }}
+      # A failed build too: the next one starts from what it compiled (hours of it).
+      - uses: actions/cache/save@v4
+        if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' }}
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            .horix-target-one
+          key: horix-one-native${{ runner.os == 'macOS' && runner.arch == 'X64' && '-intel' || '' }}-${{ runner.os }}-${{ hashFiles('apps/horix-one/native/**', 'apps/sg-ps/patches/**', 'archive/photocraft/*.tar.gz', 'archive/vectorcraft/*.tar.gz', 'archive/designcraft/*.tar.gz', 'archive/filmcraft/*.tar.gz') }}
       - name: Starts and reports its version
         run: |
           V="$(tr -d '[:space:]' < apps/horix-one/VERSION).${{ github.run_number }}"

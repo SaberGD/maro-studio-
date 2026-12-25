@@ -111,7 +111,7 @@ impl Gates {
 const RUNTIMES: usize = 3;
 
 /// The gate before runtime `AT`, which is after runtime `AT - 1`; the last one ([`RUNTIMES`]) is after them all.
-struct Gate<const AT: u8>(std::sync::Arc<std::sync::Mutex<GateState>>);
+struct Gate<const AT: usize>(std::sync::Arc<std::sync::Mutex<GateState>>);
 
 impl GateState {
     fn hold(&mut self, input: &mut egui::RawInput) {
@@ -134,7 +134,7 @@ impl GateState {
     }
 }
 
-impl<const AT: u8> egui::Plugin for Gate<AT> {
+impl<const AT: usize> egui::Plugin for Gate<AT> {
     fn debug_name(&self) -> &'static str {
         "horix_one.gate"
     }
