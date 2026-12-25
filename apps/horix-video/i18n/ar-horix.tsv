@@ -8,3 +8,360 @@
 	Contact us on WhatsApp	تواصل معنا على واتساب
 	Opens the HORIX downloads page.	يفتح صفحة تحميل HORIX.
 	A professional video editor by Saber Group. Built on open-source software.	محرر فيديو احترافي من صابر جروب، مبني على برمجيات مفتوحة المصدر.
+# Common words craft-i18n keeps outside FilmCraft's Arabic file (its common.tsv, corrected), and phrases it lacks.
+	(Custom)	(مخصص)
+	1 frame ({seconds} s)	إطار واحد ({seconds} ث)
+	1/2	1/2
+	16 bit	16 بت
+	24 bit	24 بت
+	32 bit	32 بت
+	About	حول
+	Active	نشط
+	Add Guide	إضافة خط إرشادي
+	Add Track	إضافة مسار
+	Adjust	ضبط
+	Adjustments	الضبط
+	Advanced	متقدم
+	Align	محاذاة
+	Align Left	محاذاة لليسار
+	Align Right	محاذاة لليمين
+	Align left	محاذاة لليسار
+	Align right	محاذاة لليمين
+	Align to Selection	محاذاة إلى التحديد
+	All	الكل
+	Alpha	ألفا
+	Any	أي
+	Appearance	المظهر
+	Appearance Settings…	إعدادات المظهر…
+	Application	التطبيق
+	Apply	تطبيق
+	Arrange	ترتيب
+	Author	المؤلف
+	Auto	تلقائي
+	Automatic	تلقائي
+	Background Color	لون الخلفية
+	Balance	التوازن
+	Baseline	خط الأساس
+	Black	أسود
+	Black & White	أبيض وأسود
+	Black and white	أبيض وأسود
+	Blend Mode	وضع المزج
+	Blending Mode	وضع المزج
+	Blocks	كتل
+	Blue	أزرق
+	Borders	الحدود
+	Bottom	أسفل
+	Bottom Left	أسفل اليسار
+	Bottom Right	أسفل اليمين
+	Bring to Front	إحضار إلى المقدمة
+	Brown	بني
+	Browse	استعراض
+	Brush Size	حجم الفرشاة
+	Brush Strokes	ضربات الفرشاة
+	Bulge	انتفاخ
+	Cancel	إلغاء
+	Caption Export Settings	إعدادات تصدير التسميات التوضيحية
+	Category:	الفئة:
+	Channel	القناة
+	Channels	القنوات
+	Checkerboard	رقعة الشطرنج
+	Circle	دائرة
+	Clarity	الوضوح
+	Clear	مسح
+	Clear All	مسح الكل
+	Clone	استنساخ
+	Close	إغلاق
+	Close All	إغلاق الكل
+	Close Panel	إغلاق اللوحة
+	Color	اللون
+	Color Management	إدارة الألوان
+	Color:	اللون:
+	Colorize	تلوين
+	Color…	اللون…
+	Colour	اللون
+	Columns	الأعمدة
+	Commands:	الأوامر:
+	Community	المجتمع
+	Company	الشركة
+	Comparison	المقارنة
+	Composite	الصورة المركبة
+	Contains	يحتوي على
+	Continue	متابعة
+	Contrast	التباين
+	Copy	نسخ
+	Correction	التصحيح
+	Crystallize	بلورة
+	Current Time	الوقت الحالي
+	Curve	المنحنى
+	Custom	مخصص
+	Cut	قص
+	Dark	داكن
+	Darken	تغميق
+	Date Created	تاريخ الإنشاء
+	Delete	حذف
+	Delete Layer	حذف الطبقة
+	Delete Mask	حذف القناع
+	Delete Track	حذف المسار
+	Delete…	حذف…
+	Depth	العمق
+	Descending	تنازلي
+	Description	الوصف
+	Description:	الوصف:
+	Deselect All	إلغاء تحديد الكل
+	Destination	الوجهة
+	Destination:	الوجهة:
+	Dimensions	الأبعاد
+	Direction	الاتجاه
+	Discard	تجاهل
+	Distance	المسافة
+	Distort	تشويه
+	Distribute	توزيع
+	Divide	قسمة
+	Done	تم
+	Drop Shadow	ظل ساقط
+	Duplicate	تكرار
+	Duration	المدة
+	Duration (frames):	المدة (بالإطارات):
+	Dutch	الهولندية
+	Edit	تحرير
+	Edit Original	تحرير الأصل
+	Editing	التحرير
+	Edit…	تحرير…
+	Effect	التأثير
+	Effects	التأثيرات
+	Ellipse	شكل بيضاوي
+	Embed	تضمين
+	Enable	تفعيل
+	Error	خطأ
+	Export	تصدير
+	Export Options	خيارات التصدير
+	Exported {path} as {format}, from its file extension	تم تصدير {path} بصيغة {format} حسب امتداد الملف
+	Export…	تصدير…
+	Exposure	التعريض
+	Fast	سريع
+	Favorites	المفضلة
+	Fields:	الحقول:
+	File	ملف
+	File Format	صيغة الملف
+	File Name	اسم الملف
+	File Size	حجم الملف
+	Filter	تصفية
+	Find Next	بحث عن التالي
+	Find…	بحث…
+	Fit	ملاءمة
+	Flash	وميض
+	Flatten	تسطيح
+	Focus	التركيز
+	Folder	مجلد
+	Font	الخط
+	Font Size	حجم الخط
+	Frequency	التردد
+	From	من
+	Full	كامل
+	General	عام
+	General…	عام…
+	Glow	توهج
+	Good	جيدة
+	Graphics	الرسومات
+	Green	أخضر
+	Group	تجميع
+	Hand Tool	أداة اليد
+	Height	الارتفاع
+	Height:	الارتفاع:
+	Help	مساعدة
+	High	عالية
+	Hindi	الهندية
+	Horizontal	أفقي
+	Image	صورة
+	Import	استيراد
+	Import…	استيراد…
+	Info	معلومات
+	Input:	الإدخال:
+	Insert	إدراج
+	Intensity	الشدة
+	Interface Language	لغة الواجهة
+	Interpolation	الاستيفاء
+	Intersect	تقاطع
+	Invert	عكس
+	Keyboard Shortcuts	اختصارات لوحة المفاتيح
+	Keyboard Shortcuts…	اختصارات لوحة المفاتيح…
+	Labels	التسميات
+	Language	اللغة
+	Language:	اللغة:
+	Layout:	التخطيط:
+	Left	يسار
+	Left to Right	من اليسار إلى اليمين
+	Length	الطول
+	Lens Flare	وهج العدسة
+	Level	المستوى
+	Level 1	المستوى 1
+	Level 2	المستوى 2
+	Level 3	المستوى 3
+	Level 4	المستوى 4
+	Libraries	المكتبات
+	Light	فاتح
+	Lighten	تفتيح
+	Lighting Effects	تأثيرات الإضاءة
+	Linear Light	ضوء خطي
+	List	قائمة
+	List View	عرض القائمة
+	Location	الموقع
+	Magenta	أرجواني محمر (Magenta)
+	Masks	الأقنعة
+	Metadata	البيانات الوصفية
+	Method	الطريقة
+	Method:	الطريقة:
+	Mirror	مرآة
+	Missing	مفقود
+	Mode	الوضع
+	Modify	تعديل
+	Mosaic	فسيفساء
+	Motion	الحركة
+	Name	الاسم
+	Name (A–Z)	الاسم (أ–ي)
+	Name:	الاسم:
+	New	جديد
+	New Layer	طبقة جديدة
+	New Workspace	مساحة عمل جديدة
+	Next	التالي
+	Next Appearance Mode	وضع المظهر التالي
+	Next page	الصفحة التالية
+	Next: {name}	التالي: {name}
+	No	لا
+	No matching commands	لا توجد أوامر مطابقة
+	None	لا شيء
+	Normal	عادي
+	Offline	غير متصل
+	Offset:	الإزاحة:
+	Opacity	العتامة
+	Outside	خارجي
+	Panels	اللوحات
+	Paste	لصق
+	Pen Tool	أداة القلم
+	Polygon	مضلع
+	Preferences	التفضيلات
+	Preserve Luminosity	الحفاظ على الإضاءة
+	Preset:	الإعداد المسبق:
+	Preview	معاينة
+	Previous	السابق
+	Previous page	الصفحة السابقة
+	Previous: {name}	السابق: {name}
+	Purple	أرجواني
+	Quality	الجودة
+	RGB	RGB
+	Radial	شعاعي
+	Radius	نصف القطر
+	Random	عشوائي
+	Rays	الأشعة
+	Ready	جاهز
+	Real name	الاسم الحقيقي
+	Recent	الأخيرة
+	Rectangle	مستطيل
+	Rectangle Tool	أداة المستطيل
+	Red	أحمر
+	Redo	إعادة
+	Refresh	تحديث
+	Remove	إزالة
+	Remove from favorites	إزالة من المفضلة
+	Rename	إعادة تسمية
+	Replace	استبدال
+	Replace:	استبدال بـ:
+	Report an Issue…	الإبلاغ عن مشكلة…
+	Reset…	إعادة تعيين…
+	Responsive Design – Time remaps the graphic's layer keyframes; clip effects like Opacity and Motion keep media time	يعيد التصميم المتجاوب - الوقت توزيع الإطارات المفتاحية لطبقات الرسم، أما تأثيرات المقطع مثل العتامة والحركة فتحتفظ بوقت الوسائط
+	Restore	استعادة
+	Result	النتيجة
+	Reveal in Finder	إظهار في المجلد
+	Reverse	عكس
+	Reverse the order	عكس الترتيب
+	Review	مراجعة
+	Right	يمين
+	Roundness	الاستدارة
+	Rows	الصفوف
+	Sample Size	حجم العينة
+	Save	حفظ
+	Save As…	حفظ باسم…
+	Save Preset…	حفظ الإعداد المسبق…
+	Save a Copy…	حفظ نسخة…
+	Save as Template	حفظ كقالب
+	Save as Template…	حفظ كقالب…
+	Scaling	تغيير الحجم
+	Scratch Disks…	أقراص الملفات المؤقتة (Scratch Disks)…
+	Search	بحث
+	Select	تحديد
+	Select All	تحديد الكل
+	Selection Tool	أداة التحديد
+	Send Backward	إرسال للخلف
+	Sensitivity	الحساسية
+	Set	تعيين
+	Set Playhead	ضبط رأس التشغيل
+	Set as Default Transition	تعيين كانتقال افتراضي
+	Settings	الإعدادات
+	Settings:	الإعدادات:
+	Shadow	الظل
+	Shape	الشكل
+	Shapes	الأشكال
+	Show All	إظهار الكل
+	Show Rulers	إظهار المساطر
+	Size	الحجم
+	Slice	شريحة
+	Slip: {offset} frame	انزلاق داخلي (Slip): {offset} إطار
+	Slip: {offset} frames	انزلاق داخلي (Slip): {offset} إطار
+	Soft	ناعم
+	Soft Light	ضوء ناعم
+	Sort	فرز
+	Source	المصدر
+	Source In/Out is only 1 frame. Choose Entire Source to export the whole sequence.	المدى بين نقطتي الدخول والخروج إطار واحد فقط. اختر «المصدر بأكمله» لتصدير التسلسل كله.
+	Special	خاص
+	Speed	السرعة
+	Square	مربع
+	Standard	قياسي
+	Star	نجمة
+	Status	الحالة
+	Stop	إيقاف
+	Strength	القوة
+	Style	النمط
+	Subtract	طرح
+	Sync with system	المزامنة مع النظام
+	Text	نص
+	Threshold	العتبة
+	Timecode	رمز الوقت
+	Tint Color	لون الصبغة
+	Title	العنوان
+	Tools	الأدوات
+	Top	أعلى
+	Top Left	أعلى اليسار
+	Top Right	أعلى اليمين
+	Transform	تحويل
+	Triangle	مثلث
+	Turbulent	مضطرب
+	Type:	النوع:
+	Typewriter	آلة كاتبة
+	Underline	تحته خط
+	Undo	تراجع
+	Ungroup	فك التجميع
+	Untitled	بدون عنوان
+	Username	اسم المستخدم
+	Value	القيمة
+	Version	الإصدار
+	Version {version}	الإصدار {version}
+	Vertical	عمودي
+	Vertical Alignment	المحاذاة العمودية
+	View	عرض
+	Violet	بنفسجي فاتح
+	Warning	تحذير
+	Wave	موجة
+	When enabled, GIF transparency is on/off: alpha below 128 is transparent; 128 and above is opaque.	عند التفعيل تكون شفافية GIF إما كاملة أو معدومة: ألفا أقل من 128 شفاف، و128 فأكثر معتم.
+	White	أبيض
+	Width	العرض
+	Width:	العرض:
+	Window	نافذة
+	Workspaces	مساحات العمل
+	Yellow	أصفر
+	Yes	نعم
+	Zoom In	تكبير
+	Zoom Out	تصغير
+	at the media limit	عند حد الوسائط
+	{frames} frames ({seconds} s)	{frames} إطار ({seconds} ث)
+	{name} already exists, so nothing was exported. To replace it, choose it in the save dialog.	الملف {name} موجود بالفعل، لذلك لم يتم تصدير شيء. لاستبداله اختره في نافذة الحفظ.
+	Reveal Project in Finder…	إظهار المشروع في المجلد…

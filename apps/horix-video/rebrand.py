@@ -143,6 +143,44 @@ def theme(root: Path) -> None:
         ('pub const DEFAULT_HIGHLIGHT: &str = "#2f6bdf";', f'pub const DEFAULT_HIGHLIGHT: &str = "#{hx.AMBER:06x}";'),
     ])
     on_accent(root)
+    shared_theme(root)
+
+
+def shared_theme(root: Path) -> None:
+    """The panel frames, their tabs and the shared dialogs are drawn by the Craft framework, from a Craft
+    theme of its own, not from Tokens: without one they keep ArtCraft's mid grey and blue. The two dark
+    looks take the HORIX theme Horix Layout carries (horix-layout/theme/horix.json, its colours filled in
+    from hx.UI); Light keeps ArtCraft's light greys with a deeper amber."""
+    values = {name: f"#{value:06x}" for name, value in hx.UI.items()}
+    values |= {"AMBER": f"#{hx.AMBER:06x}", "RED": f"#{hx.RED:06x}"}
+    text = (HERE.parent / "horix-layout/theme/horix.json").read_text(encoding="utf-8")
+    text = re.sub(r"\$(\w+)", lambda m: values[m.group(1)], text)
+    if text.count('"horix.layout"') != 1:
+        hx.fail("horix-layout/theme/horix.json: its id moved")
+    (root / UI / "horix_theme.json").write_text(text.replace('"horix.layout"', '"horix.video"'), encoding="utf-8")
+    hx.edit(root, f"{UI}/framework.rs", [
+        ("    let root = RootEnv::new().mode(mode).scale(Scale::new(ctx.zoom_factor()));\n",
+         "    let root = RootEnv::new().mode(mode).scale(Scale::new(ctx.zoom_factor()));\n"
+         "    let root = match HORIX_THEME.as_ref() {\n"
+         "        Some(theme) if app.ui.dark => root.library_theme(Arc::clone(theme)),\n"
+         "        _ => root.accent(Some(craft_theme::Rgba::rgb(0xb5, 0x65, 0x1a))),\n"
+         "    };\n"),
+        ("/// From `raw_input_hook`, before each frame: the app's theme mode",
+         "/// The HORIX theme of the shared parts (panel frames, tabs, dialogs), for the dark looks.\n"
+         "static HORIX_THEME: LazyLock<Option<Arc<craft_theme::ThemeDef>>> = LazyLock::new(|| {\n"
+         '    craft_theme::format::parse(include_bytes!("horix_theme.json"))\n'
+         "        .map(|file| Arc::new(file.theme))\n"
+         '        .map_err(|errors| log::error!("the HORIX theme: {errors:?}"))\n'
+         "        .ok()\n"
+         "});\n\n"
+         "/// From `raw_input_hook`, before each frame: the app's theme mode"),
+    ])
+    # A theme file with a mistake must fail the tests, not fall back quietly.
+    path = root / UI / "framework.rs"
+    code = path.read_text(encoding="utf-8")
+    code += ("\n#[cfg(test)]\nmod horix_theme_tests {\n    #[test]\n    fn the_horix_theme_parses() {\n"
+             "        assert!(super::HORIX_THEME.is_some());\n    }\n}\n")
+    path.write_text(code, encoding="utf-8")
 
 
 def on_accent(root: Path) -> None:
@@ -204,6 +242,11 @@ def arabic(root: Path) -> int:
     # Labels of links this build replaced.
     rows = {k: v for k, v in rows.items() if not (hx.UPSTREAM_IN_TRANSLATION.search(k[1]) or hx.UPSTREAM_IN_TRANSLATION.search(v))}
     rows.update(read_tsv(HERE / "i18n/ar-horix.tsv"))
+    # Every phrase another language has: one left out here would show in English in the middle of the Arabic.
+    known = {k for path in sorted((root / UI / "i18n").glob("*.tsv")) for k in read_tsv(path)}
+    left = sorted(k for k in known if k not in rows and not hx.UPSTREAM_IN_TRANSLATION.search(k[1]))
+    if left:
+        hx.fail(f"ar-horix.tsv: {len(left)} phrases have no Arabic: {left[:5]}")
     text = "# Arabic interface catalogue: craft-i18n's, with Horix Video's corrections (apps/horix-video/i18n).\n"
     text += "".join(f"{c}\t{en}\t{ar}\n" for (c, en), ar in sorted(rows.items()))
     (root / UI / "i18n/ar.tsv").write_text(text, encoding="utf-8")
@@ -269,9 +312,38 @@ def arabic(root: Path) -> int:
         hx.fail(f"{rel}: interface languages not found")
     a, b = text.index(head) + len(head), text.index(tail) + len(tail)
     (root / rel).write_text(text[:a] + '                    ("ar", "العربية"),\n' + text[b:], encoding="utf-8")
+    # Progress lines are drawn digit by digit, left to right, which shuffles an Arabic sentence: one piece
+    # there, in the order the text engine gives it.
+    hx.edit(root, f"{UI}/widgets.rs", [
+        ("    let cell = ('0'..='9').map(|c| layout(c.to_string()).size().x).fold(0.0, f32::max);\n",
+         "    if crate::rtl::has_rtl(text) {\n"
+         "        let whole = layout(text.to_string());\n"
+         "        let width = whole.size().x;\n"
+         "        return (vec![(0.0, whole)], width);\n"
+         "    }\n"
+         "    let cell = ('0'..='9').map(|c| layout(c.to_string()).size().x).fold(0.0, f32::max);\n"),
+    ])
+    # The panels' tabs keep their titles until their specs change: a new language changes them.
+    hx.edit(root, f"{UI}/dock_ui.rs", [
+        ("pub(crate) struct FilmSpecs {\n    timeline_title: Option<String>,\n}",
+         "pub(crate) struct FilmSpecs {\n    timeline_title: Option<String>,\n    /// The language the titles are in.\n    language: Option<String>,\n}"),
+        ("        if self.dock_specs.timeline_title != timeline_title {\n"
+         "            self.dock_specs.edit(|specs| specs.timeline_title = timeline_title);\n        }\n",
+         "        let language = Some(self.ui.language.code().to_string());\n"
+         "        if self.dock_specs.timeline_title != timeline_title || self.dock_specs.language != language {\n"
+         "            self.dock_specs.edit(|specs| {\n"
+         "                specs.timeline_title = timeline_title;\n"
+         "                specs.language = language;\n"
+         "            });\n        }\n"),
+    ])
     # The browser has no system fonts to fall back to: its build carries an Arabic face too.
     hx.edit(root, "crates/text/build.rs", [
         ('matches!(family, "BIZ UDPGothic" | "Noto Sans Thai")', 'matches!(family, "BIZ UDPGothic" | "Noto Sans Thai" | "Noto Sans Arabic")'),
+    ])
+    # Finder is the Mac's: these two show on Windows as well.
+    hx.replace_everywhere(root, RUST + [CATALOGS], [
+        ("Reveal Project in Finder…", "Show Project in Folder…"),
+        ("Reveal in Finder", "Show in Folder"),
     ])
     return len(rows)
 

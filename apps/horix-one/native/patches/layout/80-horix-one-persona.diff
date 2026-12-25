@@ -145,7 +145,7 @@ diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
 index 0e53b4f..2b78f35 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
-@@ -264,6 +264,14 @@ impl DesignApp {
+@@ -264,6 +264,16 @@ impl DesignApp {
          self.session.refresh_outlines();
      }
  
@@ -155,6 +155,8 @@ index 0e53b4f..2b78f35 100644
 +    pub fn horix_one_restyle(&mut self) {
 +        self.styled = false;
 +        self.fonts_ready = false;
++        // The window is HORIX's and has its size already (`fit_window_once` is for one that just opened).
++        self.window_fitted = true;
 +    }
 +
      /// Queue and deadline work, run once per app callback.
