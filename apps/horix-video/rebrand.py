@@ -149,15 +149,13 @@ def theme(root: Path) -> None:
 def shared_theme(root: Path) -> None:
     """The panel frames, their tabs and the shared dialogs are drawn by the Craft framework, from a Craft
     theme of its own, not from Tokens: without one they keep ArtCraft's mid grey and blue. The two dark
-    looks take the HORIX theme Horix Layout carries (horix-layout/theme/horix.json, its colours filled in
-    from hx.UI); Light keeps ArtCraft's light greys with a deeper amber."""
+    looks take theme/horix.json: Horix Layout's (its colours filled in from hx.UI), in the colour names of
+    the older craft-theme this app pins. Light keeps ArtCraft's light greys with a deeper amber."""
     values = {name: f"#{value:06x}" for name, value in hx.UI.items()}
     values |= {"AMBER": f"#{hx.AMBER:06x}", "RED": f"#{hx.RED:06x}"}
-    text = (HERE.parent / "horix-layout/theme/horix.json").read_text(encoding="utf-8")
+    text = (HERE / "theme/horix.json").read_text(encoding="utf-8")
     text = re.sub(r"\$(\w+)", lambda m: values[m.group(1)], text)
-    if text.count('"horix.layout"') != 1:
-        hx.fail("horix-layout/theme/horix.json: its id moved")
-    (root / UI / "horix_theme.json").write_text(text.replace('"horix.layout"', '"horix.video"'), encoding="utf-8")
+    (root / UI / "horix_theme.json").write_text(text, encoding="utf-8")
     hx.edit(root, f"{UI}/framework.rs", [
         ("    let root = RootEnv::new().mode(mode).scale(Scale::new(ctx.zoom_factor()));\n",
          "    let root = RootEnv::new().mode(mode).scale(Scale::new(ctx.zoom_factor()));\n"

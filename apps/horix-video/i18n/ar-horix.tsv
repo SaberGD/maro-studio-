@@ -365,3 +365,40 @@
 	{frames} frames ({seconds} s)	{frames} إطار ({seconds} ث)
 	{name} already exists, so nothing was exported. To replace it, choose it in the save dialog.	الملف {name} موجود بالفعل، لذلك لم يتم تصدير شيء. لاستبداله اختره في نافذة الحفظ.
 	Reveal Project in Finder…	إظهار المشروع في المجلد…
+# Phrases no translation of FilmCraft has yet, and one shortened to fit its button.
+	Send to Queue	إضافة للقائمة
+	Send exports here with Send to Queue, then start the queue.	أرسل عمليات التصدير إلى هنا بزر "إضافة للقائمة"، ثم ابدأ القائمة.
+	Hardware Encoding	الترميز بالعتاد
+	Use the hardware encoder when available	استخدام مرمّز كارت الشاشة عند توفره
+	0. Export Script text	0. تصدير نص النص السينمائي
+	1. Import Text	1. استيراد نص
+	2. Add clips	2. إضافة المقاطع
+	3. Follow candles	3. متابعة الأشرطة
+	4. Add marks	4. إضافة العلامات
+	A candle shows a take's row coverage. Double-click a candle or thumbnail to open Source; press Space to play.	يوضح الشريط الأسطر التي تغطيها اللقطة. انقر نقرًا مزدوجًا على الشريط أو الصورة المصغرة لفتح شاشة المصدر، واضغط Space للتشغيل.
+	Caption Track	مسار التسميات التوضيحية
+	Copy of the project saved to {path}	تم حفظ نسخة من المشروع في {path}
+	Drag the tab to move the panel	اسحب علامة التبويب لنقل اللوحة
+	Export .cube…	تصدير .cube…
+	Exported {path}; not in the LUT: {effects}	تم تصدير {path}، وغير مضمّن في LUT: {effects}
+	Full Screen Program Monitor	شاشة البرنامج بملء الشاشة
+	Get started with Script	ابدأ مع النص السينمائي
+	Lined Script	النص السينمائي المعلَّم (Lined Script)
+	Page	صفحة
+	Pasted text exceeds the 4 MiB limit.	النص الملصوق أكبر من الحد المسموح (4 ميجابايت).
+	Project saved to {path}	تم حفظ المشروع في {path}
+	Reattach this candle's source first.	أعد ربط مصدر هذا الشريط أولًا.
+	Rebind to Selected Project Clip	إعادة الربط بالمقطع المحدد في المشروع
+	Reconnect every matching candle in all scripts. Matching footage keeps its marks; other replacements require review.	إعادة توصيل كل الأشرطة المطابقة في كل النصوص السينمائية. اللقطات المطابقة تحتفظ بعلاماتها، وغيرها يحتاج إلى مراجعة.
+	Reconnected {count} Script candle(s)	تمت إعادة توصيل أشرطة النص السينمائي: {count}
+	Replace matching candles and clear their marks?	هل تريد استبدال الأشرطة المطابقة ومسح علاماتها؟
+	Save your .txt file as UTF-8 plain text, then choose Import Text… above. Or choose New to write a script.	احفظ ملف .txt كنص عادي بترميز UTF-8، ثم اختر «استيراد نص…» بالأعلى، أو اختر «جديد» لكتابة نص سينمائي.
+	Script help	مساعدة النص السينمائي
+	Select a candle row, find the matching frame in Source, then click the diamond Mark button in Script. Click a mark to return to that frame.	حدد سطرًا في الشريط، واعثر على الإطار المطابق في شاشة المصدر، ثم انقر زر العلامة (المعين) في النص السينمائي. انقر العلامة للرجوع إلى ذلك الإطار.
+	Select one available media clip, subclip, or multicamera source in Project first.	حدد أولًا مقطع وسائط أو مقطعًا فرعيًا أو مصدرًا متعدد الكاميرات متاحًا في لوحة المشروع.
+	Select rows, then drag a clip from the Project panel onto the selection.	حدد الأسطر، ثم اسحب مقطعًا من لوحة المشروع إليها.
+	The control server can't listen on 127.0.0.1:{port}: {error}	تعذر تشغيل خادم التحكم على 127.0.0.1:{port}: {error}
+	This preference is not available yet.	هذا الإعداد غير متاح بعد.
+	This updates every matching candle in all scripts.	يحدّث هذا كل الأشرطة المطابقة في كل النصوص السينمائية.
+	Ticked attributes are removed from the selected clips.	تُزال السمات المحددة من المقاطع المختارة.
+	No audio output device found: playing without sound (check Settings > Audio Hardware)	لا يوجد جهاز صوت: التشغيل بدون صوت (راجع الإعدادات > عتاد الصوت)

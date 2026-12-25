@@ -156,6 +156,9 @@ pub struct One {
     layout: layout::Persona,
     video: video::Persona,
     persona: Persona,
+    /// The persona in use when the window was asked to close: closing shows the ones with unsaved work, then Pixel,
+    /// and the next start opens the one in use.
+    closing_from: Option<Persona>,
     /// Whether HORIX draws the window's frame, so that the bar holds its top edge.
     draws_frame: bool,
     /// A message from the last hand-off and when it went up (the context's time).
@@ -174,13 +177,14 @@ impl One {
         let saved = cc.storage.and_then(|s| s.get_string(PERSONA_KEY)).and_then(|k| Persona::from_key(&k));
         let persona = if opened_files { Persona::Pixel } else { saved.unwrap_or(Persona::Pixel) };
         // Pixel's start-up styled nothing yet; Vector and Layout style themselves on their first frame.
-        let mut one = Self { gates, pixel, vector, layout, video, persona: Persona::Pixel, draws_frame: custom_titlebar, note: None };
+        let mut one = Self { gates, pixel, vector, layout, video, persona: Persona::Pixel, closing_from: None, draws_frame: custom_titlebar, note: None };
         one.switch(persona);
         Ok(one)
     }
 
     /// Show `to`, with its own fonts and style from the next frame.
     pub fn switch(&mut self, to: Persona) {
+        self.closing_from = None;
         if to == self.persona {
             return;
         }
@@ -526,7 +530,9 @@ impl eframe::App for One {
             } else {
                 Persona::Pixel
             };
+            let from = self.closing_from.unwrap_or(self.persona);
             self.switch(first);
+            self.closing_from = Some(from);
         }
         match self.persona {
             Persona::Pixel => self.pixel.logic(ctx, frame),
@@ -573,7 +579,7 @@ impl eframe::App for One {
     }
 
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
-        storage.set_string(PERSONA_KEY, self.persona.key().into());
+        storage.set_string(PERSONA_KEY, self.closing_from.unwrap_or(self.persona).key().into());
     }
 
     #[cfg(not(target_os = "macos"))]
