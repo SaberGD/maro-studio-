@@ -14,6 +14,7 @@ deploy/sg-ps/*.zip
 deploy/horix-vectors/*.zip
 deploy/horix-light/*.zip
 deploy/horix-layout/*.zip
+deploy/horix-video/*.zip
 __pycache__/
 deploy/horix-launcher/*.zip
 deploy/horix-one/*.zip

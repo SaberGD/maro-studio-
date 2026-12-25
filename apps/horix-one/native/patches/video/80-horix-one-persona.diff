@@ -1,0 +1,277 @@
+diff --git a/apps/filmcraft/Cargo.toml b/apps/filmcraft/Cargo.toml
+index f447f77..17d9830 100644
+--- a/apps/filmcraft/Cargo.toml
++++ b/apps/filmcraft/Cargo.toml
+@@ -10,6 +10,18 @@ build = "build.rs"
+ [lints]
+ workspace = true
+ 
++# HORIX One: the same app as a library, which HORIX's window shows as its Video persona
++# (`horix_one_persona` in src/main.rs).
++[lib]
++name = "horix_video_app"
++path = "src/main.rs"
++test = false
++doctest = false
++
++[[bin]]
++name = "filmcraft"
++path = "src/main.rs"
++
+ [features]
+ default = []
+ # Speech-to-text (Text panel ▸ Transcribe) with Whisper on the CPU, and model downloads.
+diff --git a/apps/filmcraft/src/main.rs b/apps/filmcraft/src/main.rs
+index 68334c0..9360238 100644
+--- a/apps/filmcraft/src/main.rs
++++ b/apps/filmcraft/src/main.rs
+@@ -21,6 +21,8 @@
+ //! `log` records go to standard error and `<data dir>/Logs/filmcraft.log` (`RUST_LOG` sets the
+ //! levels); see [`logging`].
+ #![cfg_attr(all(target_os = "windows", not(debug_assertions)), windows_subsystem = "windows")]
++// HORIX One builds this file as a library too (`horix_one_persona`), where `main` is unused.
++#![allow(dead_code)]
+ #![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable))]
+ 
+ mod app_nap;
+@@ -494,8 +496,21 @@ fn app_creator(
+     created: Arc<AtomicBool>,
+     session_notice: Option<SessionNotice>,
+ ) -> eframe::AppCreator<'static> {
++    Box::new(move |cc| Ok(Box::new(create_app(cc, launch, Some(graphics), created, session_notice)?)))
++}
++
++/// The app on eframe's window: [`app_creator`]'s, and HORIX One's Video persona ([`horix_one_persona`]), which has
++/// no `graphics` start of its own (the window is HORIX's) and keeps its menus in the window.
++fn create_app(
++    cc: &eframe::CreationContext<'_>,
++    launch: Launch,
++    graphics: Option<graphics::GraphicsStart>,
++    created: Arc<AtomicBool>,
++    session_notice: Option<SessionNotice>,
++) -> Result<FilmcraftApp, Box<dyn std::error::Error + Send + Sync>> {
+     let Launch { control_port, control_input_only, files, demo, startup_flag, recover, data_dir, graphics: _ } = launch;
+-    Box::new(move |cc| {
++    let own_window = graphics.is_some();
++    {
+         filmcraft_ui_egui::framework::install(&cc.egui_ctx, filmcraft_ui_egui::os_window::app_id())
+             .map_err(|error| format!("the UI runtime could not be installed: {error}"))?;
+         filmcraft_ui_egui::install_ime_reset_callbacks(&cc.egui_ctx);
+@@ -508,19 +523,21 @@ fn app_creator(
+             return Err(Box::new(control_server::ControlServerRequired(why.reason())));
+         }
+         // A fallback graphics mode says so in the window, with a button back to the default.
+-        let notice = graphics.degraded().then(|| {
++        let notice = graphics.as_ref().filter(|g| g.degraded()).map(|graphics| {
+             let start = graphics.clone();
+             filmcraft_ui_egui::graphics_notice::GraphicsNotice::new(graphics.mode().label(), Box::new(move || start.reset_to_default()))
+         });
+-        let confirmed = AtomicBool::new(false);
+-        cc.egui_ctx.on_end_pass(
+-            "graphics-start",
+-            Arc::new(move |ui| {
+-                if ui.ctx().cumulative_frame_nr() >= 2 && !confirmed.swap(true, Ordering::Relaxed) {
+-                    graphics.confirm();
+-                }
+-            }),
+-        );
++        if let Some(graphics) = graphics {
++            let confirmed = AtomicBool::new(false);
++            cc.egui_ctx.on_end_pass(
++                "graphics-start",
++                Arc::new(move |ui| {
++                    if ui.ctx().cumulative_frame_nr() >= 2 && !confirmed.swap(true, Ordering::Relaxed) {
++                        graphics.confirm();
++                    }
++                }),
++            );
++        }
+         let mut session = Session::default();
+         if let Some(dir) = data_dir.clone().or_else(default_data_dir) {
+             let mut cfg = AutosaveConfig::new(dir);
+@@ -586,7 +603,7 @@ fn app_creator(
+         if recover == Some(false) {
+             app.dialog = None;
+         }
+-        app.integrated_titlebar = cfg!(target_os = "macos");
++        app.integrated_titlebar = own_window && cfg!(target_os = "macos");
+         if let Some(rs) = cc.wgpu_render_state.clone()
+             && std::env::var_os("FILMCRAFT_CPU_COMPOSITE").is_none()
+         {
+@@ -675,7 +692,7 @@ fn app_creator(
+                 .map(|p| p.to_string_lossy().to_string())
+         }));
+         #[cfg(target_os = "macos")]
+-        {
++        if own_window {
+             let (rx, update, text_menu) = native_menu::install(&app, cc.egui_ctx.clone());
+             app.hooks.pick_color = Some(native_color::picker(text_menu));
+             app.command_inbox = Some(rx);
+@@ -703,8 +720,91 @@ fn app_creator(
+             // From here the app drains the queue on its first pass: stop rejecting requests.
+             ready.store(true, Ordering::Relaxed);
+         }
+-        Ok(Box::new(app))
+-    })
++        Ok(app)
++    }
++}
++
++/// HORIX One: Horix Video as the Video persona of HORIX's window. HORIX's start-up made the window, its graphics
++/// device and the log; this is the part of [`main`] that belongs to Horix Video (its settings, auto-save and crash
++/// recovery, which it shares with the standalone app).
++pub struct Persona {
++    app: FilmcraftApp,
++    ctx: egui::Context,
++}
++
++/// Called while HORIX creates its app, before the context's first pass: the Craft runtime refuses to install inside
++/// one. The menus stay inside the window.
++pub fn horix_one_persona(cc: &eframe::CreationContext<'_>) -> Result<Persona, Box<dyn std::error::Error + Send + Sync>> {
++    register_hardware_decoders();
++    register_gpu_frame_renderer();
++    let launch = Launch {
++        control_port: None,
++        control_input_only: false,
++        files: Vec::new(),
++        demo: false,
++        startup_flag: false,
++        recover: None,
++        data_dir: None,
++        graphics: None,
++    };
++    let app = create_app(cc, launch, None, Arc::new(AtomicBool::new(false)), None)?;
++    Ok(Persona { app, ctx: cc.egui_ctx.clone() })
++}
++
++impl Persona {
++    /// Another persona shows: nothing plays on behind it.
++    pub fn hide(&mut self) {
++        self.app.stop();
++        self.app.stop_source();
++    }
++
++    /// This persona shows again, after one with other fonts, style and interface scale.
++    pub fn show(&mut self) {
++        self.app.horix_one_restyle(&self.ctx);
++    }
++
++    /// Whether the project has unsaved changes the user was not asked about yet (quitting asks first).
++    pub fn unsaved(&self) -> bool {
++        !self.app.quit_confirmed && self.app.session.is_dirty()
++    }
++
++    /// Import `bytes` named `name` (a picture another persona exported) into the project. The project keeps the
++    /// file's path, so it goes to `folder`, which stays.
++    pub fn import_bytes(&mut self, folder: &std::path::Path, name: &str, bytes: &[u8]) -> Result<(), String> {
++        std::fs::create_dir_all(folder).map_err(|e| e.to_string())?;
++        let path = folder.join(name);
++        std::fs::write(&path, bytes).map_err(|e| e.to_string())?;
++        self.app.session.execute("file.import", json!({"paths": [path.to_string_lossy()]})).map(|_| ()).map_err(|e| e.to_string())
++    }
++
++    /// Where the pictures sent from other personas are kept: `From HORIX One` beside the project, or in Horix Video's
++    /// data folder while the project has no file.
++    pub fn import_folder(&self) -> Option<std::path::PathBuf> {
++        let beside = self.app.session.path.as_ref().and_then(|p| std::path::Path::new(p).parent().map(std::path::Path::to_path_buf));
++        beside.or_else(default_data_dir).map(|d| d.join("From HORIX One"))
++    }
++}
++
++impl eframe::App for Persona {
++    fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
++        self.app.logic(ctx, frame);
++    }
++    fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
++        self.app.raw_input_hook(ctx, raw_input);
++    }
++    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
++        self.app.ui(ui, frame);
++    }
++    // HORIX One: Horix Vectors' macOS build turns on eframe's OpenGL renderer, and `on_exit` is then
++    // given its context, in every crate of the build.
++    #[cfg(not(target_os = "macos"))]
++    fn on_exit(&mut self) {
++        self.app.on_exit();
++    }
++    #[cfg(target_os = "macos")]
++    fn on_exit(&mut self, gl: Option<&eframe::glow::Context>) {
++        self.app.on_exit(gl);
++    }
+ }
+ 
+ /// Files copied in the file manager, else an image, on the system clipboard (Paste, #611).
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+index a50ce74..9da8630 100644
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -207,6 +207,36 @@ impl FilmcraftApp {
+ }
+ 
+ impl FilmcraftApp {
++    /// HORIX One: its window shows another persona's interface too, with that persona's fonts, style and zoom.
++    /// Before this one shows again, its own go back on the context (from the next frame, as on the first).
++    pub fn horix_one_restyle(&mut self, ctx: &egui::Context) {
++        self.styled = false;
++        self.fonts_ready = false;
++        self.applied_ui_scale = None;
++        self.applied_prefs = None;
++        ctx.set_zoom_factor(1.0);
++    }
++
++    /// The window is closing ([`eframe::App::on_exit`]): cancel outstanding screenshots with one error reply each,
++    /// end per-viewport IME reset state, shut the session down so its recovery journal is flushed or removed, and
++    /// start an update that waits for the exit.
++    fn horix_one_exit(&mut self) {
++        self.remember_layout();
++        // Late screenshot callbacks now find a dropped slot and write nothing; clients get one error.
++        capture::cancel_all(self);
++        for viewport in self.ime_viewports.drain(..) {
++            self.ime_reset.end_viewport(viewport);
++        }
++        // Flush the recovery journal and stop the auto-save worker; a session with nothing unsaved
++        // removes its journal, one with unsaved changes keeps it for the next launch.
++        self.session.shutdown();
++        // An update waiting for the exit starts its install helper now.
++        crate::updates_ui::exiting(self);
++        // The one path macOS has: its quit ends the process after this, before `run_native`
++        // returns, so the Nightly session record is finished here (and once, everywhere else).
++        crate::exit_hook::run_once();
++    }
++
+     /// Install the theme once, then keep fonts ready; a saved language without its system face
+     /// falls back to English as before.
+     fn logic_theme(&mut self, ctx: &egui::Context) {
+@@ -517,24 +547,15 @@ impl eframe::App for FilmcraftApp {
+         crate::framework::close_path(ctx, self);
+     }
+ 
+-    /// Cancel outstanding screenshots with one error reply each, end per-viewport IME reset
+-    /// state, shut the session down so its recovery journal is flushed or removed, and start an
+-    /// update that waits for the exit.
++    // HORIX One: Horix Vectors' macOS build turns on eframe's OpenGL renderer, and `on_exit` is then
++    // given its context, in every crate of the build.
++    #[cfg(not(target_os = "macos"))]
+     fn on_exit(&mut self) {
+-        self.remember_layout();
+-        // Late screenshot callbacks now find a dropped slot and write nothing; clients get one error.
+-        capture::cancel_all(self);
+-        for viewport in self.ime_viewports.drain(..) {
+-            self.ime_reset.end_viewport(viewport);
+-        }
+-        // Flush the recovery journal and stop the auto-save worker; a session with nothing unsaved
+-        // removes its journal, one with unsaved changes keeps it for the next launch.
+-        self.session.shutdown();
+-        // An update waiting for the exit starts its install helper now.
+-        crate::updates_ui::exiting(self);
+-        // The one path macOS has: its quit ends the process after this, before `run_native`
+-        // returns, so the Nightly session record is finished here (and once, everywhere else).
+-        crate::exit_hook::run_once();
++        self.horix_one_exit();
++    }
++    #[cfg(target_os = "macos")]
++    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
++        self.horix_one_exit();
+     }
+ 
+     /// Eframe's UI entry: begin this pass's IME reset state, suspend custom controls when no

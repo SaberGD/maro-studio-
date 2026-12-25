@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HORIX One</title>
-  <meta name="description" content="HORIX One: Vector, Pixel and Layout design in one app, by Saber Group">
+  <meta name="description" content="HORIX One: Vector, Pixel, Layout and Video in one app, by Saber Group">
   <meta name="theme-color" content="#141415">
   <link rel="icon" href="horix-one-icon.svg" type="image/svg+xml">
   <style>
@@ -88,6 +88,9 @@
       <button class="persona" id="tab-layout" data-persona="layout" role="tab" aria-controls="workspace" aria-selected="false" tabindex="-1" title="Layout: تصميم صفحات وكتب ومجلات (بديل InDesign)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
         Layout</button>
+      <button class="persona" id="tab-video" data-persona="video" role="tab" aria-controls="workspace" aria-selected="false" tabindex="-1" title="Video: مونتاج الفيديو (بديل Premiere)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16"/><path d="M17 4v16"/><path d="M2 9h5"/><path d="M2 15h5"/><path d="M17 9h5"/><path d="M17 15h5"/></svg>
+        Video</button>
     </div>
     <div id="spacer"></div>
     <button class="act" id="handoff" hidden></button>
@@ -100,19 +103,19 @@
     <!--HORIX_LOADER-->
   </div>
   <script>
-    // HORIX One on the web: one page, three personas (each a full app in its own same-origin frame,
+    // HORIX One on the web: one page, four personas (each a full app in its own same-origin frame,
     // loaded on first use), and the hand-off between them:
     //  - Vector → Pixel: the drawing as SVG with its text as outlines (window.vectorcraft), opened
     //    in Pixel as editable shape layers (wasmBindings.horix_open).
     //  - Pixel → Vector: the image as PNG (wasmBindings.horix_command "file.export.quickExportAsPng",
     //    caught by window.horixOneCapture instead of downloading), opened in Vector.
     (function () {
-      var PERSONAS = { vector: 'vector/', pixel: 'pixel/', layout: 'layout/' };
+      var PERSONAS = { vector: 'vector/', pixel: 'pixel/', layout: 'layout/', video: 'video/' };
       var renderOptions = new URLSearchParams(location.search).has('webgl') ? '?webgl' : '';
       var COPY = {
         ar: {
           tabs: 'مساحات العمل', desktop: 'نسخة الديسكتوب', language: 'EN', languageLabel: 'Switch to English',
-          vector: 'Vector: تصميم فيكتور ولوجوهات', pixel: 'Pixel: تعديل الصور', layout: 'Layout: تصميم صفحات وكتب ومجلات',
+          vector: 'Vector: تصميم فيكتور ولوجوهات', pixel: 'Pixel: تعديل الصور', layout: 'Layout: تصميم صفحات وكتب ومجلات', video: 'Video: مونتاج الفيديو',
           toPixel: 'افتح التصميم في <bdi>Pixel</bdi>', toVector: 'افتح الصورة في <bdi>Vector</bdi>',
           pixelHint: 'الرسمة تتنقل لـPixel كطبقات أشكال تقدر تعدّلها', vectorHint: 'الصورة تتنقل لـVector كصورة في مستند جديد',
           loading: 'بنحمّل <bdi>HORIX One</bdi>…', preparing: 'بنجهّز الأدوات…', ready: 'جاهز',
@@ -125,7 +128,7 @@
         },
         en: {
           tabs: 'Workspaces', desktop: 'Desktop app', language: 'عربي', languageLabel: 'التبديل إلى العربية',
-          vector: 'Vector: vector illustration and logos', pixel: 'Pixel: photo editing', layout: 'Layout: books and editorial design',
+          vector: 'Vector: vector illustration and logos', pixel: 'Pixel: photo editing', layout: 'Layout: books and editorial design', video: 'Video: video editing',
           toPixel: 'Open design in Pixel', toVector: 'Open image in Vector',
           pixelHint: 'Open the drawing in Pixel as editable shape layers', vectorHint: 'Open the image in Vector in a new document',
           loading: 'Loading HORIX One…', preparing: 'Preparing tools…', ready: 'Ready',
@@ -146,7 +149,7 @@
       var ICON_TO_PIXEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
       var language = 'ar', copy = COPY.ar;
       function labelHandoff(name) {
-        handoff.hidden = name === 'layout';
+        handoff.hidden = name === 'layout' || name === 'video';
         handoff.innerHTML = '<span>' + (name === 'vector' ? copy.toPixel : copy.toVector) + '</span>' + ICON_TO_PIXEL;
         handoff.setAttribute('aria-label', handoff.querySelector('span').textContent);
         handoff.title = name === 'vector' ? copy.pixelHint : copy.vectorHint;
@@ -186,7 +189,7 @@
       }
       // HORIX One's loading screen over a persona until it runs: the persona's own screen (it keeps
       // its id until the app starts) drives the progress shown here.
-      var LOADING_IDS = { vector: 'vectorcraft_loading', pixel: 'sgps_loading', layout: 'designcraft_loading' };
+      var LOADING_IDS = { vector: 'vectorcraft_loading', pixel: 'sgps_loading', layout: 'designcraft_loading', video: 'loading' };
       var ready = {}, cover = document.getElementById('one_loading'), coverFor = null, coverTimer = 0;
       var oneWipe = document.getElementById('hx_wipe'), oneMark = oneWipe && oneWipe.ownerSVGElement;
       var oneBar = cover.querySelector('.hx-bar'), oneStatus = document.getElementById('one_status');
@@ -228,6 +231,10 @@
         var f = frame(name);
         coverPersona(name);
         Object.keys(frames).forEach(function (k) { frames[k].classList.toggle('on', k === name); });
+        // A hidden persona keeps running: nothing plays on behind the one that shows.
+        if (name !== 'video' && ready.video) {
+          try { frames.video.contentWindow.filmcraft.request('ui.playback', { action: 'stop' }).catch(function () {}); } catch (e) { /* not running */ }
+        }
         bar.querySelectorAll('.persona').forEach(function (b) {
           var selected = b.dataset.persona === name;
           b.setAttribute('aria-selected', String(selected));
@@ -235,7 +242,7 @@
         });
         workspace.setAttribute('aria-labelledby', 'tab-' + name);
         current = name;
-        // Layout has no hand-off on the web yet (the desktop app has them).
+        // Layout and Video have no hand-off on the web yet (the desktop app has Layout's).
         labelHandoff(name);
         try { localStorage.setItem('horix-one/persona', name); } catch (e) {}
         if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);

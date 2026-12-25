@@ -1,3 +1,4 @@
 # Patch files must keep LF line endings on every platform, or git apply rejects them.
 apps/sg-ps/patches/*.diff text eol=lf
 apps/horix-light/patches/*.diff text eol=lf
+apps/horix-video/patches/*.diff text eol=lf

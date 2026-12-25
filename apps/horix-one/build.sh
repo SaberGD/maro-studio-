@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# Build HORIX One for the web: one site with the persona bar (web/index.html) and its three
-# personas, Vector (Horix Vectors, under vector/), Pixel (HORIX, under pixel/) and Layout (Horix
-# Layout, under layout/). All are on one origin, so the bar hands documents from one persona to
+# Build HORIX One for the web: one site with the persona bar (web/index.html) and its four
+# personas, Vector (Horix Vectors, under vector/), Pixel (HORIX, under pixel/), Layout (Horix
+# Layout, under layout/) and Video (Horix Video, under video/). All are on one origin, so the bar hands documents from one persona to
 # the other.
 #
 # Usage: apps/horix-one/build.sh
-# Env:   HORIX_ONE_PIXEL / HORIX_ONE_VECTOR / HORIX_ONE_LAYOUT: sites already built (HORIX with
-#        HORIX_PUBLIC_URL=/pixel/, Horix Vectors and Horix Layout as they are) to use instead of
+# Env:   HORIX_ONE_PIXEL / HORIX_ONE_VECTOR / HORIX_ONE_LAYOUT / HORIX_ONE_VIDEO: sites already built (HORIX with
+#        HORIX_PUBLIC_URL=/pixel/, Horix Vectors, Horix Layout and Horix Video as they are) to use instead of
 #        building them here.
-# Needs: what apps/sg-ps/build.sh, apps/horix-vectors/build.sh and apps/horix-layout/build.sh need.
+# Needs: what apps/sg-ps/build.sh, apps/horix-vectors/build.sh, apps/horix-layout/build.sh and
+#        apps/horix-video/build.sh need.
 # Output: deploy/horix-one/horix-one-<version>-web.zip, with the site in horix-one/.
 set -euo pipefail
 
@@ -34,10 +35,16 @@ if [ -z "$LAYOUT" ]; then
   HORIX_LAYOUT_WORK="$WORK/layout" "$REPO/apps/horix-layout/build.sh"
   LAYOUT="$WORK/layout/site/horix-layout"
 fi
+VIDEO="${HORIX_ONE_VIDEO:-}"
+if [ -z "$VIDEO" ]; then
+  HORIX_VIDEO_WORK="$WORK/video" "$REPO/apps/horix-video/build.sh"
+  VIDEO="$WORK/video/site/horix-video"
+fi
 # The Pixel site must be built for /pixel/ (its page loads its files from there).
 grep -q '/pixel/' "$PIXEL/index.html" || { echo "error: $PIXEL is not built for /pixel/ (HORIX_PUBLIC_URL)" >&2; exit 1; }
 [ -f "$VECTOR/index.html" ] || { echo "error: no Horix Vectors site in $VECTOR" >&2; exit 1; }
 [ -f "$LAYOUT/index.html" ] || { echo "error: no Horix Layout site in $LAYOUT" >&2; exit 1; }
+[ -f "$VIDEO/index.html" ] || { echo "error: no Horix Video site in $VIDEO" >&2; exit 1; }
 
 SITE="$WORK/site/horix-one"
 rm -rf "$WORK/site"
@@ -50,7 +57,7 @@ from pathlib import Path
 sys.path.insert(0, sys.argv[1])
 import horix_rebrand as hx
 here, out, build = Path(sys.argv[2]), sys.argv[3], sys.argv[4]
-html, css, _ = hx.horix_loader("HORIX One", "VECTOR · PIXEL · LAYOUT", box="one_loading", stalled="one_stalled",
+html, css, _ = hx.horix_loader("HORIX One", "VECTOR · PIXEL · LAYOUT · VIDEO", box="one_loading", stalled="one_stalled",
                                status="one_status", badge=hx.icon_badge(here))
 t = (here / "web/index.html").read_text(encoding="utf-8")
 for mark, value in (("<!--HORIX_LOADER-->", html), ("/*HORIX_LOADER_CSS*/", css),
@@ -70,6 +77,7 @@ cp "$HERE/web/.htaccess" "$SITE/.htaccess"
 cp -R "$PIXEL" "$SITE/pixel"
 cp -R "$VECTOR" "$SITE/vector"
 cp -R "$LAYOUT" "$SITE/layout"
+cp -R "$VIDEO" "$SITE/video"
 ZIP="$OUT/horix-one-$VERSION-web.zip"
 rm -f "$ZIP"
 (cd "$WORK/site" && zip -qr9 "$ZIP" horix-one)

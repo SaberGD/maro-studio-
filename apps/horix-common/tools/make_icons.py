@@ -4,7 +4,8 @@
 The falcon is copied from apps/sg-ps/assets/horix-symbol.svg without changing its geometry (brand
 guide). Each product adds one small Horix Red badge in the lower right: a pen anchor with its
 handles (Vectors), an aperture (Light), four app tiles (Launcher), a pixel grid under a pen
-curve (One), a page with a picture over lines of text (Layout).
+curve (One), a page with a picture over lines of text (Layout), a play mark over a
+timeline (Video).
 
     pip install cairosvg pillow
     python3 -I apps/horix-common/tools/make_icons.py vectors apps/horix-vectors/assets/app-icon
@@ -12,6 +13,7 @@ curve (One), a page with a picture over lines of text (Layout).
     python3 -I apps/horix-common/tools/make_icons.py launcher apps/horix-launcher/assets/app-icon
     python3 -I apps/horix-common/tools/make_icons.py one     apps/horix-one/assets/app-icon
     python3 -I apps/horix-common/tools/make_icons.py layout  apps/horix-layout/assets/app-icon
+    python3 -I apps/horix-common/tools/make_icons.py video   apps/horix-video/assets/app-icon
 
 Writes icon.svg (1024 tile), favicon.svg, and PNGs at 16..1024 plus icon.ico; macOS .icns is
 built from the PNGs by Pillow.
@@ -31,6 +33,11 @@ SYMBOL = HERE.parent.parent / "sg-ps/assets/horix-symbol.svg"
 INK, IVORY, RED = "#141314", "#F3EFE8", "#D63C32"
 
 BADGES = {
+    # Video: a play mark over two clips on a timeline.
+    "video": f"""
+  <path d="M -44 -122 L 62 -60 L -44 2 Z" fill="{IVORY}" stroke="{IVORY}" stroke-width="16" stroke-linejoin="round"/>
+  <rect x="-122" y="50" width="112" height="60" rx="12" fill="{IVORY}"/>
+  <rect x="10" y="50" width="112" height="60" rx="12" fill="none" stroke="{IVORY}" stroke-width="14"/>""",
     # Layout: a page, its picture frame at the top and lines of text below.
     "layout": f"""
   <rect x="-108" y="-132" width="216" height="264" rx="14" fill="none" stroke="{IVORY}" stroke-width="16"/>

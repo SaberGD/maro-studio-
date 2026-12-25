@@ -1,12 +1,13 @@
 # Builds the web versions of Horix Vectors (apps/horix-vectors, rebranded VectorCraft), Horix
 # Light (apps/horix-light, rebranded LightCraft) and Horix Layout (apps/horix-layout, rebranded
-# DesignCraft), keeps each zip as a build artifact, and on the default branch publishes them to
-# https://vectors.horix.live/, https://light.horix.live/ and https://layout.horix.live/.
+# DesignCraft) and Horix Video (apps/horix-video, rebranded FilmCraft), keeps each zip as a build
+# artifact, and on the default branch publishes them to https://vectors.horix.live/,
+# https://light.horix.live/, https://layout.horix.live/ and https://video.horix.live/.
 # Needs the repository secret HOSTINGER_API_TOKEN (the same one HORIX uses). The first deploy
 # creates each subdomain through the Hostinger API (ensure-subdomain.sh). Optional repository
-# variables: HORIX_VECTORS_DOMAIN, HORIX_LIGHT_DOMAIN, HORIX_LAYOUT_DOMAIN, and, to upload somewhere else than where the
+# variables: HORIX_VECTORS_DOMAIN, HORIX_LIGHT_DOMAIN, HORIX_LAYOUT_DOMAIN, HORIX_VIDEO_DOMAIN, and, to upload somewhere else than where the
 # subdomain was found, HORIX_<APP>_UPLOAD_DOMAIN and HORIX_<APP>_UPLOAD_DIR.
-name: Build Horix Vectors, Light and Layout
+name: Build Horix Vectors, Light, Layout and Video
 
 on:
   push:
@@ -15,9 +16,11 @@ on:
       - "apps/horix-vectors/**"
       - "apps/horix-light/**"
       - "apps/horix-layout/**"
+      - "apps/horix-video/**"
       - "archive/vectorcraft/**"
       - "archive/lightcraft/**"
       - "archive/designcraft/**"
+      - "archive/filmcraft/**"
       - "apps/sg-ps/ai/fetch.py"
       - ".github/workflows/build-horix-family.yml"
   workflow_dispatch:
@@ -35,6 +38,7 @@ jobs:
           - { app: vectors, up: vectorcraft }
           - { app: light, up: lightcraft }
           - { app: layout, up: designcraft }
+          - { app: video, up: filmcraft }
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
@@ -52,15 +56,15 @@ jobs:
         run: command -v brotli >/dev/null || sudo apt-get install -y --no-install-recommends brotli
 
       - name: trunk (Horix Vectors, Horix Layout)
-        if: matrix.app != 'light'
+        if: matrix.app == 'vectors' || matrix.app == 'layout'
         run: |
           curl -fsSL https://github.com/trunk-rs/trunk/releases/download/v0.21.14/trunk-x86_64-unknown-linux-gnu.tar.gz | sudo tar -xz -C /usr/local/bin trunk
           trunk --version
 
-      - name: wasm-bindgen CLI at the version in Cargo.lock (Horix Light)
-        if: matrix.app == 'light'
+      - name: wasm-bindgen CLI at the version in Cargo.lock (Horix Light, Horix Video)
+        if: matrix.app == 'light' || matrix.app == 'video'
         run: |
-          v="$(tar -xzOf archive/lightcraft/lightcraft-source-*.tar.gz --wildcards '*/Cargo.lock' | grep -A1 '^name = "wasm-bindgen"$' | sed -n 's/version = "\(.*\)"/\1/p')"
+          v="$(tar -xzOf archive/${{ matrix.up }}/${{ matrix.up }}-source-*.tar.gz --wildcards '*/Cargo.lock' | grep -A1 '^name = "wasm-bindgen"$' | sed -n 's/version = "\(.*\)"/\1/p')"
           curl -fsSL "https://github.com/rustwasm/wasm-bindgen/releases/download/$v/wasm-bindgen-$v-x86_64-unknown-linux-musl.tar.gz" | tar -xz
           sudo cp "wasm-bindgen-$v-x86_64-unknown-linux-musl/wasm-bindgen" /usr/local/bin/
           wasm-bindgen --version
@@ -107,9 +111,9 @@ jobs:
         env:
           HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
           HOSTINGER_USERNAME: ${{ vars.HOSTINGER_USERNAME || 'u570689065' }}
-          DOMAIN: ${{ matrix.app == 'vectors' && (vars.HORIX_VECTORS_DOMAIN || 'vectors.horix.live') || matrix.app == 'light' && (vars.HORIX_LIGHT_DOMAIN || 'light.horix.live') || (vars.HORIX_LAYOUT_DOMAIN || 'layout.horix.live') }}
-          SET_UPLOAD_DOMAIN: ${{ matrix.app == 'vectors' && vars.HORIX_VECTORS_UPLOAD_DOMAIN || matrix.app == 'light' && vars.HORIX_LIGHT_UPLOAD_DOMAIN || matrix.app == 'layout' && vars.HORIX_LAYOUT_UPLOAD_DOMAIN || '' }}
-          SET_UPLOAD_DIR: ${{ matrix.app == 'vectors' && vars.HORIX_VECTORS_UPLOAD_DIR || matrix.app == 'light' && vars.HORIX_LIGHT_UPLOAD_DIR || matrix.app == 'layout' && vars.HORIX_LAYOUT_UPLOAD_DIR || '' }}
+          DOMAIN: ${{ matrix.app == 'vectors' && (vars.HORIX_VECTORS_DOMAIN || 'vectors.horix.live') || matrix.app == 'light' && (vars.HORIX_LIGHT_DOMAIN || 'light.horix.live') || matrix.app == 'video' && (vars.HORIX_VIDEO_DOMAIN || 'video.horix.live') || (vars.HORIX_LAYOUT_DOMAIN || 'layout.horix.live') }}
+          SET_UPLOAD_DOMAIN: ${{ matrix.app == 'vectors' && vars.HORIX_VECTORS_UPLOAD_DOMAIN || matrix.app == 'light' && vars.HORIX_LIGHT_UPLOAD_DOMAIN || matrix.app == 'layout' && vars.HORIX_LAYOUT_UPLOAD_DOMAIN || matrix.app == 'video' && vars.HORIX_VIDEO_UPLOAD_DOMAIN || '' }}
+          SET_UPLOAD_DIR: ${{ matrix.app == 'vectors' && vars.HORIX_VECTORS_UPLOAD_DIR || matrix.app == 'light' && vars.HORIX_LIGHT_UPLOAD_DIR || matrix.app == 'layout' && vars.HORIX_LAYOUT_UPLOAD_DIR || matrix.app == 'video' && vars.HORIX_VIDEO_UPLOAD_DIR || '' }}
         run: |
           echo "DOMAIN=$DOMAIN" >> "$GITHUB_ENV"
           if [ -n "$SET_UPLOAD_DOMAIN" ]; then

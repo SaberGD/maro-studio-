@@ -11,6 +11,7 @@
 | `vectorcraft/vectorcraft-source-0.27.0.tar.gz` | `git archive` لـ[storytold/vectorcraft](https://github.com/storytold/vectorcraft) عند tag `v0.27.0` (commit `afcec8a0331eda50a9f2fd5063b6bf8b846bb099`)، أساس Horix Vectors | `8a2b8f6432fee4a8d039456be7d0ea83f3eb46affcce6c77c67cb87247655383` |
 | `lightcraft/lightcraft-source-0.23.0.tar.gz` | `git archive` لـ[storytold/lightcraft](https://github.com/storytold/lightcraft) عند tag `v0.23.0` (commit `4ddea79fae78d10b3d2b86ac108a26fa9ed01581`)، أساس Horix Light | `a2abe8be3a03305e7905a8b4d840c35a5de9812e8035c222ff635970b2c3590f` |
 | `designcraft/designcraft-source-0.23.0.tar.gz` | `git archive` لـ[storytold/designcraft](https://github.com/storytold/designcraft) عند tag `v0.23.0` (commit `e5000ffe675b4e0fc1b992e2ae81367c9e4034f3`)، أساس Horix Layout | `8200ac1789b71bb89e2e552e714b4efea28af0e443f97fc63c41d6751b6bfb4e` |
+| `filmcraft/filmcraft-source-0.21.1.tar.gz` | `git archive` لـ[storytold/filmcraft](https://github.com/storytold/filmcraft) عند tag `v0.21.1` (commit `b2853f13f27f3bafdaf96666f9c5f121bf98f7df`)، أساس Horix Video | `721cc92780c77f66589a8e7e7c72780935728d0aae0b75782cf99115c5946d4e` |
 | `craft-launcher/craft-launcher-source-0.4.1.tar.gz` | `git archive` لـ[storytold/craft-launcher](https://github.com/storytold/craft-launcher) عند commit `307efcf45a080af9643e750d43034eb25540cef8`، أساس HORIX Launcher | `e5224086f0242bd2185bbe57eba441af10e96b69e7fd4a48c7cb365331555b78` |
 
 البناء من الكود (محتاج Rust ≥ 1.95):

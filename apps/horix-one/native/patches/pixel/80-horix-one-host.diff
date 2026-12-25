@@ -2,7 +2,7 @@ diff --git a/apps/photocraft/Cargo.toml b/apps/photocraft/Cargo.toml
 index 19f5423..8cf093e 100644
 --- a/apps/photocraft/Cargo.toml
 +++ b/apps/photocraft/Cargo.toml
-@@ -45,6 +45,10 @@ clap = { workspace = true }
+@@ -45,6 +45,12 @@ clap = { workspace = true }
  thiserror = { workspace = true }
  
  [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
@@ -10,6 +10,8 @@ index 19f5423..8cf093e 100644
 +horix-vectors-app = { package = "vectorcraft", path = "../../../vector/apps/vectorcraft" }
 +# HORIX One: Horix Layout, the Layout persona.
 +horix-layout-app = { package = "designcraft", path = "../../../layout/apps/designcraft" }
++# HORIX One: Horix Video, the Video persona.
++horix-video-app = { package = "filmcraft", path = "../../../video/apps/filmcraft" }
  tempfile = "=3.27.0"
  craft-xml = { workspace = true }
  craft-update = { workspace = true }
@@ -24,7 +26,7 @@ index 124b598..f866083 100644
 -        .set("ProductName", if nightly { "HORIX Nightly" } else { "HORIX" })
 -        .set("FileDescription", if nightly { "HORIX Nightly image editor" } else { "HORIX image editor" })
 +        .set("ProductName", "HORIX One")
-+        .set("FileDescription", "HORIX One: Vector, Pixel and Layout")
++        .set("FileDescription", "HORIX One: Vector, Pixel, Layout and Video")
          .set("CompanyName", "Saber Group Academy")
          .set("LegalCopyright", "Copyright (c) the HORIX authors. MIT OR Apache-2.0.")
 -        .set("OriginalFilename", "HORIX.exe")
@@ -79,8 +81,8 @@ index ea4f22b..195bc15 100644
                  photocraft_ui_egui::notices::post(&mut app, title, lines, craft::theme::variant::Tone::Neutral, None);
              }
 -            Ok(app)
-+            // HORIX One: this window shows Horix Vectors and Horix Layout too, as personas.
-+            Ok(Box::new(horix_one::One::new(cc, app, integrated_frame, !files.is_empty(), gates)))
++            // HORIX One: this window shows Horix Vectors, Horix Layout and Horix Video too, as personas.
++            Ok(Box::new(horix_one::One::new(cc, app, integrated_frame, !files.is_empty(), gates)?))
          }),
      );
      // This is a controlled return, even for a handled startup error or CPU relaunch. Release

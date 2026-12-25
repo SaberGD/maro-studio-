@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Build HORIX One for the desktop: HORIX (Pixel), Horix Vectors (Vector) and Horix Layout (Layout)
-# natively in one window,
+# Build HORIX One for the desktop: HORIX (Pixel), Horix Vectors (Vector), Horix Layout (Layout) and
+# Horix Video (Video) natively in one window,
 # named the way HORIX Launcher reads releases.
 #
 # Usage: apps/horix-one/native/package.sh windows|macos
@@ -8,12 +8,12 @@
 #              (horix-one.exe at the top, the AI runtime beside it, the models in models/)
 #   macos   -> deploy/horix-one-desktop/horix-one-<v>-macos-universal.dmg ("HORIX One.app")
 #
-# prepare.sh makes the three apps' sources as their own builds do (rebrand.py and its patches), side
-# by side in <work>/pixel, <work>/vector and <work>/layout; then:
-#   - patches/vector and patches/layout make Horix Vectors' and Horix Layout's apps libraries too
-#     (`horix_one_persona`, the Vector and Layout personas);
+# prepare.sh makes the four apps' sources as their own builds do (rebrand.py and its patches), side
+# by side in <work>/pixel, <work>/vector, <work>/layout and <work>/video; then:
+#   - patches/vector, patches/layout and patches/video make Horix Vectors', Horix Layout's and Horix
+#     Video's apps libraries too (`horix_one_persona`, the Vector, Layout and Video personas);
 #   - patches/pixel makes HORIX's window host them (horix_one.rs: the persona bar and the hand-offs),
-#     with HORIX One's names, and Cargo.lock is the three apps' dependencies together.
+#     with HORIX One's names, and Cargo.lock is the four apps' dependencies together.
 # The version is apps/horix-one/VERSION plus HORIX_BUILD_NUMBER (CI's run number).
 # Needs: Rust >= 1.95 (macOS: the aarch64 and x86_64 apple-darwin targets), python3, git, 7z (Windows).
 set -euo pipefail
@@ -39,6 +39,7 @@ command -v cygpath >/dev/null 2>&1 && TARGET_DIR="$(cygpath -u "$CARGO_TARGET_DI
 PIXEL="$WORK/pixel"
 VECTOR="$WORK/vector"
 LAYOUT="$WORK/layout"
+VIDEO="$WORK/video"
 
 # The Vector persona's typefaces must be inside the program, as in Horix Vectors' own packages.
 fonts_inside() {
@@ -60,6 +61,8 @@ licences() {
     cat "$VECTOR/NOTICE"
     printf '\n==== Horix Layout (the Layout persona) ====\n\n'
     cat "$LAYOUT/NOTICE"
+    printf '\n==== Horix Video (the Video persona) ====\n\n'
+    cat "$VIDEO/NOTICE"
     printf '\n==== MobileSAM (models/mobile_sam_image_encoder.onnx, models/sam_mask_decoder_multi.onnx) ====\n\n'
     printf 'MobileSAM, Copyright the MobileSAM authors (github.com/ChaoningZhang/MobileSAM). ONNX export by\nhuggingface.co/Acly/MobileSAM (MIT). Mask decoder from Segment Anything, Copyright Meta Platforms, Inc.\n\n'
     cat "$REPO/apps/sg-ps/ai/LICENSE-MobileSAM.txt"
@@ -86,7 +89,7 @@ case "$OS" in
     export HORIX_PORTABLE=1
     # The exe reports this version, which HORIX Launcher checks after unpacking.
     export HORIX_VERSION="$VERSION"
-    # Three apps' interfaces compile side by side here: with one codegen unit each and ThinLTO they
+    # Four apps' interfaces compile side by side here: with one codegen unit each and ThinLTO they
     # need more than the hosted Windows machine's 16 GB (rustc: "out of memory").
     export CARGO_PROFILE_RELEASE_LTO="${CARGO_PROFILE_RELEASE_LTO:-false}"
     export CARGO_PROFILE_RELEASE_CODEGEN_UNITS="${CARGO_PROFILE_RELEASE_CODEGEN_UNITS:-16}"
@@ -96,7 +99,7 @@ case "$OS" in
     mkdir -p "$PKG"
     cp "$TARGET_DIR/$T/release/photocraft.exe" "$PKG/$ID.exe"
     cp "$VECTOR/packaging/windows/portable.txt" "$PKG/portable.txt"
-    printf 'HORIX One %s by Saber Group Academy\r\n\r\nRun horix-one.exe: Vector (Horix Vectors) and Pixel (HORIX) in one window; the bar at the top\r\nswitches between them and opens your work in the other one. It is portable: its settings stay\r\nin the HORIX-Data and VectorCraftData folders beside it.\r\n\r\nhttps://one.horix.live/ is HORIX One in the browser.\r\n' "$VERSION" > "$PKG/README.txt"
+    printf 'HORIX One %s by Saber Group Academy\r\n\r\nRun horix-one.exe: Vector (Horix Vectors), Pixel (HORIX), Layout (Horix Layout) and Video\r\n(Horix Video) in one window; the bar at the top switches between them and opens your work in\r\nanother one. It is portable: its settings stay in the folders beside it (HORIX-Data,\r\nVectorCraftData, data).\r\n\r\nhttps://one.horix.live/ is HORIX One in the browser.\r\n' "$VERSION" > "$PKG/README.txt"
     # HORIX AI selection: the runtime beside the exe, the models (MobileSAM, IS-Net) in models/.
     "$PY" -I "$REPO/apps/sg-ps/ai/fetch.py" "$PKG" windows
     "$PY" -I "$REPO/apps/sg-ps/ai/fetch.py" "$PKG/models" models
@@ -144,6 +147,7 @@ p = plistlib.loads(text.encode())
 p.update({
     "CFBundleName": name, "CFBundleDisplayName": name, "CFBundleExecutable": name, "CFBundleIconFile": name,
     "LSApplicationCategoryType": "public.app-category.graphics-design",
+    "NSMicrophoneUsageDescription": "HORIX One uses the microphone to record voice-over onto Video's timeline.",
     "NSHumanReadableCopyright": "Saber Group Academy. Built on open-source software (MIT OR Apache-2.0).",
 })
 for k in [k for k in p if k.startswith("PhotoCraft")]:

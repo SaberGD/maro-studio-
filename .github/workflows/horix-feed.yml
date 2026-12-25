@@ -1,5 +1,5 @@
 # Publishes HORIX Launcher's release feed, https://horix.si/launcher/release_info.json: the newest
-# release of every HORIX app (tags horix-v*, horix-vectors-v*, horix-light-v*, horix-launcher-v*),
+# release of every HORIX app (tags horix-v*, horix-vectors-v*, horix-light-v*, horix-layout-v*, horix-video-v*, ...),
 # read from this repository's GitHub releases by apps/horix-launcher/feed/make_feed.py. Launchers
 # read it to learn about updates at once, without GitHub's request limit. It runs after each
 # release workflow, every 6 hours (the launcher trusts an entry for 24), and by hand.

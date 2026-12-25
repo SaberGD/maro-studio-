@@ -1,5 +1,5 @@
 //! HORIX Home: the start screen of every HORIX app (HORIX, HORIX Vectors, HORIX Layout, HORIX
-//! Light), after the HORIX Saber Group UI Kit: a sidebar with New and Open, Home, Workspace,
+//! Light, HORIX Video), after the HORIX Saber Group UI Kit: a sidebar with New and Open, Home, Workspace,
 //! Courses and the HORIX family; then the page with the drop area, the recent files, the tools
 //! the app starts with and Saber Group Academy's band. Workspace (or Esc) leaves the empty
 //! workspace, as Photoshop's Home does.
@@ -27,6 +27,7 @@ pub const FAMILY: &[(&str, &str, Icon, &str)] = &[
     ("horix-vectors", "HORIX Vectors", Icon::Pen, "https://vectors.horix.live/"),
     ("horix-layout", "HORIX Layout", Icon::Book, "https://layout.horix.live/"),
     ("horix-light", "HORIX Light", Icon::Camera, "https://light.horix.live/"),
+    ("horix-video", "HORIX Video", Icon::Clapperboard, "https://video.horix.live/"),
 ];
 
 // HORIX's own dark theme (the same in every HORIX app): Horus Ink, its greys, Falcon Ivory for
@@ -89,11 +90,12 @@ pub enum Icon {
     Telegram,
     X,
     Check,
+    Clapperboard,
 }
 
 const ICON_PX: usize = 48;
 const ICON_COLUMNS: usize = 8;
-const ICON_ROWS: usize = 4;
+const ICON_ROWS: usize = 5;
 const LOGO_SIZE: [usize; 2] = [376, 64];
 
 /// One of the things the app starts with, as a card under "Start with a tool".

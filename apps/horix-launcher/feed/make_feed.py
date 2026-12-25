@@ -26,6 +26,7 @@ APPS = {
     "horix-vectors": ("Horix Vectors", "horix-vectors-v"),
     "horix-light": ("Horix Light", "horix-light-v"),
     "horix-layout": ("Horix Layout", "horix-layout-v"),
+    "horix-video": ("Horix Video", "horix-video-v"),
     "horix-one": ("HORIX One", "horix-one-v"),
     "horix-launcher": ("HORIX Launcher", "horix-launcher-v"),
 }

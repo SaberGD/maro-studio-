@@ -1,0 +1,79 @@
+diff --git a/crates/ui-egui/src/app/frame.rs b/crates/ui-egui/src/app/frame.rs
+index e85acfe..06109a0 100644
+--- a/crates/ui-egui/src/app/frame.rs
++++ b/crates/ui-egui/src/app/frame.rs
+@@ -67,6 +67,10 @@ impl FilmcraftApp {
+         let status_h = if self.ui.show_status_bar { 20.0 } else { 0.0 };
+         let body = egui::Rect::from_min_max(egui::pos2(full.min.x + 1.0, header.max.y + 1.0), egui::pos2(full.max.x - 1.0, full.max.y - status_h - 2.0));
+         match self.ui.mode {
++            // HORIX Home covers everything below the header, as Photoshop's does.
++            _ if crate::horix_app_home::showing(self) => {
++                ui.scope_builder(egui::UiBuilder::new().max_rect(body), |ui| crate::horix_app_home::show(self, ui));
++            }
+             state::Mode::Edit => self.dock_area(ui, body),
+             state::Mode::Import => panels::import_mode::show(self, ui, body),
+             state::Mode::Export => panels::export_mode::show(self, ui, body),
+diff --git a/crates/ui-egui/src/app/playback.rs b/crates/ui-egui/src/app/playback.rs
+index 78a3e8f..9553568 100644
+--- a/crates/ui-egui/src/app/playback.rs
++++ b/crates/ui-egui/src/app/playback.rs
+@@ -10,6 +10,7 @@ impl FilmcraftApp {
+ 
+     /// Finish editing/recording transport before entering read-only Export preview.
+     pub(crate) fn set_mode(&mut self, mode: state::Mode) {
++        crate::horix_app_home::leave();
+         if mode == state::Mode::Export && self.ui.mode != mode {
+             self.stop();
+             self.stop_source();
+diff --git a/crates/ui-egui/src/header.rs b/crates/ui-egui/src/header.rs
+index 69443f7..61eca5d 100644
+--- a/crates/ui-egui/src/header.rs
++++ b/crates/ui-egui/src/header.rs
+@@ -39,12 +39,13 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
+     }
+     icons::paint(&p, home.shrink(5.0), Icon::Home, if hresp.hovered() { t.text } else { t.text_dim });
+     if hresp.clicked() {
+-        app.ui.mode = Mode::Import;
++        crate::horix_app_home::toggle(app);
+     }
++    let at_home = crate::horix_app_home::showing(app);
+     x = home.max.x + 16.0;
+     // Mode tabs (14 pt; active = primary text with a 2 pt underline under the label)
+     for (m, label, shown) in [(Mode::Import, "Import", tl!("Import")), (Mode::Edit, "Edit", tl!("Edit")), (Mode::Export, "Export", tl!("Export"))] {
+-        let active = app.ui.mode == m;
++        let active = app.ui.mode == m && !at_home;
+         let galley = p.layout_no_wrap(shown.to_string(), Tokens::ui(14.0), if active { t.tab_text_active } else { t.tab_text });
+         let r = Rect::from_min_size(pos2(x - 6.0, rect.min.y + 6.0), vec2(galley.size().x + 12.0, rect.height() - 12.0));
+         let resp = ui.interact(r, egui::Id::unique(("mode", label)), Sense::click());
+diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
+index 2f305b5..ccde6f4 100644
+--- a/crates/ui-egui/src/lib.rs
++++ b/crates/ui-egui/src/lib.rs
+@@ -57,6 +57,9 @@ pub mod frames;
+ pub mod framework;
+ pub mod graphics_notice;
+ pub mod header;
++/// HORIX Home (shared by the HORIX family) and Horix Video's use of it.
++pub mod horix_app_home;
++pub mod horix_home;
+ pub mod i18n;
+ pub mod icons;
+ pub mod ime_composer;
+diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
+index d05058c..a8173d1 100644
+--- a/crates/ui-egui/src/menus.rs
++++ b/crates/ui-egui/src/menus.rs
+@@ -616,11 +616,11 @@ pub fn invoke_command(app: &mut FilmcraftApp, ctx: &egui::Context, id: &str, mut
+             return Ok(json!({"zoom": zoom}));
+         }
+         "mode.import" => {
+-            app.ui.mode = Mode::Import;
++            app.set_mode(Mode::Import);
+             return Ok(Value::Null);
+         }
+         "mode.edit" => {
+-            app.ui.mode = Mode::Edit;
++            app.set_mode(Mode::Edit);
+             return Ok(Value::Null);
+         }
+         "mode.export" => {

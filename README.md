@@ -16,7 +16,8 @@
 | Horix Vectors | 0.9 | الرسم بالفيكتور | VectorCraft 0.27.0 | [Horix Vectors](apps/horix-vectors/README.md) |
 | Horix Light | 0.8 | مكتبة الصور وتطوير RAW | LightCraft 0.23.0 | [Horix Light](apps/horix-light/README.md) |
 | Horix Layout | 0.8 | تنسيق الصفحات والنشر | DesignCraft 0.23.0 | [Horix Layout](apps/horix-layout/README.md) |
-| HORIX One | 0.10 | Vector وPixel وLayout في نافذة واحدة | HORIX وHorix Vectors وHorix Layout | [HORIX One](apps/horix-one/README.md) |
+| Horix Video | 0.1 | مونتاج الفيديو | FilmCraft 0.21.1 | [Horix Video](apps/horix-video/README.md) |
+| HORIX One | 0.10 | Vector وPixel وLayout وVideo في نافذة واحدة | HORIX وHorix Vectors وHorix Layout وHorix Video | [HORIX One](apps/horix-one/README.md) |
 | HORIX Launcher | 1.0.7 | تثبيت برامج HORIX وتحديثها | craft-launcher 0.4.1 | [HORIX Launcher](apps/horix-launcher/README.md) |
 
 كلهم بنفس الطريقة: الكود الأصلي محفوظ في `archive/`، و`rebrand.py` بيغيّر الاسم واللوجو والألوان والروابط وقت البناء. الأدوات المشتركة بين Horix Vectors وHorix Light وHorix Layout في `apps/horix-common/`.
