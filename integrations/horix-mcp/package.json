@@ -1,0 +1,16 @@
+{
+  "name": "horix-local-mcp",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "npm run build && node --test test.mjs",
+    "build": "esbuild server.mjs --bundle --platform=node --target=node20 --outfile=horix.cjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
