@@ -185,6 +185,9 @@ def on_accent(root: Path) -> None:
     """Horus Ink instead of white on amber: white there is too faint to read."""
     ink = f"egui::Color32::from_rgb(0x{hx.INK >> 16:02x}, 0x{(hx.INK >> 8) & 255:02x}, 0x{hx.INK & 255:02x})"
     hx.edit(root, f"{UI}/theme.rs", [
+        # Records ArtCraft's greys, which HORIX's colours replace.
+        ("    #[test]\n    fn dark_and_medium_keep_existing_audio_and_effect_palettes",
+         "    #[test]\n    #[ignore = \"HORIX has its own palette\"]\n    fn dark_and_medium_keep_existing_audio_and_effect_palettes"),
         ("impl Tokens {\n    pub fn for_kind(", f"/// Lettering and icons on the amber accent.\npub const ON_ACCENT: Color32 = {ink.replace('egui::', '')};\n\nimpl Tokens {{\n    pub fn for_kind("),
     ])
     button = re.compile(r"\.color\((?:egui::)?Color32::WHITE\)\)(\s*)\.fill\((app\.tokens|t)\.accent\)")
@@ -228,6 +231,36 @@ def read_tsv(path: Path) -> dict[tuple[str, str], str]:
     return out
 
 
+def language_tests(root: Path) -> None:
+    """The tests that switch the language, for the two languages offered here."""
+    path = root / UI / "i18n/tests.rs"
+    text = path.read_text(encoding="utf-8")
+
+    def body(name: str, change) -> None:
+        nonlocal text
+        a = text.find(f"#[test]\nfn {name}() {{\n")
+        b = text.find("\n}\n", a)
+        if a < 0 or b < 0:
+            hx.fail(f"i18n/tests.rs: {name} not found")
+        new = change(text[a:b])
+        if new == text[a:b]:
+            hx.fail(f"i18n/tests.rs: {name}: nothing to change")
+        text = text[:a] + new + text[b:]
+
+    body("chinese_switches_and_persists_or_is_refused_without_a_font",
+         lambda t: t.replace("#[test]\n", '#[test]\n#[ignore = "HORIX offers English and Arabic"]\n', 1))
+    body("language_commands_switch_and_persist_without_a_document", lambda t: (
+        "#[test]\nfn language_commands_switch_and_persist_without_a_document() {\n"
+        "    let mut app = App::new(filmcraft_engine::Session::default());\n"
+        "    let ctx = egui::Context::default();\n"
+        '    switch_and_check(&mut app, &ctx, "arabic", Language::Ar, "ar", "العربية", None);\n'
+        '    switch_and_check(&mut app, &ctx, "english", Language::En, "en", "English", Some(("app.language.arabic", "العربية")));\n'
+        "    set_current(Language::En);"))
+    body("system_language_preference_uses_the_host_languages",
+         lambda t: t.replace('"es-ES"', '"ar-EG"').replace("Language::Es", "Language::Ar").replace('"value": "ja"', '"value": "ar"'))
+    path.write_text(text, encoding="utf-8")
+
+
 def arabic(root: Path) -> int:
     """Upstream has no Arabic: its shared catalogue (i18n/ar-upstream.tsv, craft-i18n), HORIX's
     corrections over it (ar-fixes.tsv), then the labels only this build has (ar-horix.tsv)."""
@@ -240,6 +273,8 @@ def arabic(root: Path) -> int:
     # Labels of links this build replaced.
     rows = {k: v for k, v in rows.items() if not (hx.UPSTREAM_IN_TRANSLATION.search(k[1]) or hx.UPSTREAM_IN_TRANSLATION.search(v))}
     rows.update(read_tsv(HERE / "i18n/ar-horix.tsv"))
+    # Adobe's names FilmCraft no longer shows (its own test refuses them): leftovers of the shared catalogue.
+    rows = {k: v for k, v in rows.items() if not re.search(r"\b(lumetri|mercury transmit)\b", f"{k[1]} {v}", re.I)}
     # Every phrase another language has: one left out here would show in English in the middle of the Arabic.
     known = {k for path in sorted((root / UI / "i18n").glob("*.tsv")) for k in read_tsv(path)}
     left = sorted(k for k in known if k not in rows and not hx.UPSTREAM_IN_TRANSLATION.search(k[1]))
@@ -255,8 +290,8 @@ def arabic(root: Path) -> int:
         ("pub const ALL: [Self; 17] = [\n", "pub const ALL: [Self; 18] = [\n"),
         ("        Self::Tr,\n        Self::Bs,\n    ];\n", "        Self::Tr,\n        Self::Bs,\n        Self::Ar,\n    ];\n"
          "\n    /// HORIX is for Arabic and English speakers: only these are offered (Edit > Language, Settings and\n"
-         "    /// the system's languages). The other translations stay in the code, hidden: their commands and saved\n"
-         "    /// settings still work.\n"
+         "    /// the system's languages). The other translations stay in the code, hidden: the settings\n"
+         "    /// don't save them.\n"
          "    pub fn horix_offered(self) -> bool {\n        matches!(self, Self::En | Self::Ar)\n    }\n"
          "\n    /// [`from_locales`](Self::from_locales) over the offered languages only.\n"
          "    pub fn from_offered_locales(tags: &[String]) -> Self {\n"
@@ -277,6 +312,7 @@ def arabic(root: Path) -> int:
         ('        Language::Tr => Some(include_str!("tr.tsv")),\n', '        Language::Tr => Some(include_str!("tr.tsv")),\n        Language::Ar => Some(include_str!("ar.tsv")),\n'),
         ('        (Language::Tr, "Türkçe"),\n', '        (Language::Tr, "Türkçe"),\n        (Language::Ar, "العربية"),\n'),
     ])
+    language_tests(root)
     hx.edit(root, f"{UI}/app/prefs.rs", [
         ("i18n::Language::from_locales(&self.hooks.system_languages", "i18n::Language::from_offered_locales(&self.hooks.system_languages"),
     ])
