@@ -25,3 +25,8 @@ To regenerate artwork with CairoSVG and Pillow installed run
 5. Render a short image sequence and verify the frame count and dimensions.
 
 Keep original projects backed up. Upstream is alpha and full AEP compatibility is not guaranteed. Retain the attribution, licence and font notices in the distribution.
+
+## Published preview
+- Browser editor at https://motion.horix.live/ (run HORIX Motion web on the default branch to rebuild and deploy).
+- [Desktop 0.27.0](https://github.com/SaberGD/maro-studio-/releases/tag/horix-motion-v0.27.0) uses the engine version for Launcher compatibility. The published Windows archive contains horix-motion.exe and portable.txt. The Mac DMG is Apple Silicon only.
+- Launcher 1.0.8 adds the Motion catalog item. Keep the catalog, feed prefix and direct landing-page links in sync on new versions. Run Publish HORIX download pages only after both builds and the Launcher web catalog are live.

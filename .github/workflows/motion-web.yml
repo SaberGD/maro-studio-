@@ -1,9 +1,6 @@
 name: HORIX Motion web
 on:
   workflow_dispatch:
-  push:
-    branches: [horix-motion]
-    paths: ['.github/workflows/motion-web.yml']
 permissions:
   contents: read
 jobs:
@@ -48,6 +45,7 @@ jobs:
           name: motion-web
           path: motion.zip
   deploy:
+    if: github.ref_name == github.event.repository.default_branch
     needs: build
     runs-on: ubuntu-latest
     steps:
@@ -64,6 +62,11 @@ jobs:
           HOSTINGER_USERNAME: ${{ vars.HOSTINGER_USERNAME || 'u570689065' }}
         run: |
           apps/horix-common/ensure-subdomain.sh motion.horix.live horix.live > "$RUNNER_TEMP/target"
-          grep -Fxq 'UPLOAD_DOMAIN=horix.live' "$RUNNER_TEMP/target" && grep -Fxq 'UPLOAD_DIR=motion' "$RUNNER_TEMP/target" || grep -Fxq 'UPLOAD_DOMAIN=motion.horix.live' "$RUNNER_TEMP/target"
-          export $(cat "$RUNNER_TEMP/target")
+          UPLOAD_DOMAIN="$(sed -n 's/^UPLOAD_DOMAIN=//p' "$RUNNER_TEMP/target")"
+          UPLOAD_DIR="$(sed -n 's/^UPLOAD_DIR=//p' "$RUNNER_TEMP/target")"
+          case "$UPLOAD_DOMAIN/$UPLOAD_DIR" in
+            horix.live/motion|motion.horix.live/) ;;
+            *) echo "Unexpected Motion document root"; exit 1 ;;
+          esac
+          export UPLOAD_DOMAIN UPLOAD_DIR
           apps/horix-common/deploy-static.sh motion.zip horix-motion motion.horix.live
