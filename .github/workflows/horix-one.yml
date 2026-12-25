@@ -31,6 +31,10 @@ on:
         description: "Publish a desktop release (HORIX Launcher, horix.si/mac)"
         type: boolean
         default: true
+      desktop_only:
+        description: "Windows and macOS only: leave the web version alone"
+        type: boolean
+        default: false
 
 concurrency:
   group: horix-one-${{ github.ref }}
@@ -40,16 +44,10 @@ permissions:
   contents: write
 
 jobs:
-  web:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
     outputs:
       release: ${{ steps.plan.outputs.release }}
-    env:
-      HORIX_BUILD_NUMBER: ${{ github.run_number }}
-      HORIX_BUILD_ID: ${{ github.sha }}
-      HORIX_ONE_WORK: ${{ github.workspace }}/.horix-build/one
-      DOMAIN: ${{ vars.HORIX_ONE_DOMAIN || 'one.horix.live' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -70,6 +68,20 @@ jobs:
           fi
           echo "release=$release" >> "$GITHUB_OUTPUT"
           echo "release: $release"
+
+  web:
+    if: ${{ !inputs.desktop_only }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      HORIX_BUILD_NUMBER: ${{ github.run_number }}
+      HORIX_BUILD_ID: ${{ github.sha }}
+      HORIX_ONE_WORK: ${{ github.workspace }}/.horix-build/one
+      DOMAIN: ${{ vars.HORIX_ONE_DOMAIN || 'one.horix.live' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Rust with the WebAssembly target
         run: |
@@ -156,7 +168,8 @@ jobs:
       matrix:
         os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 300
+    # Four apps in one, twice on the Mac (Apple Silicon and Intel); the hosted limit is 360.
+    timeout-minutes: 355
     defaults:
       run:
         shell: bash
@@ -199,8 +212,8 @@ jobs:
           retention-days: 30
 
   release:
-    needs: [web, desktop]
-    if: ${{ !cancelled() && needs.web.outputs.release == 'true' && needs.desktop.result == 'success' }}
+    needs: [plan, desktop]
+    if: ${{ !cancelled() && needs.plan.outputs.release == 'true' && needs.desktop.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -229,7 +242,7 @@ jobs:
           fi
           gh release create "horix-one-v$V" "${files[@]}" SHA256SUMS.txt \
             --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "HORIX One $V" \
-            --notes "HORIX One $V for Windows and macOS: Vector, Pixel and Layout in one app. Easiest: install it from HORIX Launcher, which keeps it up to date. In the browser: https://one.horix.live/
+            --notes "HORIX One $V for Windows and macOS: Vector, Pixel, Layout and Video in one app. Easiest: install it from HORIX Launcher, which keeps it up to date. In the browser: https://one.horix.live/
 
           Windows: unzip horix-one-$V-windows-x64-portable.zip and run horix-one.exe (More info > Run anyway on the first run).
           macOS: open the .dmg and drag HORIX One into Applications (System Settings > Privacy & Security > Open Anyway on the first run)."
