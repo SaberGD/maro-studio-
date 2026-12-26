@@ -1,0 +1,5 @@
+HORIX Design MCP for macOS | Preview
+Requires a trusted HORIX One.app with --control and --control-token-file, Node.js 22+ with npm and internet for initial setup. Intel and Apple Silicon are intended targets, not verified on Mac.
+Extract in a writable permanent folder. Quit your agent and open Setup.command, or run zsh Setup.command in Terminal from this folder. The installer downloads @napi-rs/canvas, checks a mock MCP exchange, renders a sample and asks which client to configure. It reads the installed app executable from Info.plist. Select only your trusted HORIX One app.
+Open a new local agent session, approve the server if requested. Claude Code requires opening this folder. Example: Use horix_design to make a 1080x1350 course poster in Arabic. Confirm verified:true and inspect the HORIX window.
+Each design creates a layered PSD with raster text and a PNG under designs. The preview renderer is untested on macOS. Success in the sample does not confirm a live editor connection. Remove only horix-design in the chosen client settings to disconnect. Keep local settings and session credentials private.
