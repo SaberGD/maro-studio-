@@ -38,4 +38,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create horix-cut-v0.21.1 dist/* --repo "$GITHUB_REPOSITORY" --target 410edbc1bf1ca2fad9fb16bd909554b136841d33 --latest=false --title "HORIX Cut 0.21.1" --notes "Saber Group video editing preview based on FilmCraft 0.21.1. Windows x64 portable and Apple Silicon macOS. No publisher signature or Apple notarization. Back up projects before testing."
+          gh release create horix-cut-v0.21.1 dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --latest=false --title "HORIX Cut 0.21.1" --notes "Saber Group video editing preview based on FilmCraft 0.21.1. Windows x64 portable and Apple Silicon macOS. No publisher signature or Apple notarization. Back up projects before testing."
