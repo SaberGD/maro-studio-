@@ -1,11 +1,11 @@
 # HORIX Launcher (apps/horix-launcher, rebranded craft-launcher).
 # - Web: on every change, builds the browser launcher (lists the HORIX apps with the right download
 #   for the visitor) and publishes it at https://horix.si/launcher/.
-# - Desktop: when apps/horix-launcher/VERSION changes (or by hand), builds the Windows portable zip
-#   (Windows only: on the Mac the HORIX apps are downloaded one by one from horix.si, since the
-#   launcher installs only Developer ID-signed Mac apps), publishes it as release
+# - Desktop: when apps/horix-launcher/VERSION changes (or by hand), builds the Windows portable zip and
+#   installer and the Mac disk image, tries them, and on the default branch publishes it as release
 #   horix-launcher-v<VERSION> with SHA256SUMS.txt
-#   (the names and checksums the launcher reads to update itself), then refreshes the feed.
+#   (the names and checksums the launcher reads to update itself), then refreshes the feed
+#   and the Mac downloads. On another branch a run by hand only builds and tries them.
 # Needs the repository secret HOSTINGER_API_TOKEN.
 name: HORIX Launcher
 
@@ -94,6 +94,8 @@ jobs:
         include:
           - os: windows-latest
             target: windows
+          - os: macos-latest
+            target: macos
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     defaults:
@@ -123,16 +125,29 @@ jobs:
           name: horix-launcher-${{ matrix.target }}
           path: deploy/horix-launcher-desktop/*
           retention-days: 30
+      - name: Try it (starts, registers, and on the Mac installs every published app)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: apps/horix-launcher/desktop/smoke.sh ${{ matrix.target }}
 
   release:
     needs: [changes, desktop]
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: apps/horix-launcher
       - uses: actions/download-artifact@v4
         with:
           pattern: horix-launcher-*
           path: dist
           merge-multiple: true
+      - name: Build the Windows installer from the portable zip
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nsis
+          apps/horix-launcher/desktop/installer.sh dist/horix-launcher-*-windows-x64-portable.zip
       - name: Publish release horix-launcher-v${{ needs.changes.outputs.version }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -145,14 +160,19 @@ jobs:
           cat SHA256SUMS.txt
           gh release create "horix-launcher-v$V" horix-launcher-* SHA256SUMS.txt \
             --repo "${{ github.repository }}" --target "${{ github.sha }}" \
-            --title "HORIX Launcher $V" \
-            --notes "HORIX Launcher: install, update and open HORIX Cut, HORIX Motion, HORIX One, HORIX, Horix Vectors, Horix Layout and Horix Light.
+            --title "HORIX $V" \
+            --notes "HORIX: install, update and open HORIX One, HORIX Photo, HORIX Cut, HORIX Motion, Horix Vectors, Horix Layout and Horix Light.
 
-          Windows: download horix-launcher-$V-windows-x64-portable.zip, unzip it, and run horix-launcher.exe. On the first run Windows may show \"Windows protected your PC\": click More info > Run anyway.
+          Windows: download horix-launcher-$V-windows-x64-setup.exe and open it (the portable zip is what installed copies update themselves from). On the first run Windows may show \"Windows protected your PC\": click More info > Run anyway.
 
-          On the Mac, download each app from https://horix.si/ instead."
+          Mac (Apple Silicon and Intel): open horix-launcher-$V-macos-universal.dmg and drag HORIX Launcher into Applications. The first time, macOS says it could not verify it: System Settings > Privacy & Security > Open Anyway."
 
   feed:
     needs: release
     uses: ./.github/workflows/horix-feed.yml
+    secrets: inherit
+
+  mac:
+    needs: release
+    uses: ./.github/workflows/horix-mac.yml
     secrets: inherit

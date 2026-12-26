@@ -1,7 +1,7 @@
 """The Mac downloads on horix.si/mac/: each HORIX app's newest disk image under a name that stays.
 
-HORIX Launcher is Windows only (on the Mac it installs only Developer ID-signed apps), so Mac users
-download each app from horix.si. This picks the newest release of every app (the same releases the
+Mac users get HORIX (the launcher, which installs and updates the others) or a single app from
+horix.si. This picks the newest release of every app (the same releases the
 launcher feed lists), downloads the disk images whose version changed since the last run, and
 writes latest.json (version, file, size per app) for the download page.
 
@@ -24,6 +24,7 @@ APPS = [
     ("horix-light", "horix-light-v", "Horix-Light.dmg"),
     ("horix-layout", "horix-layout-v", "Horix-Layout.dmg"),
     ("horix-one", "horix-one-v", "HORIX-One.dmg"),
+    ("horix-launcher", "horix-launcher-v", "HORIX-Launcher.dmg"),
 ]
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
 
