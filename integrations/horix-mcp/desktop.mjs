@@ -25,33 +25,30 @@ export function executable(input) {
   return input;
 }
 
+export function matchesWindowsListener(rows, port, pid) {
+  return rows.split(/\r?\n/).some((row) => {
+    const fields = row.trim().split(/\s+/);
+    return fields.length === 5 && fields[0] === "TCP" &&
+      fields[1] === "127.0.0.1:" + port && fields[2] === "0.0.0.0:0" &&
+      fields[4] === String(pid);
+  });
+}
+
 // Check the local listener belongs to our child before sharing its one-session credential.
 export function ownsPort({ child, port }) {
   if (child.exitCode !== null || child.signalCode !== null) return false;
   try {
     if (process.platform === "win32") {
-      const shell = join(
-        process.env.SystemRoot,
-        "System32/WindowsPowerShell/v1.0/powershell.exe",
-      );
-      return (
-        execFileSync(
-          shell,
-          [
-            "-NoProfile",
-            "-NonInteractive",
-            "-Command",
-            `(Get-NetTCPConnection -State Listen -LocalAddress 127.0.0.1 -LocalPort ${port} -ErrorAction SilentlyContinue).OwningProcess`,
-          ],
-          {
-            timeout: 10000,
-            stdio: ["ignore", "pipe", "ignore"],
-            windowsHide: true,
-          },
-        )
-          .toString()
-          .trim() === String(child.pid)
-      );
+      // Match the exact listening endpoint and PID, independent of PowerShell
+      // modules, the UI language and the localized TCP state display text.
+      const tool = join(process.env.SystemRoot, "System32/netstat.exe");
+      const rows = execFileSync(tool, ["-ano", "-p", "tcp"], {
+        timeout: 5000,
+        maxBuffer: 8 * 1024 * 1024,
+        stdio: ["ignore", "pipe", "ignore"],
+        windowsHide: true,
+      }).toString();
+      return matchesWindowsListener(rows, port, child.pid);
     }
     return (
       execFileSync(

@@ -1,4 +1,4 @@
-name: Test published Connect and Cut
+name: Test Connect build with published Cut
 on:
   workflow_dispatch:
 permissions:
@@ -25,13 +25,9 @@ jobs:
           node-version: 22
           package-manager-cache: false
       - run: npm ci --workspaces=false && npm test
-      - name: Verify published files and edit disposable startup sequence
+      - name: Verify Cut package and edit disposable startup sequence
         run: |
           base=https://github.com/SaberGD/maro-studio-/releases/download
-          curl -fsSL --retry 3 "$base/horix-connect-v0.2.1/HORIX-Connect-0.2.1.zip" -o connect.zip
-          echo 'abe352c42c4359343fda03a7269ea3e9f814dd9a22496b625fb56ea6382f6a41  connect.zip' | node -e 'const fs=require("fs"),[hash,file]=fs.readFileSync(0,"utf8").trim().split(/ +/);require("assert").equal(require("crypto").createHash("sha256").update(fs.readFileSync(file)).digest("hex"),hash)'
-          python3 -m zipfile -e connect.zip published
-          cp published/HORIX-Connect/horix.cjs horix.cjs
           if [[ "$RUNNER_OS" == Windows ]]; then
             curl -fsSL --retry 3 "$base/horix-cut-v0.21.1/horix-cut-0.21.1-windows-x64-portable.zip" -o cut.zip
             echo '4dea9fef43ece4531b93ad42b48eb0ac499eaefec7efb25c56b9d38689099d32  cut.zip' | sha256sum -c -
@@ -39,7 +35,7 @@ jobs:
             export HORIX_CUT="$(cygpath -w "$PWD/editor/horix-cut.exe")"
           else
             curl -fsSL --retry 3 "$base/horix-cut-v0.21.1/horix-cut-0.21.1-macos-arm64.dmg" -o cut.dmg
-            echo '4b7fbbab4b114f2b0c3111b5f4501fb0334bda87eb45c089343b1fbc507649ca  cut.dmg' | node -e 'const fs=require("fs"),[hash,file]=fs.readFileSync(0,"utf8").trim().split(/ +/);require("assert").equal(require("crypto").createHash("sha256").update(fs.readFileSync(file)).digest("hex"),hash)'
+            echo '4b7fbbab4b114f2b0c3111b5f4501fb0334bda87eb45c089343b1fbc507649ca  cut.dmg' | shasum -a 256 -c -
             hdiutil attach -nobrowse -readonly cut.dmg
             ditto "/Volumes/HORIX Cut/HORIX Cut.app" "HORIX Cut.app"
             export HORIX_CUT="$PWD/HORIX Cut.app"
@@ -48,7 +44,7 @@ jobs:
           if [[ "$RUNNER_OS" == Windows ]]; then export WGPU_BACKEND=dx12; fi
           node live.mjs || {
             if [[ "$RUNNER_OS" == Windows ]]; then
-              powershell.exe -NoProfile -Command 'Get-Process horix-cut | Select-Object Id,MainWindowTitle,Responding; Get-NetTCPConnection -State Listen -LocalAddress 127.0.0.1 | Where-Object OwningProcess -in (Get-Process horix-cut).Id | Select-Object LocalPort,OwningProcess'
+              powershell.exe -NoProfile -Command 'Get-Process horix-cut | Select-Object Id,MainWindowTitle,Responding; Get-NetTCPConnection -State Listen -LocalAddress 127.0.0.1 | Where-Object OwningProcess -in (Get-Process horix-cut).Id | Format-List LocalPort,OwningProcess'
             fi
             exit 1
           }

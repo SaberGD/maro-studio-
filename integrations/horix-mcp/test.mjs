@@ -122,3 +122,14 @@ test("restrict tools to configured editors, keep previews off and validate argum
     assert(r.isError);
   }
 });
+
+test("Windows listener must match protocol, local port, remote wildcard and editor PID", async () => {
+  const { matchesWindowsListener } = await import("./desktop.mjs");
+  const row = "  TCP    127.0.0.1:4567   0.0.0.0:0    LISTENING     1234\r\n";
+  assert(matchesWindowsListener(row, 4567, 1234));
+  assert(!matchesWindowsListener(row, 456, 1234));
+  assert(!matchesWindowsListener(row, 4567, 123));
+  for (const fake of [row.replace("TCP", "UDP"), row.replace("127.0.0.1", "0.0.0.0"),
+    row.replace("0.0.0.0:0", "127.0.0.1:3456")])
+    assert(!matchesWindowsListener(fake, 4567, 1234));
+});
