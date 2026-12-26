@@ -45,4 +45,10 @@ jobs:
             export HORIX_CUT="$PWD/HORIX Cut.app"
             codesign --verify --strict "$HORIX_CUT"
           fi
-          node live.mjs
+          if [[ "$RUNNER_OS" == Windows ]]; then export WGPU_BACKEND=dx12; fi
+          node live.mjs || {
+            if [[ "$RUNNER_OS" == Windows ]]; then
+              powershell.exe -NoProfile -Command 'Get-Process horix-cut | Select-Object Id,MainWindowTitle,Responding; Get-NetTCPConnection -State Listen -LocalAddress 127.0.0.1 | Where-Object OwningProcess -in (Get-Process horix-cut).Id | Select-Object LocalPort,OwningProcess'
+            fi
+            exit 1
+          }
