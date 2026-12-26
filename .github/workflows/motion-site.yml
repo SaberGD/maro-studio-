@@ -32,6 +32,9 @@ jobs:
           curl -fsSL --retry 3 https://horix.si/launcher/icons/horix-cut.png -o /tmp/icon
           gh release view horix-connect-v0.2.2 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx HORIX-Connect-0.2.2.zip
           gh release view horix-launcher-v1.1.0 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx horix-launcher-1.1.0-windows-x64-setup.exe
+          gh release view horix-mcp-v0.3.1 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' > /tmp/files
+          grep -Fx HORIX-MCP.zip /tmp/files
+          grep -Fx HORIX-Design-MCP-Mac.zip /tmp/files
           python3 -I ../../prepare_download.py . "$GITHUB_SHA"
       - name: Publish the page assets and Connect guide before both landing pages
         env:
