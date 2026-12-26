@@ -15,6 +15,8 @@
 //! ([`Gates`]). Quitting asks about Layout's unsaved documents, then Vector's, then
 //! Pixel's.
 
+#[path="horix_agents.rs"]
+mod agents;
 use horix_layout_app as layout;
 use horix_vectors_app as vectors;
 use photocraft_ui_egui::PhotocraftApp;
@@ -133,6 +135,7 @@ impl<const AT: u8> egui::Plugin for Gate<AT> {
 }
 
 pub struct One {
+    agent: agents::Panel,
     gates: Gates,
     pixel: Box<PhotocraftApp>,
     vector: vectors::App,
@@ -154,7 +157,7 @@ impl One {
         let saved = cc.storage.and_then(|s| s.get_string(PERSONA_KEY)).and_then(|k| Persona::from_key(&k));
         let persona = if opened_files { Persona::Pixel } else { saved.unwrap_or(Persona::Pixel) };
         // Pixel's start-up styled nothing yet; Vector and Layout style themselves on their first frame.
-        let mut one = Self { gates, pixel, vector, layout, persona: Persona::Pixel, draws_frame: custom_titlebar, note: None };
+        let mut one = Self { agent: Default::default(), gates, pixel, vector, layout, persona: Persona::Pixel, draws_frame: custom_titlebar, note: None };
         one.switch(persona);
         one
     }
@@ -304,6 +307,9 @@ impl One {
                             self.switch(persona);
                         }
                     }
+                    if persona_button(ui, "AI Agent", self.agent.open).clicked() {
+                        self.agent.open = !self.agent.open;
+                    }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         // Right to left: the last target first.
                         for &to in self.targets().iter().rev() {
@@ -430,6 +436,7 @@ impl eframe::App for One {
             Persona::Vector => self.vector.ui(ui, frame),
             Persona::Layout => self.layout.ui(ui, frame),
         });
+        self.agent_panel(ui.ctx());
         self.note(ui.ctx());
     }
 
