@@ -143,12 +143,7 @@ jobs:
     # (apps/horix-one/native). On the default branch and by hand only: the Windows and (above all)
     # macOS runners use up the Actions minutes, so a working branch builds the web site only.
     if: github.ref_name == github.event.repository.default_branch || github.event_name == 'workflow_dispatch'
-    strategy:
-      fail-fast: false
-      matrix:
-        # An Intel Mac: jobs for the arm64 ones were cancelled for want of a machine.
-        os: [windows-latest, macos-15-intel]
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
     timeout-minutes: 300
     defaults:
       run:
@@ -162,7 +157,6 @@ jobs:
         run: |
           rustup toolchain install stable --profile minimal
           rustup default stable
-          if [ "$RUNNER_OS" = macOS ]; then rustup target add aarch64-apple-darwin x86_64-apple-darwin; fi
       - uses: actions/cache@v4
         with:
           path: |
@@ -172,32 +166,114 @@ jobs:
           key: horix-one-native-${{ runner.os }}-${{ hashFiles('apps/horix-one/native/**', 'apps/sg-ps/patches/**', 'archive/photocraft/*.tar.gz', 'archive/vectorcraft/*.tar.gz', 'archive/designcraft/*.tar.gz') }}
           restore-keys: horix-one-native-${{ runner.os }}-
       - name: Build and package
-        run: apps/horix-one/native/package.sh ${{ runner.os == 'macOS' && 'macos' || 'windows' }}
+        run: apps/horix-one/native/package.sh windows
       - name: Starts and reports its version
         run: |
           V="$(tr -d '[:space:]' < apps/horix-one/VERSION).${{ github.run_number }}"
           W=.horix-build/one-native/pkg
-          if [ "$RUNNER_OS" = Windows ]; then
-            # HORIX Launcher checks the exe's version after unpacking.
-            got="$(powershell -NoProfile -Command "(Get-Item '$W/win/horix-one.exe').VersionInfo.ProductVersion" | tr -d '\r')"
-            [ "$got" = "$V" ] || { echo "::error::horix-one.exe reports version '$got', expected $V"; exit 1; }
-            "$W/win/horix-one.exe" --version
-            # --version ends before the three apps start: open the window too (in a copy: it writes
-            # its settings beside the exe).
-            mkdir -p "$RUNNER_TEMP/try" && cp -r "$W/win/." "$RUNNER_TEMP/try/"
-            powershell -NoProfile -File apps/horix-one/native/opens.ps1 "$(cygpath -w "$RUNNER_TEMP/try/horix-one.exe")"
-          else
-            "$W/HORIX One.app/Contents/MacOS/HORIX One" --version
-          fi
+          # HORIX Launcher checks the exe's version after unpacking.
+          got="$(powershell -NoProfile -Command "(Get-Item '$W/win/horix-one.exe').VersionInfo.ProductVersion" | tr -d '\r')"
+          [ "$got" = "$V" ] || { echo "::error::horix-one.exe reports version '$got', expected $V"; exit 1; }
+          "$W/win/horix-one.exe" --version
+          # --version ends before the three apps start: open the window too (in a copy: it writes
+          # its settings beside the exe).
+          mkdir -p "$RUNNER_TEMP/try" && cp -r "$W/win/." "$RUNNER_TEMP/try/"
+          powershell -NoProfile -File apps/horix-one/native/opens.ps1 "$(cygpath -w "$RUNNER_TEMP/try/horix-one.exe")"
       - uses: actions/upload-artifact@v4
         with:
           name: horix-one-desktop-${{ runner.os }}
           path: deploy/horix-one-desktop/*
           retention-days: 30
 
+  mac-half:
+    # The Mac app is one program for Apple Silicon and one for Intel: up to four hours each, so one
+    # machine doesn't make both within the hosted limit (360 minutes).
+    if: github.ref_name == github.event.repository.default_branch || github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [aarch64, x86_64]
+    # An Intel Mac: jobs for the arm64 ones were cancelled for want of a machine.
+    runs-on: macos-15-intel
+    timeout-minutes: 355
+    env:
+      HORIX_BUILD_NUMBER: ${{ github.run_number }}
+      CARGO_TARGET_DIR: ${{ github.workspace }}/.horix-target-one
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add ${{ matrix.arch }}-apple-darwin
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            .horix-target-one
+          key: horix-one-native-${{ runner.os }}-${{ matrix.arch }}-${{ hashFiles('apps/horix-one/native/**', 'apps/sg-ps/patches/**', 'archive/photocraft/*.tar.gz', 'archive/vectorcraft/*.tar.gz', 'archive/designcraft/*.tar.gz') }}
+          restore-keys: horix-one-native-${{ runner.os }}-${{ matrix.arch }}-
+      - name: Build
+        # Stops in time to keep what it compiled.
+        timeout-minutes: 325
+        run: apps/horix-one/native/package.sh macos-binary ${{ matrix.arch }}
+      # A failed build too: the next one starts from what it compiled (hours of it).
+      - uses: actions/cache/save@v4
+        if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' }}
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            .horix-target-one
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horix-one-mac-${{ matrix.arch }}
+          path: deploy/horix-one-mac/*
+          retention-days: 7
+
+  desktop-mac:
+    # Both halves in one app and its disk image.
+    needs: mac-half
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    env:
+      HORIX_BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: horix-one-mac-*
+          path: mac-halves
+          merge-multiple: true
+      - name: Package
+        run: HORIX_ONE_MAC_BINARIES="$PWD/mac-halves" apps/horix-one/native/package.sh macos
+      - name: Starts and stays open
+        run: |
+          app=".horix-build/one-native/pkg/HORIX One.app/Contents/MacOS/HORIX One"
+          "$app" --version
+          # --version ends before the three apps start.
+          "$app" & pid=$!
+          for _ in $(seq 40); do
+            sleep 1
+            if ! kill -0 "$pid" 2>/dev/null; then
+              code=0; wait "$pid" || code=$?
+              echo "::error::the app closed by itself (exit $code)"; exit 1
+            fi
+          done
+          kill "$pid"
+          echo "the app started and stayed open"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horix-one-desktop-macOS
+          path: deploy/horix-one-desktop/*
+          retention-days: 30
+
   release:
-    needs: [web, desktop]
-    if: ${{ !cancelled() && needs.web.outputs.release == 'true' && needs.desktop.result == 'success' }}
+    needs: [web, desktop, desktop-mac]
+    if: ${{ !cancelled() && needs.web.outputs.release == 'true' && needs.desktop.result == 'success' && needs.desktop-mac.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -3,10 +3,13 @@
 # natively in one window,
 # named the way HORIX Launcher reads releases.
 #
-# Usage: apps/horix-one/native/package.sh windows|macos
+# Usage: apps/horix-one/native/package.sh windows|macos|macos-binary <aarch64|x86_64>
 #   windows -> deploy/horix-one-desktop/horix-one-<v>-windows-x64-portable.zip
 #              (horix-one.exe at the top, the AI runtime beside it, the models in models/)
 #   macos   -> deploy/horix-one-desktop/horix-one-<v>-macos-universal.dmg ("HORIX One.app")
+#              HORIX_ONE_MAC_BINARIES=<dir>: from the two programs macos-binary made, without compiling
+#   macos-binary <arch> -> deploy/horix-one-mac/horix-one-<arch>, one half of the Mac app (each takes
+#              hours, so CI makes them on two machines at once)
 #
 # prepare.sh makes the three apps' sources as their own builds do (rebrand.py and its patches), side
 # by side in <work>/pixel, <work>/vector and <work>/layout; then:
@@ -18,7 +21,7 @@
 # Needs: Rust >= 1.95 (macOS: the aarch64 and x86_64 apple-darwin targets), python3, git, 7z (Windows).
 set -euo pipefail
 
-OS="${1:?usage: package.sh windows|macos}"
+OS="${1:?usage: package.sh windows|macos|macos-binary <aarch64|x86_64>}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP="$(cd "$HERE/.." && pwd)"
 REPO="$(cd "$APP/../.." && pwd)"
@@ -117,15 +120,31 @@ if missing:
     raise SystemExit(f"the Windows package lacks {sorted(missing)}")
 PYEOF
     ;;
-  macos)
+  macos-binary)
+    ARCH="${2:?usage: package.sh macos-binary <aarch64|x86_64>}"
     export MACOSX_DEPLOYMENT_TARGET=11.0
-    "$REPO/apps/horix-common/pinned-rust.sh" "$PIXEL" aarch64-apple-darwin x86_64-apple-darwin
-    "$REPO/apps/horix-common/mac-build.sh" "$PIXEL" photocraft
-    for t in aarch64 x86_64; do fonts_inside "$TARGET_DIR/$t-apple-darwin/release/photocraft"; done
+    "$REPO/apps/horix-common/pinned-rust.sh" "$PIXEL" "$ARCH-apple-darwin"
+    "$REPO/apps/horix-common/mac-build.sh" "$PIXEL" photocraft "$ARCH-apple-darwin"
+    fonts_inside "$TARGET_DIR/$ARCH-apple-darwin/release/photocraft"
+    mkdir -p "$REPO/deploy/$ID-mac"
+    ZIP="$REPO/deploy/$ID-mac/$ID-$ARCH"
+    cp "$TARGET_DIR/$ARCH-apple-darwin/release/photocraft" "$ZIP"
+    ;;
+  macos)
+    if [ -n "${HORIX_ONE_MAC_BINARIES:-}" ]; then
+      ARM="$HORIX_ONE_MAC_BINARIES/$ID-aarch64" INTEL="$HORIX_ONE_MAC_BINARIES/$ID-x86_64"
+    else
+      export MACOSX_DEPLOYMENT_TARGET=11.0
+      "$REPO/apps/horix-common/pinned-rust.sh" "$PIXEL" aarch64-apple-darwin x86_64-apple-darwin
+      "$REPO/apps/horix-common/mac-build.sh" "$PIXEL" photocraft
+      ARM="$TARGET_DIR/aarch64-apple-darwin/release/photocraft" INTEL="$TARGET_DIR/x86_64-apple-darwin/release/photocraft"
+    fi
+    for f in "$ARM" "$INTEL"; do fonts_inside "$f"; done
     BUNDLE="$WORK/pkg/$NAME.app"
     mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources" "$BUNDLE/Contents/Frameworks"
-    lipo -create -output "$BUNDLE/Contents/MacOS/$NAME" \
-      "$TARGET_DIR/aarch64-apple-darwin/release/photocraft" "$TARGET_DIR/x86_64-apple-darwin/release/photocraft"
+    lipo -create -output "$BUNDLE/Contents/MacOS/$NAME" "$ARM" "$INTEL"
+    chmod 755 "$BUNDLE/Contents/MacOS/$NAME"
+    lipo "$BUNDLE/Contents/MacOS/$NAME" -verify_arch arm64 x86_64
     lipo -info "$BUNDLE/Contents/MacOS/$NAME"
     cp "$APP/assets/app-icon/icon.icns" "$BUNDLE/Contents/Resources/$NAME.icns"
     licences "$BUNDLE/Contents/Resources"
@@ -172,7 +191,7 @@ PYEOF
     [ -f "$ZIP" ] || { echo "error: hdiutil could not build $ZIP" >&2; exit 1; }
     ;;
   *)
-    echo "usage: package.sh windows|macos" >&2
+    echo "usage: package.sh windows|macos|macos-binary <aarch64|x86_64>" >&2
     exit 2
     ;;
 esac
