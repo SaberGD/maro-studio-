@@ -56,6 +56,7 @@ BADGES = {
     "launcher": "".join(
         f'\n  <rect x="{x}" y="{y}" width="92" height="92" rx="20" fill="{IVORY}"/>' for x in (-104, 12) for y in (-104, 12)
     ),
+    "cut": f'<path d="M-118 -78 H-20 V-4 H-118 Z M20 4 H118 V78 H20 Z" fill="{IVORY}"/><path d="M-25 112 L25 -112" stroke="{IVORY}" stroke-width="18"/>',
     "motion": f'<path fill="{IVORY}" d="M-64 -110 L112 0 -64 110 Z"/>',
     # Aperture: a ring, a hexagonal opening, and the six blade edges running from it to the ring.
     "light": f'''
