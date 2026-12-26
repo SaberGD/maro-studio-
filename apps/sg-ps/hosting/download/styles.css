@@ -71,8 +71,6 @@ bdi{white-space:nowrap}
 .hero-description{font-size:15px;line-height:1.9;color:#bcbcc0;margin:8px auto 0;max-width:670px}
 .mobile-break{display:none}
 .hero-actions{display:flex;justify-content:center;gap:12px;margin-top:18px}
-.hero-note{color:var(--muted);font-size:13px;line-height:1.9;margin-top:14px}
-.hero-actions .icon{filter:brightness(0) invert(1)}
 .download-alternative{color:#505258;font-size:14px;margin-top:14px}
 .download-alternative a{color:#96271e;font-weight:700;text-decoration:underline}
 .hero-meta{display:flex;justify-content:center;gap:18px;font:400 11px/1.6 Inter,sans-serif;color:var(--muted);margin-top:12px}
