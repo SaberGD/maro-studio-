@@ -9,5 +9,5 @@ find node_modules -type f -iname 'license*' -print0 | sort -z | while IFS= read 
   printf '\n--- %s ---\n' "$license"
   cat "$license"
 done > "$out/HORIX-Connect/Third-party-notices.txt"
-(cd "$out" && zip -qr HORIX-Connect-0.2.0.zip HORIX-Connect)
-cp "$out/HORIX-Connect-0.2.0.zip" "${1:-.}/"
+(cd "$out" && zip -qr HORIX-Connect-0.2.1.zip HORIX-Connect)
+cp "$out/HORIX-Connect-0.2.1.zip" "${1:-.}/"

@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 const client = new Client({ name: "desktop-smoke", version: "1" });
@@ -94,6 +95,14 @@ for (const app of ["photo", "vectors", "motion", "cut"]) {
     await call("cut_inspect");
     await call("cut_marker", { name: "Edit", seconds: 1 });
     await call("cut_split", { seconds: 2 });
+    const seq = await call("cut_inspect");
+    const ticks = 254016000000;
+    assert(seq.markers.some((m) => m.name === "Edit" && m.start === ticks));
+    assert(
+      [...seq.audio, ...seq.video].some((t) =>
+        t.items.some((c) => c.end === 2 * ticks),
+      ),
+    );
   }
   const prefix = app === "photo" ? "" : app + "_";
   await call(prefix + "undo");

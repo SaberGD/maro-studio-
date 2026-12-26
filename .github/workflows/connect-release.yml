@@ -23,13 +23,13 @@ jobs:
           npm ci --workspaces=false
           bash package.sh "$RUNNER_TEMP"
           cd "$RUNNER_TEMP"
-          unzip -t HORIX-Connect-0.2.0.zip
-          sha256sum HORIX-Connect-0.2.0.zip > SHA256SUMS.txt
+          unzip -t HORIX-Connect-0.2.1.zip
+          sha256sum HORIX-Connect-0.2.1.zip > SHA256SUMS.txt
       - uses: actions/upload-artifact@v6
         with:
           name: connect
           path: |
-            ${{ runner.temp }}/HORIX-Connect-0.2.0.zip
+            ${{ runner.temp }}/HORIX-Connect-0.2.1.zip
             ${{ runner.temp }}/SHA256SUMS.txt
   publish:
     runs-on: ubuntu-latest
@@ -44,4 +44,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c SHA256SUMS.txt
-          gh release create horix-connect-v0.2.0 HORIX-Connect-0.2.0.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false --title "HORIX Connect 0.2.0 · Local MCP" --notes "Local desktop preview for Claude Desktop, Codex and Antigravity. Requires Node.js 22/24. Extract the ZIP, read README.md and run setup. Select only trusted editors. Sharing previews is optional. Tested with upstream Linux engines. Full Windows and Mac acceptance pending."
+          gh release create horix-connect-v0.2.1 HORIX-Connect-0.2.1.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false --title "HORIX Connect 0.2.1 · Local MCP" --notes "Local desktop preview for Claude Desktop, Codex and Antigravity. Requires Node.js 22/24. Extract the ZIP, read README.md and run setup. Select only trusted editors. Sharing previews is optional. Tested with upstream Linux engines. Full Windows and Mac acceptance pending."

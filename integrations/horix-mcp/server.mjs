@@ -115,7 +115,7 @@ async function request(app, method, params) {
   }
 }
 
-const server = new McpServer({ name: "horix-local", version: "0.2.0" });
+const server = new McpServer({ name: "horix-local", version: "0.2.1" });
 function register(
   name,
   description,
@@ -307,14 +307,14 @@ for (const app of new Set([...enabled, ...(legacy ? ["photo"] : [])])) {
       "Split clips at sequence time in seconds",
       "sequence.addEdit",
       { seconds },
-      ({ seconds }) => ({ time: { seconds } }),
+      ({ seconds }) => ({ seconds }),
     );
     tool(
       "marker",
       "Add named program marker at time in seconds",
       "markers.add",
       { seconds, name },
-      ({ seconds, name }) => ({ name, target: "program", time: { seconds } }),
+      ({ seconds, name }) => ({ name, target: "program", seconds }),
     );
   }
   if (env.HORIX_PREVIEW === "1") {
