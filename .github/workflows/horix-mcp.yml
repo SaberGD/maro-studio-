@@ -36,8 +36,6 @@ jobs:
       run:
         shell: bash
     env:
-      # The runners have no graphics card, and the dialog that says so blocks agents.
-      PHOTOCRAFT_CPU_CANVAS: "1"
       BASE: https://github.com/${{ github.repository }}/releases/download
     steps:
       - uses: actions/checkout@v6
