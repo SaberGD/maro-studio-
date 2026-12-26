@@ -17,7 +17,9 @@ wait_for() { for _ in $(seq 40); do "$@" >/dev/null 2>&1 && return 0; sleep 1; d
 case "$TARGET" in
   windows)
     export MSYS_NO_PATHCONV=1
-    unzip -q "$OUT/horix-launcher-$VERSION-windows-x64-portable.zip" -d "$TRY"
+    # Git Bash on the runners has no unzip.
+    TRY="$(cygpath -m "$TRY")"
+    python -m zipfile -e "$(cygpath -m "$OUT")/horix-launcher-$VERSION-windows-x64-portable.zip" "$TRY"
     "$TRY/horix-launcher.exe" &
     wait_for reg query 'HKCU\Software\Classes\AppUserModelId\ai.storyteller.horix-launcher' /v DisplayName
     wait_for reg query 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run' /v 'HORIX Launcher'

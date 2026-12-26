@@ -120,15 +120,15 @@ jobs:
           restore-keys: horix-launcher-${{ matrix.target }}-${{ hashFiles('archive/craft-launcher/*.tar.gz') }}-
       - name: Build and package
         run: apps/horix-launcher/desktop/package.sh ${{ matrix.target }}
-      - name: Try it (starts, registers, and on the Mac installs every published app)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: apps/horix-launcher/desktop/smoke.sh ${{ matrix.target }}
       - uses: actions/upload-artifact@v4
         with:
           name: horix-launcher-${{ matrix.target }}
           path: deploy/horix-launcher-desktop/*
           retention-days: 30
+      - name: Try it (starts, registers, and on the Mac installs every published app)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: apps/horix-launcher/desktop/smoke.sh ${{ matrix.target }}
 
   release:
     needs: [changes, desktop]
