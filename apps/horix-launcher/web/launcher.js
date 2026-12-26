@@ -68,7 +68,7 @@ fetch('release_info.json', { cache: 'no-cache' })
   .then(data => {
     const releases = data.release_info.apps;
     const launcher = releases['horix-launcher']?.latest_release;
-    const installer = releaseAsset(launcher, '-windows-x64-portable.zip');
+    const installer = releaseAsset(launcher, '-windows-x64-setup.exe') || releaseAsset(launcher, '-windows-x64-portable.zip');
     if (installer) {
       document.querySelector('#launcher-download').href = installer;
       document.querySelector('#launcher-version').textContent = 'Windows 10 / 11 · x64 · v' + launcher.version;

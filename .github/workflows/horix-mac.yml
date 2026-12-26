@@ -1,6 +1,5 @@
 # The Mac downloads on https://horix.si/mac/: each HORIX app's newest disk image (HORIX.dmg,
-# Horix-Vectors.dmg, Horix-Light.dmg) and latest.json, which the download page reads. HORIX Launcher
-# is Windows only, so this is how Mac users get the apps. Runs after each desktop release, or by
+# Horix-Vectors.dmg, HORIX-Launcher.dmg...) and latest.json, which the download page reads. Runs after each desktop release, or by
 # hand; an app whose version is already there is not uploaded again.
 # Needs the repository secret HOSTINGER_API_TOKEN.
 name: HORIX Mac downloads

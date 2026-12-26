@@ -17,6 +17,8 @@ What it changes:
     published by CI after every release, instead of ArtCraft's API.
   - Links: Saber Group (Facebook, website, WhatsApp) instead of ArtCraft's Discord, socials, GitHub.
   - HORIX look: falcon icons, the HORIX wordmark, Horus Ink / Falcon Ivory / Vision Amber.
+  - Shown to users as "HORIX"; notifications Windows will show, and starting with the computer
+    on a new install, so updates announce themselves.
   - Details pages for the three apps, with pictures from horix.si (apps/horix-launcher/screenshots/).
 """
 
@@ -77,12 +79,16 @@ def catalog(root: Path) -> None:
         ("    pub fn website(&self) -> String {\n        format!(\"https://getartcraft.com/apps/{}\", self.id)\n    }",
          f"    pub fn website(&self) -> String {{\n        match self.id {{\n{sites}\n            _ => \"{hx.DOWNLOADS_PAGE}\".into(),\n        }}\n    }}"),
         ('pub const WEBSITE_URL: &str = "https://getartcraft.com";', f'pub const WEBSITE_URL: &str = "{hx.SABER_SITE}";'),
-        # HORIX's Mac app has been com.sabergroup.sgps since 0.1 (its settings and permissions are
-        # keyed to it); the launcher only takes a bundle with the id it expects, so "the disk image
-        # doesn't contain the app" until it expects that one. Vectors and Light keep upstream's scheme.
+        # The launcher only takes a Mac bundle with the id it expects ("the disk image doesn't
+        # contain the app" otherwise), and these apps have their own (their settings and permissions
+        # are keyed to them). Vectors, Light and Layout keep upstream's scheme.
         ("    pub fn bundle_id(&self) -> String {\n        format!(\"ai.storyteller.{}\", self.id)\n    }",
-         "    pub fn bundle_id(&self) -> String {\n        if self.id == \"horix\" {\n            return \"com.sabergroup.sgps\".into();\n        }\n"
-         "        format!(\"ai.storyteller.{}\", self.id)\n    }"),
+         "    pub fn bundle_id(&self) -> String {\n        match self.id {\n"
+         "            \"horix\" => \"com.sabergroup.sgps\".into(),\n"
+         "            \"horix-one\" => \"com.sabergroup.horix-one\".into(),\n"
+         "            \"horix-cut\" => \"com.sabergroup.horixcut\".into(),\n"
+         "            \"horix-motion\" => \"com.sabergroup.horixmotion\".into(),\n"
+         "            _ => format!(\"ai.storyteller.{}\", self.id),\n        }\n    }"),
         ('pub const GITHUB_OWNER: &str = "storytold";', 'pub const GITHUB_OWNER: &str = "SaberGD";'),
         ('pub const GITHUB_URL: &str = "https://github.com/storytold";', f'pub const GITHUB_URL: &str = "{hx.WHATSAPP}";'),
         ('pub const DISCORD_URL: &str = "https://discord.gg/artcraft";', f'pub const DISCORD_URL: &str = "{hx.FACEBOOK}";'),
@@ -210,6 +216,10 @@ def look(root: Path) -> None:
     (root / "docs/brand/artcraft-logo-white.svg").write_bytes((assets / "horix-wordmark-on-dark.svg").read_bytes())
     (root / "docs/brand/artcraft-logo.svg").write_bytes((assets / "horix-wordmark-on-light.svg").read_bytes())
     (root / "docs/brand/artcraft-mark.svg").write_bytes((assets / "app-icon/favicon.svg").read_bytes())
+    # The tray icon (Windows, Linux).
+    (root / "docs/brand/artcraft-mark-64.png").write_bytes((assets / "app-icon/icon-64.png").read_bytes())
+    # ... and the Mac's menu bar, which uses only its shape.
+    (root / "docs/brand/artcraft-mark-black-44.png").write_bytes((assets / "app-icon/menubar-44.png").read_bytes())
     n = hx.replace_icons(root, assets / "app-icon", "assets/app-icon")
     # HORIX colours.
     rel = "crates/ui-egui/src/theme.rs"
@@ -229,6 +239,117 @@ def look(root: Path) -> None:
         ("<title>HORIX Launcher</title>", f'<title>{NAME}</title>\n  <link rel="icon" href="{hx.favicon_data_uri(assets / "app-icon")}">'),
     ])
     print(f"rebrand: {n} launcher icons")
+
+
+def display_name(root: Path) -> None:
+    """Users see the launcher as "HORIX", and the image editor in it as "HORIX Photo" (as HORIX
+    Connect calls it) so the two can be told apart. Only what is shown changes: the ids, file and
+    folder names, and registry values stay, since installed copies find and update themselves by them."""
+    hx.replace_everywhere(root, [f"crates/ui-egui/src/{f}.rs" for f in ("app", "views", "dialogs")]
+                          + ["apps/artcraft-launcher/src/tray.rs", "apps/artcraft-launcher-web/src/web.rs"],
+                          [(NAME, "HORIX")])
+    hx.edit(root, "crates/core/src/catalog.rs", [
+        ("    pub fn by_id(id: &str) -> Option<&'static CraftApp> {",
+         "    /// HORIX: the name shown to the user; `name` is the one its files and folders carry.\n"
+         "    pub fn label(&self) -> &'static str {\n"
+         "        match self.id {\n            \"horix\" => \"HORIX Photo\",\n            \"horix-launcher\" => \"HORIX\",\n            _ => self.name,\n        }\n    }\n\n"
+         "    pub fn by_id(id: &str) -> Option<&'static CraftApp> {"),
+    ])
+    hx.replace_everywhere(root, [f"crates/ui-egui/src/{f}.rs" for f in ("app", "views", "dialogs", "widgets")], [("app.name", "app.label()")])
+    hx.edit(root, "crates/native/src/install.rs", [
+        ('is running. Quit it, then try again.", app.name)', 'is running. Quit it, then try again.", app.label())'),
+        ("wasn't installed by HORIX Launcher", "wasn't installed by HORIX"),
+    ])
+    hx.edit(root, "crates/native/src/backend.rs", [
+        ('format!("{} was removed", app.name)', 'format!("{} was removed", app.label())'),
+        ('format!("{} isn\'t installed", app.name)', 'format!("{} isn\'t installed", app.label())'),
+        ('has no download for {}", app.name,', 'has no download for {}", app.label(),'),
+        ('format!("{} {verb} {}", app.name,', 'format!("{} {verb} {}", app.label(),'),
+        ('map_or("another app", |a| a.name)', 'map_or("another app", |a| a.label())'),
+        ('"HORIX Launcher is restarting', '"HORIX is restarting'),
+        ("this copy of HORIX Launcher can't", "this copy of HORIX can't"),
+        ("\"HORIX Launcher didn't restart", "\"HORIX didn't restart"),
+    ])
+    hx.edit(root, "crates/native/src/self_update.rs", [
+        ('"HORIX Launcher {} has no {} for {}"', '"HORIX {} has no {} for {}"'),
+        ("this copy of HORIX Launcher can't", "this copy of HORIX can't"),
+    ])
+    hx.edit(root, "crates/core/src/status.rs", [('Self::Launcher => "HORIX Launcher"', 'Self::Launcher => "HORIX"')])
+    hx.edit(root, "apps/artcraft-launcher/src/main.rs", [
+        ('.with_title("HORIX Launcher")', '.with_title("HORIX")'),
+        ('.appname("HORIX Launcher")', '.appname("HORIX")'),
+    ])
+    # What Task Manager and Windows' startup list show.
+    hx.edit(root, "apps/artcraft-launcher/build.rs", [
+        ('.set("ProductName", "HORIX Launcher")', '.set("ProductName", "HORIX")'),
+        ('.set("FileDescription", "HORIX Launcher")', '.set("FileDescription", "HORIX")'),
+        ('.set("CompanyName", "Learning Machines LLC")', '.set("CompanyName", "Saber Group Academy")'),
+    ])
+    # The title bar's "Launcher" tag, beside the HORIX wordmark.
+    hx.edit(root, "crates/ui-egui/src/views.rs", [
+        ("                    let tag_width =\n"
+         "                        widgets::caps(ui, tl!(\"Launcher\"), theme::HUD_SIZE, theme::mono_bold(), theme::HUD_SPACING, t.ink).size().x + 16.0;\n"
+         "                    if ui.available_width() >= 17.0 + tag_width {\n"
+         "                        widgets::rule(ui, h);\n"
+         "                        ui.add_space(16.0);\n"
+         "                        widgets::tag(ui, tl!(\"Launcher\"), t.invert_bg, t.invert_fg);\n"
+         "                    }\n",
+         "                    widgets::rule(ui, h);\n"),
+    ])
+
+
+def update_alerts(root: Path) -> None:
+    """Updates reach people who aren't looking for them, as Creative Cloud's do."""
+    # Windows shows notifications only from a registered app.
+    (root / "crates/native/src/toast_identity.rs").write_bytes((HERE / "native/toast_identity.rs").read_bytes())
+    hx.edit(root, "crates/native/src/lib.rs", [("pub mod single_instance;\n", "pub mod single_instance;\npub mod toast_identity;\n")])
+    # A new install starts with the computer (hidden, in the tray), so it can say an app has an
+    # update; the choice is in Settings. Earlier installs keep whatever they have.
+    hx.edit(root, "apps/artcraft-launcher/src/main.rs", [
+        ("        self.started = true;\n        if let Some(settings) = settings {\n            self.ui.settings = settings;\n        }\n",
+         "        self.started = true;\n        if let Some(settings) = settings {\n            self.ui.settings = settings;\n"
+         "        } else if artcraft_launcher_native::self_update::current().is_some()\n"
+         "            // Not from the Mac's disk image or a quarantined copy: those paths go away.\n"
+         "            && !std::env::current_exe().is_ok_and(|p| p.starts_with(\"/Volumes\") || p.to_string_lossy().contains(\"/AppTranslocation/\"))\n"
+         "            && let Err(e) = login::set_enabled(true)\n        {\n"
+         "            log::warn!(\"start at login: {e}\");\n        }\n"
+         "        let registered = artcraft_launcher_native::paths::Paths::new().and_then(|paths| {\n"
+         "            let icon = include_bytes!(\"../../../docs/brand/artcraft-mark-64.png\");\n"
+         "            artcraft_launcher_native::toast_identity::register(APP_ID, \"HORIX\", icon, &paths.data)\n        });\n"
+         "        if let Err(e) = registered {\n            log::warn!(\"{e}\");\n        }\n"),
+    ])
+    # The tray menu's second copy of its labels, which replaced the first as soon as it opened.
+    hx.edit(root, "apps/artcraft-launcher/src/tray.rs", [('(github, "ArtCraft on GitHub")', '(github, "Contact Us: Courses & Services")')])
+
+
+def mac_signature(root: Path) -> None:
+    """The Mac apps are signed ad hoc: Saber Group has no Apple Developer ID yet, and upstream's check
+    names ArtCraft's team, which no HORIX app can pass. Until TEAM_ID is set, an app must match its
+    release's SHA-256 (checked before this, as on Windows), carry an unbroken signature, and be the
+    app and version the release promises. With a Developer ID, set TEAM_ID to its team: `Some("...")`."""
+    hx.edit(root, "crates/native/src/install.rs", [
+        ("    /// The Apple Developer team that signs every HORIX app and HORIX Launcher (Learning\n"
+         "    /// Machines LLC): the macOS side of the Windows publisher check.\n"
+         "    pub const TEAM_ID: &str = \"DJ6XS33FX8\";",
+         "    /// HORIX: the Apple Developer team that signs every HORIX app, once there is one. `None`\n"
+         "    /// accepts any signature that is intact (see [`check`]).\n"
+         "    pub const TEAM_ID: Option<&str> = None;"),
+        ("Self { team: Some(TEAM_ID), version:", "Self { team: TEAM_ID, version:"),
+        ("            return Err(\"the app isn't signed by its developer, so it wasn't installed\".into());\n        }\n",
+         "            return Err(\"the app isn't signed by its developer, so it wasn't installed\".into());\n        }\n"
+         "        if expect.team.is_none() && !intact(bundle) {\n"
+         "            return Err(\"the app's signature is broken, so it wasn't installed\".into());\n        }\n"),
+        ("    /// Whether `bundle` has a valid Developer ID signature from `team`",
+         "    /// Whether every file of `bundle` is as it was signed, whoever signed it.\n"
+         "    fn intact(bundle: &Path) -> bool {\n"
+         "        bundle.to_str().is_some_and(|path| process::capture(CODESIGN, &[\"--verify\", \"--deep\", path], Duration::from_secs(120)).is_some())\n"
+         "    }\n\n"
+         "    /// Whether `bundle` has a valid Developer ID signature from `team`"),
+    ])
+    # CI installs every published disk image with it (horix-launcher.yml).
+    examples = root / "crates/native/examples"
+    examples.mkdir(exist_ok=True)
+    (examples / "mac_smoke.rs").write_bytes((HERE / "native/mac_smoke.rs").read_bytes())
 
 
 def version(root: Path) -> None:
@@ -447,6 +568,9 @@ def main() -> None:
     details(root)
     tag_prefixes(root)
     names(root)
+    display_name(root)
+    update_alerts(root)
+    mac_signature(root)
     look(root)
     version(root)
     # Inline unit tests in catalog.rs / feed.rs and the tests/ folders keep upstream fixtures.

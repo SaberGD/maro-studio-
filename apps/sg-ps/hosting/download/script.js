@@ -129,12 +129,13 @@ fetch('launcher/release_info.json', { cache: 'no-store' })
   .then(response => response.ok ? response.json() : null)
   .then(data => {
     const release = data?.release_info?.apps?.['horix-launcher']?.latest_release;
-    const asset = release?.assets?.find(item => item.name.endsWith('-windows-x64-portable.zip'));
+    const asset = ['-windows-x64-setup.exe', '-windows-x64-portable.zip']
+      .map(suffix => release?.assets?.find(item => item.name.endsWith(suffix))).find(Boolean);
     if (!asset) return;
     const url = new URL(asset.download_url, location.href);
     if (url.protocol !== 'https:') return;
     document.querySelector('#windows-download').href = url.href;
-    document.querySelector('[data-windows-version]').textContent = 'Launcher v' + release.version + (asset.size_bytes ? ' · ' + megabytes(asset.size_bytes) : '');
+    document.querySelector('[data-windows-version]').textContent = 'HORIX v' + release.version + (asset.size_bytes ? ' · ' + megabytes(asset.size_bytes) : '');
   }).catch(() => {});
 fetch('mac/latest.json', { cache: 'no-store' })
   .then(response => response.ok ? response.json() : null)
