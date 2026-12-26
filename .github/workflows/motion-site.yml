@@ -33,15 +33,20 @@ jobs:
           gh release view horix-connect-v0.2.2 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx HORIX-Connect-0.2.2.zip
           gh release view horix-launcher-v1.1.0 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx horix-launcher-1.1.0-windows-x64-setup.exe
           python3 -I ../../prepare_download.py . "$GITHUB_SHA"
-          for f in styles.*.css script.*.js; do
-            curl -fsSL --retry 3 "https://horix.si/$f" -o /tmp/asset
-            cmp "$f" /tmp/asset
-          done
-      - name: Publish the Connect guide before linking both landing pages
+      - name: Publish the page assets and Connect guide before both landing pages
         env:
           HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
           HOSTINGER_USERNAME: ${{ vars.HOSTINGER_USERNAME || 'u570689065' }}
         run: |
+          # The pages name these by content hash, so they go up first and never replace a live one.
+          for file in apps/sg-ps/hosting/download/styles.*.css apps/sg-ps/hosting/download/script.*.js; do
+            f="$(basename "$file")"
+            if ! curl -fsSL --retry 3 "https://horix.si/$f" -o /tmp/live || ! cmp "$file" /tmp/live; then
+              apps/horix-common/upload-file.sh "$file" horix.si "$f"
+              curl -fsSL --retry 4 "https://horix.si/$f" -o /tmp/live
+              cmp "$file" /tmp/live
+            fi
+          done
           for page in connect.html en.html index.html; do
             file="apps/sg-ps/hosting/download/$page"
             apps/horix-common/upload-file.sh "$file" horix.si "$page"
