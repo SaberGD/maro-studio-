@@ -146,7 +146,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        # An Intel Mac: jobs for the arm64 ones were cancelled for want of a machine.
+        os: [windows-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 300
     defaults:

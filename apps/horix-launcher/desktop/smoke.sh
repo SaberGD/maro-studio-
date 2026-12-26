@@ -41,7 +41,7 @@ for ident, app in json.load(open(sys.argv[1]))["release_info"]["apps"].items():
     release = app["latest_release"]
     if ident == "horix-launcher" or not release:
         continue
-    # Universal, or Apple Silicon only (CI's Macs are).
+    # Universal, or Apple Silicon only (installing it runs nothing).
     dmg = next(a for a in release["assets"] if a["name"].startswith(ident + "-") and a["name"].endswith(".dmg"))
     print(ident, release["version"], dmg["download_url"])
 PY

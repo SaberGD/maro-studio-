@@ -94,7 +94,8 @@ jobs:
         include:
           - os: windows-latest
             target: windows
-          - os: macos-latest
+          # Intel: jobs for the arm64 Macs were cancelled for want of a machine. The app is universal.
+          - os: macos-15-intel
             target: macos
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
