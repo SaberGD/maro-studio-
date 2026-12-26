@@ -115,7 +115,7 @@ async function request(app, method, params) {
   }
 }
 
-const server = new McpServer({ name: "horix-local", version: "0.2.1" });
+const server = new McpServer({ name: "horix-local", version: "0.2.2" });
 function register(
   name,
   description,
@@ -147,6 +147,18 @@ if (enabled.length)
     { app: z.enum(enabled) },
     async ({ app }) => {
       await connect(app);
+      // Cut opens its port before initializing the timeline. Only retry a read.
+      if (app === "cut") {
+        for (let attempt = 0; ; attempt++) {
+          try {
+            await request(app, "engine.execute", { command: "sequence.inspect", params: {} });
+            break;
+          } catch (error) {
+            if (attempt >= 20 || !error.message.includes("still starting")) throw error;
+            await new Promise(resolve => setTimeout(resolve, 500));
+          }
+        }
+      }
       return { app, connected: true };
     },
   );

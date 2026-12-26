@@ -1,4 +1,6 @@
-# HORIX Connect 0.2.1 · Saber Group
+# HORIX Connect 0.2.2 · Saber Group
+
+[الدليل التفاعلي](https://horix.si/connect.html) متاح كمان داخل الحزمة في Guide.html.
 
 أداة MCP محلية لبرامج سطح المكتب. بتوفر أدوات للعميل اللي بتستخدمه، ومش محتاجة سيرفر خارجي أو مفتاح API خاص بينا. استخدم نسخة احتياطية من مشروعك أثناء التجربة.
 
@@ -30,7 +32,7 @@
 
 Use trusted executables only. The desktop client starts the MCP process over stdio. Connect opens a separate editor session on loopback, checks the listening process and supplies an ephemeral token. No arbitrary shell, file-open, overwrite or deletion tool is exposed. Editor commands change the active project. Your AI client may send document metadata and tool results to its provider. Opting into previews shares the entire editor window including panels. Disable by removing HORIX_PREVIEW from the client configuration and restarting. Remove the horix entry and close the editor to disconnect. The legacy photo-only mode without executable paths uses the existing Preferences agent connection.
 
-Desktop preview for HORIX Photo, Vectors, Motion and Cut. No web tab, One, Light or Layout control. Background removal requires a compatible layer and segmentation support. Smoke tests used corresponding upstream Linux desktop engines. Client menu names may vary. Windows/macOS end-to-end acceptance is pending.
+Desktop preview for HORIX Photo, Vectors, Motion and Cut. No web tab, One, Light or Layout control. Background removal requires a compatible layer and segmentation support. Smoke tests used corresponding upstream Linux desktop engines. Client menu names may vary. Cut was also tested through the MCP SDK on Windows and Apple Silicon. Client-specific testing in Claude Desktop and Antigravity is pending.
 
 ## Development
 Run npm ci and npm test here. live.mjs launches real programs and edits test documents, including the active Cut sequence. Only run with disposable profiles and sample media. Set HORIX_PHOTO, HORIX_VECTORS, HORIX_MOTION or HORIX_CUT to trusted absolute binary paths. Set HORIX_PREVIEW=1 to exercise preview capture.
