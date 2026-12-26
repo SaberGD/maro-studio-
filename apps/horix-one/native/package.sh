@@ -93,10 +93,13 @@ case "$OS" in
     export CARGO_PROFILE_RELEASE_LTO="${CARGO_PROFILE_RELEASE_LTO:-false}"
     export CARGO_PROFILE_RELEASE_CODEGEN_UNITS="${CARGO_PROFILE_RELEASE_CODEGEN_UNITS:-16}"
     (cd "$PIXEL" && cargo build --release --locked -p photocraft --target "$T")
+    (cd "$PIXEL" && cargo test --release --locked -p photocraft --target "$T" --bin horix-agent)
     fonts_inside "$TARGET_DIR/$T/release/photocraft.exe"
     PKG="$WORK/pkg/win"
     mkdir -p "$PKG"
     cp "$TARGET_DIR/$T/release/photocraft.exe" "$PKG/$ID.exe"
+    cp "$TARGET_DIR/$T/release/horix-agent.exe" "$PKG/horix-agent.exe"
+    "$PY" -I "$HERE/agent_smoke.py" "$PKG/horix-agent.exe"
     cp "$VECTOR/packaging/windows/portable.txt" "$PKG/portable.txt"
     printf 'HORIX One %s by Saber Group Academy\r\n\r\nRun horix-one.exe: Vector (Horix Vectors) and Pixel (HORIX) in one window; the bar at the top\r\nswitches between them and opens your work in the other one. It is portable: its settings stay\r\nin the HORIX-Data and VectorCraftData folders beside it.\r\n\r\nhttps://one.horix.live/ is HORIX One in the browser.\r\n' "$VERSION" > "$PKG/README.txt"
     # HORIX AI selection: the runtime beside the exe, the models (MobileSAM, IS-Net) in models/.
@@ -109,7 +112,7 @@ case "$OS" in
     "$PY" -I - "$ZIP" <<'PYEOF'
 import sys, zipfile
 names = set(zipfile.ZipFile(sys.argv[1]).namelist())
-need = {"horix-one.exe", "portable.txt", "README.txt", "onnxruntime.dll", "DirectML.dll", "LICENSE.txt",
+need = {"horix-one.exe", "horix-agent.exe", "portable.txt", "README.txt", "onnxruntime.dll", "DirectML.dll", "LICENSE.txt",
         "THIRD-PARTY-NOTICES.txt", "models/mobile_sam_image_encoder.onnx", "models/sam_mask_decoder_multi.onnx",
         "models/isnet-general-use.onnx"}
 missing = need - names
@@ -126,6 +129,9 @@ PYEOF
     mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources" "$BUNDLE/Contents/Frameworks"
     lipo -create -output "$BUNDLE/Contents/MacOS/$NAME" \
       "$TARGET_DIR/aarch64-apple-darwin/release/photocraft" "$TARGET_DIR/x86_64-apple-darwin/release/photocraft"
+    lipo -create -output "$BUNDLE/Contents/MacOS/horix-agent" \
+      "$TARGET_DIR/aarch64-apple-darwin/release/horix-agent" "$TARGET_DIR/x86_64-apple-darwin/release/horix-agent"
+    lipo -verify_arch arm64 x86_64 "$BUNDLE/Contents/MacOS/horix-agent"
     lipo -info "$BUNDLE/Contents/MacOS/$NAME"
     cp "$APP/assets/app-icon/icon.icns" "$BUNDLE/Contents/Resources/$NAME.icns"
     licences "$BUNDLE/Contents/Resources"
@@ -159,6 +165,7 @@ PYEOF
     # Ad-hoc signature: Apple Silicon runs nothing unsigned; not a Developer ID.
     codesign --force --deep --sign - "$BUNDLE"
     codesign --verify --deep --strict --verbose=2 "$BUNDLE"
+    "$PY" -I "$HERE/agent_smoke.py" "$BUNDLE/Contents/MacOS/horix-agent"
     STAGE="$WORK/pkg/dmg"
     mkdir -p "$STAGE"
     ditto "$BUNDLE" "$STAGE/$NAME.app"

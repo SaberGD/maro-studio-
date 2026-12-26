@@ -52,6 +52,14 @@ PYEOF
 done
 "$PY" -I "$HERE/pixel_craft_libs.py" "$WORK/pixel" "$WORK/craft-libs"
 cp "$HERE/horix_one.rs" "$WORK/pixel/apps/photocraft/src/horix_one.rs"
+for src in agent_common.rs horix_agents.rs horix_agent.rs; do
+  cp "$HERE/$src" "$WORK/pixel/apps/photocraft/src/$src"
+done
+# Explicit bin also works when the upstream package disables Cargo autodiscovery.
+manifest="$WORK/pixel/apps/photocraft/Cargo.toml"
+if ! grep -q 'name = "horix-agent"' "$manifest"; then
+  printf '\n[[bin]]\nname = "horix-agent"\npath = "src/horix_agent.rs"\n' >> "$manifest"
+fi
 cp "$HERE/Cargo.lock" "$WORK/pixel/Cargo.lock"
 # HORIX One's icon where HORIX's was (the window, the Windows exe, the Linux desktop entry).
 ICONS="$APP/assets/app-icon"
