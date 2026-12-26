@@ -1,0 +1,41 @@
+name: Publish Cut 0.21.1
+on:
+  push:
+    branches: [horix-cut]
+    paths: ['.github/workflows/cut-package.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  package:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: 51875847831
+          github-token: ${{ github.token }}
+          pattern: HORIX-Cut-*
+      - name: Prepare Launcher packages
+        run: |
+          mkdir dist
+          cd HORIX-Cut-Windows-X64
+          mv HorixCut.exe horix-cut.exe
+          touch portable.txt
+          zip -q ../dist/horix-cut-0.21.1-windows-x64-portable.zip *
+          cd ../HORIX-Cut-macOS-ARM64
+          ditto -x -k HORIX-Cut.zip .
+          mkdir stage
+          mv "HORIX Cut.app" *.txt NOTICE LICENSE-* ATTRIBUTION.md stage/
+          app="stage/HORIX Cut.app"
+          plutil -replace CFBundleShortVersionString -string 0.21.1 "$app/Contents/Info.plist"
+          codesign --force --sign - "$app"
+          codesign --verify --strict "$app"
+          ln -s /Applications stage/Applications
+          hdiutil create -volname "HORIX Cut" -srcfolder stage -format UDZO ../dist/horix-cut-0.21.1-macos-arm64.dmg
+          cd ../dist
+          shasum -a 256 horix-* > SHA256SUMS.txt
+      - name: Publish desktop downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create horix-cut-v0.21.1 dist/* --repo "$GITHUB_REPOSITORY" --target 410edbc1bf1ca2fad9fb16bd909554b136841d33 --latest=false --title "HORIX Cut 0.21.1" --notes "Saber Group video editing preview based on FilmCraft 0.21.1. Windows x64 portable and Apple Silicon macOS. No publisher signature or Apple notarization. Back up projects before testing."
