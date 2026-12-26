@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>HORIX Cut</string>
+<key>CFBundleIdentifier</key><string>com.sabergroup.horixcut</string>
+<key>CFBundleExecutable</key><string>HorixCut</string>
+<key>CFBundleIconFile</key><string>Cut.icns</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>0.21.1</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSMicrophoneUsageDescription</key><string>Record audio in HORIX Cut.</string>
+</dict></plist>
