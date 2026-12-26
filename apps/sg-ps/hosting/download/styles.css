@@ -71,6 +71,10 @@ bdi{white-space:nowrap}
 .hero-description{font-size:15px;line-height:1.9;color:#bcbcc0;margin:8px auto 0;max-width:670px}
 .mobile-break{display:none}
 .hero-actions{display:flex;justify-content:center;gap:12px;margin-top:18px}
+.hero-note{color:var(--muted);font-size:13px;line-height:1.9;margin-top:14px}
+.hero-actions .icon{filter:brightness(0) invert(1)}
+.download-alternative{color:#505258;font-size:14px;margin-top:14px}
+.download-alternative a{color:#96271e;font-weight:700;text-decoration:underline}
 .hero-meta{display:flex;justify-content:center;gap:18px;font:400 11px/1.6 Inter,sans-serif;color:var(--muted);margin-top:12px}
 .hero-meta span+span:before{content:'/';color:#62646a;margin-inline-end:18px}
 .product-stage{margin-top:24px;border:1px solid #4b4d51;border-radius:10px;overflow:hidden;background:#161719;box-shadow:0 24px 64px #0005}
@@ -134,11 +138,6 @@ bdi{white-space:nowrap}
 .step-number{font:500 12px/30px Inter,sans-serif;border:1px solid #b3b0aa;width:34px;height:34px;flex:none;border-radius:50%;text-align:center}
 .install-steps h4{font-size:17px;line-height:1.8;font-weight:700}
 .install-steps p{font-size:14px;line-height:1.95;color:#55575b;margin-top:4px}
-.mac-one-art{background:#1a1b1e;color:var(--text);border-radius:var(--radius);padding:36px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
-.mac-one-art>span{font-size:42px;font-weight:600;letter-spacing:-2px}
-.mac-one-art b{color:var(--accent);font-weight:600}
-.mac-one-art>p{font:400 11px/1.8 Inter,sans-serif;letter-spacing:2px;color:#bdbdc2;margin-top:12px}
-.mac-one-art>img{align-self:flex-end;margin-top:38px;width:130px;opacity:.85}
 .browser-strip{display:flex;align-items:center;justify-content:space-between;gap:24px;border-top:1px solid #bdbab4;padding:24px 0 4px}
 .browser-strip>div{display:flex;gap:12px;align-items:center;font-size:15px}
 .browser-strip .icon{filter:brightness(0)}
@@ -222,7 +221,7 @@ bdi{white-space:nowrap}
   .feature-wide{grid-template-columns:1fr}.feature-wide>img{height:auto;object-fit:contain;border-inline-start:0;border-top:1px solid var(--border)}
   .feature-copy{padding:30px}.feature h3{font-size:26px}
   .section-top{align-items:flex-start}.download-panel{gap:32px}
-  .download-intro h3{font-size:30px}.mac-one-art>span{font-size:32px}
+  .download-intro h3{font-size:30px}
   .family-list article{gap:16px;grid-template-columns:36px 1fr}
   .family-links{grid-column:2;justify-content:flex-start}.family-links a{font-size:12px}
   .faq-inner{grid-template-columns:1fr;gap:32px}.faq-inner br{display:none}
@@ -270,7 +269,6 @@ bdi{white-space:nowrap}
   .download-meta{font-size:11px;gap:8px;margin-top:18px;flex-direction:column}
   .download-main{width:100%;padding-inline:12px;font-size:14px;gap:8px}
   .install-steps{gap:22px}.install-steps p{font-size:13px}
-  .mac-one-art{display:none}
   .browser-strip{flex-direction:column;align-items:flex-start;gap:8px;padding-top:20px}
   .browser-strip>div{font-size:14px}.browser-strip .text-link{font-size:13px}
   .download-footnote{font-size:11px}

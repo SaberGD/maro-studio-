@@ -134,7 +134,7 @@ fetch('launcher/release_info.json', { cache: 'no-store' })
     if (!asset) return;
     const url = new URL(asset.download_url, location.href);
     if (url.protocol !== 'https:') return;
-    document.querySelector('#windows-download').href = url.href;
+    document.querySelectorAll('[data-windows-download]').forEach(link => { link.href = url.href; });
     document.querySelector('[data-windows-version]').textContent = 'HORIX v' + release.version + (asset.size_bytes ? ' · ' + megabytes(asset.size_bytes) : '');
   }).catch(() => {});
 fetch('mac/latest.json', { cache: 'no-store' })
@@ -145,7 +145,8 @@ fetch('mac/latest.json', { cache: 'no-store' })
       const file = data[link.dataset.macId];
       if (!file || !/^[-\w.]+\.dmg$/.test(file.file || '')) return;
       link.href = 'mac/' + encodeURIComponent(file.file) + '?v=' + encodeURIComponent(file.version);
-      link.querySelector('[data-mac-size]').textContent = 'v' + file.version + (file.size ? ' · ' + megabytes(file.size) : '');
+      const size = link.querySelector('[data-mac-size]');
+      if (size) size.textContent = 'v' + file.version + (file.size ? ' · ' + megabytes(file.size) : '');
     });
   }).catch(() => {});
 
