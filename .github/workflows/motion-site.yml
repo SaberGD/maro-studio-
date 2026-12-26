@@ -38,14 +38,18 @@ jobs:
           HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
           HOSTINGER_USERNAME: ${{ vars.HOSTINGER_USERNAME || 'u570689065' }}
         run: |
-          # The pages name these by content hash, so they go up first and never replace a live one.
+          # The pages name these by content hash, so they go up first. The host caches a 404 for a
+          # while: look with a query first, then wait for the address the pages use.
           for file in apps/sg-ps/hosting/download/styles.*.css apps/sg-ps/hosting/download/script.*.js; do
             f="$(basename "$file")"
-            if ! curl -fsSL --retry 3 "https://horix.si/$f" -o /tmp/live || ! cmp "$file" /tmp/live; then
+            if ! curl -fsSL --retry 3 "https://horix.si/$f?v=$GITHUB_RUN_ID" -o /tmp/live || ! cmp "$file" /tmp/live; then
               apps/horix-common/upload-file.sh "$file" horix.si "$f"
-              curl -fsSL --retry 4 "https://horix.si/$f" -o /tmp/live
-              cmp "$file" /tmp/live
             fi
+            for _ in $(seq 40); do
+              curl -fsSL "https://horix.si/$f" -o /tmp/live && cmp "$file" /tmp/live && break
+              sleep 15
+            done
+            cmp "$file" /tmp/live
           done
           for page in connect.html en.html index.html; do
             file="apps/sg-ps/hosting/download/$page"
