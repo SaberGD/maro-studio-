@@ -30,6 +30,9 @@ jobs:
         run: |
           python3 -I apps/horix-cut/rebrand.py source
           cd source
+          # WebAssembly cannot spawn a native Rayon pool, even with one worker.
+          sed -i '/^craft-video = /s/, "threads"//' Cargo.toml
+          grep "^craft-video = " Cargo.toml | grep -v threads
           sed -i "/<head>/a <meta name=\"horix-build\" content=\"$GITHUB_SHA\">" apps/filmcraft-web/web/index.html
           rustup target add wasm32-unknown-unknown
           v=0.2.129

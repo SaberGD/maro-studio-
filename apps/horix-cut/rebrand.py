@@ -60,3 +60,7 @@ for key, rgb in colors.items():
     if not n:
         raise ValueError(key)
 theme.write_text(text, encoding='utf8')
+replace(root/'crates/engine/src/demo.rs', 'FilmCraft – Demo Project', 'HORIX Cut – Demo Project')
+replace(root/'crates/engine/src/settings/prefs.rs', '#2f6bdf', '#ea993f')
+replace(ui/'header.rs', 'if resp.hovered() { t.accent_hover } else { t.accent }',
+        'if resp.hovered() { Color32::from_rgb(188, 50, 42) } else { Color32::from_rgb(214, 60, 50) }')
