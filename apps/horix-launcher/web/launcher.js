@@ -18,6 +18,8 @@ function filterApps() {
 
 function setLanguage(lang) {
   document.documentElement.lang = lang;
+  const guide = document.querySelector('#connect-guide');
+  if (guide) guide.search = lang === 'en' ? '?lang=en' : '';
   document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
   language.lang = lang === 'en' ? 'ar' : 'en';
   language.textContent = lang === 'en' ? 'العربية' : 'English';

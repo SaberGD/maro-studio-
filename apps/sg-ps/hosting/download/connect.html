@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HORIX Connect · دليل MCP المحلي | Saber Group</title>
+<meta name="description" content="اربط برامج HORIX على جهازك بـ Claude Desktop أو Codex أو Antigravity. دليل التثبيت والتجربة وحل المشاكل.">
+<link rel="icon" href="https://horix.si/assets/brand/horix-favicon.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:auto;width:min(940px,91%);background:#101112;color:#f4f2ec;font:17px/1.9 Arial,sans-serif;overflow-wrap:anywhere}
+:lang(ar) [lang=en],html[lang=en] [lang=ar]{display:none}
+header,nav,.actions,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:22px 0;border-bottom:1px solid #373739}
+.brand{display:flex;align-items:center;gap:10px;letter-spacing:2px;color:inherit;font:bold 20px Arial}
+small{display:block;font:10px/1.6 Arial;letter-spacing:1px}
+a,summary,b{color:#ff9481}a{text-underline-offset:5px}
+button,.cta,select{font:inherit;font-size:15px;cursor:pointer;border-radius:10px;padding:7px 15px;color:inherit;background:#232426;border:1px solid #48494b}
+.cta,.brand{text-decoration:none}.cta{background:#c6372a;color:white;border:0;padding:12px 20px;font-weight:bold}
+button:hover,button[aria-pressed=true],select:focus{border-color:#ff9481;color:#ff9481}
+main{margin:40px 0}h1{font:bold clamp(34px,8vw,79px)/1.1 Arial;letter-spacing:-.055em;margin:12px 0}h2{font-size:24px;line-height:1.4;margin:0 0 18px}h3{margin:0}
+p,li{color:#d2d2d4}ol{padding-inline-start:24px}
+section{margin:24px 0;padding:clamp(16px,4vw,32px);background:#191a1c;border:1px solid #343537;border-radius:18px}
+code{direction:ltr;unicode-bidi:isolate;font:15px/1.7 monospace;background:#101112;color:#ffd2c8;padding:3px 6px;border-radius:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px}
+article{border:1px solid #414246;border-radius:12px;padding:18px;display:flex;flex-direction:column}
+article p{flex:1;margin:8px 0 15px}article button{align-self:flex-start}
+summary{cursor:pointer}details{padding:12px 0;border-top:1px solid #333}
+footer{border-top:1px solid #373739;border-bottom:none;margin-bottom:24px}
+@media print{body,section,code{background:white}*{color:black!important}button,nav,.cta,footer{display:none}article,details{break-inside:avoid}details>*{display:block}.grid{display:block}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="https://horix.si/" dir="ltr"><img src="https://horix.si/assets/brand/horix-symbol-dark.svg" width="44" alt=""><span>HORIX<small>BY SABER GROUP</small></span></a>
+<button id="lang">English</button></header>
+<main>
+<b dir="ltr">LOCAL MCP &nbsp; / &nbsp; 0.2.1 &nbsp; / &nbsp; PREVIEW</b>
+<h1 dir="ltr">HORIX <b>Connect</b></h1>
+<p lang="ar">عدّل صورة أو ارسم فيكتور أو قص فيديو بأوامر تكتبها في مساعدك. شغّل المساعد وبرامج HORIX على نفس الكمبيوتر من غير VPS أو فتح منافذ على الإنترنت. الربط لنسخ سطح المكتب فقط.</p>
+<p lang="en">Edit photos, draw vectors or cut video from your AI client. Run your client and HORIX desktop apps on the same computer. No VPS or public ports required. Web editors are not supported.</p>
+<div class="actions">
+<a class="cta" href="https://github.com/SaberGD/maro-studio-/releases/download/horix-connect-v0.2.1/HORIX-Connect-0.2.1.zip"><span lang="ar">تحميل الأداة</span><span lang="en">Download Connect</span> ↓ ZIP</a>
+<a href="https://horix.si/launcher/"><span lang="ar">تحميل برامج HORIX</span><span lang="en">Get HORIX apps</span></a>
+<button id="print"><span lang="ar">طباعة أو حفظ PDF</span><span lang="en">Print or save PDF</span></button>
+</div>
+<section>
+<h2><b>01</b> · <span lang="ar">جهّز جهازك</span><span lang="en">Prepare your computer</span></h2>
+<nav><button data-os="win" aria-pressed="true">Windows</button><button data-os="mac" aria-pressed="false">macOS</button></nav>
+<ol>
+<li><span lang="ar">ثبّت برنامج HORIX واحد على الأقل ومعاه</span><span lang="en">Install at least one HORIX editor and</span> <a href="https://nodejs.org/en/download">Node.js 22 / 24 LTS</a>. <span lang="ar">اتأكد من الإصدار في الطرفية بالأمر</span><span lang="en">Check in a terminal with</span> <code>node -v</code></li>
+<li><span lang="ar">فك ضغط Connect في مجلد ثابت تقدر تكتب فيه. شغّل</span><span lang="en">Extract Connect to a permanent writable folder. Run</span> <code id="setup">Setup-Windows.cmd</code> <span lang="ar">أو افتح الطرفية جوّه المجلد وشغّل</span><span lang="en">or open a terminal there and run</span> <code>node horix.cjs --setup</code></li>
+<li><span lang="ar">لكل محرّر، اكتب المسار الكامل للبرنامج الموثوق. مثال لـ Cut</span><span lang="en">Enter the absolute path to each trusted editor. Example for Cut</span> <code id="path">C:\HORIX\Cut\horix-cut.exe</code>.<br><span lang="ar">اضغط Enter للتخطي. الترتيب هو الصور ثم الفيكتور ثم الموشن ثم المونتاج. اختار N عشان تفضل المعاينة مقفولة.</span><span lang="en">Press Enter to skip an editor. Order is Photo, Vectors, Motion, Cut. Choose N to keep previews off.</span></li>
+</ol>
+<p lang="ar">هتلاقي ملفات الربط في مجلد جديد اسمه بيبدأ بـ <code>settings-</code>. لو نقلت البرنامج أو الأداة، كرّر الإعداد وحدّث المسارات في المساعد.</p>
+<p lang="en">Find the generated files in a new <code>settings-</code> folder. If you move Connect or an editor, repeat setup and update the client configuration.</p>
+</section>
+<section>
+<h2><b>02</b> · <span lang="ar">اربط المساعد</span><span lang="en">Connect your client</span></h2>
+<nav><button data-client="claude" aria-pressed="true">Claude Desktop</button><button data-client="codex" aria-pressed="false">Codex</button><button data-client="antigravity" aria-pressed="false">Antigravity</button></nav>
+<div id="claude"><p dir="ltr">Settings → Developer → Edit Config</p><code>claude_desktop_config.json</code></div>
+<div id="antigravity" hidden><p dir="ltr">MCP Servers → Manage MCP Servers → View raw config</p><code>mcp_config.json</code></div>
+<div id="json">
+<p lang="ar">افتح الملف الموضّح فوق في المساعد، وانقل إليه قسم <code>horix</code> من <code>claude-antigravity.json</code> داخل <code>mcpServers</code>. لو الملف فاضي انسخ المحتوى كله. احفظ واعمل Refresh لو متاح.</p>
+<p lang="en">In the file above, merge the <code>horix</code> entry from <code>claude-antigravity.json</code> under <code>mcpServers</code>. If the file is empty, copy all the generated JSON. Save and refresh if available.</p>
+</div>
+<div id="codex" hidden>
+<p lang="ar">انسخ محتوى <code>codex.toml</code> إلى نهاية ملف إعدادات Codex على جهازك. لو فيه قسم قديم لـ horix استبدله هو وإعدادات البيئة التابعة له.</p>
+<p lang="en">Append the generated <code>codex.toml</code> to your local Codex configuration. Replace any previous horix section and its environment settings.</p>
+<code id="config">%USERPROFILE%\.codex\config.toml</code>
+</div>
+<p lang="ar">احتفظ بإعدادات السيرفرات التانية. اقفل المساعد بالكامل وافتحه تاني على نفس الجهاز، وراجع طلبات الموافقة. المساعد هيشغّل Connect تلقائيًا.</p>
+<p lang="en">Preserve other servers. Quit and reopen your client on the same computer and review permission requests. The client starts Connect automatically.</p>
+</section>
+<section>
+<h2><b>03</b> · <span lang="ar">جرّب أول تعديل</span><span lang="en">Make your first edit</span></h2>
+<p lang="ar">انسخ أمر البرنامج اللي ربطته. لو عندك ملف جاهز، افتح نسخة تجريبية في النافذة الجديدة بعد الاتصال. راجع النتيجة واحفظ يدويًا باسم جديد.</p>
+<p lang="en">Copy a prompt for a configured editor. For an existing project, open a test copy in the newly connected window. Review edits and save manually under a new name.</p>
+<div class="grid">
+<article><h3 dir="ltr">HORIX · Photo</h3>
+<p lang="ar">استخدم horix_connect مع photo واستنى لحد ما أفتح الصورة وأختار الطبقة وأقولك جاهز. بعدها كرّر الطبقة وزوّد سطوع النسخة 15 والتباين 10.</p>
+<p lang="en">Use horix_connect with photo. Wait for me to open a photo, select a layer and say ready. Then duplicate the layer and increase brightness by 15 and contrast by 10 on the copy.</p></article>
+<article><h3 dir="ltr">HORIX Vectors</h3>
+<p lang="ar">استخدم horix_connect مع vectors. اعمل تصميم جديد 1080×1080 بخلفية كحلي ودائرة برتقالية في المنتصف، واكتب SABER باللون الأبيض. خلّي العناصر قابلة للتعديل.</p>
+<p lang="en">Use horix_connect with vectors. Create a new 1080×1080 design with a navy background, a centered orange circle and white SABER text. Keep the elements editable.</p></article>
+<article><h3 dir="ltr">HORIX Motion</h3>
+<p lang="ar">استخدم horix_connect مع motion. اعمل مشهد جديد 1920×1080 مدته 5 ثواني، واكتب HORIX وحرّك شفافية النص من 0 إلى 100 خلال أول ثانية.</p>
+<p lang="en">Use horix_connect with motion. Create a new 1920×1080 composition lasting 5 seconds. Add HORIX text and animate opacity from 0 to 100 over the first second.</p></article>
+<article><h3 dir="ltr">HORIX Cut</h3>
+<p lang="ar">استخدم horix_connect مع cut واستنى أقولك جاهز بعد ما أفتح مشروع تجريبي. افحص التايملاين، ولو فيه كليب من البداية أطول من 3 ثواني حط ماركر عند ثانية واقطع عند ثانيتين.</p>
+<p lang="en">Use horix_connect with cut and wait until I open a sample project and say ready. Inspect the timeline. If a clip starts at zero and lasts over 3 seconds, add a marker at 1 second and split at 2 seconds.</p></article>
+</div>
+</section>
+<section>
+<h2><span lang="ar">الخصوصية وحل المشاكل</span><span lang="en">Privacy and troubleshooting</span></h2>
+<p lang="ar">الاتصال بين الأداة والمحرّر محلي. المساعد ممكن يحتاج إنترنت ويبعت بيانات المشروع ونتائج الأدوات لمزوّد الخدمة. المعاينة اختيارية وتشمل نافذة المحرّر كاملة. لإيقافها احذف <code>HORIX_PREVIEW</code> من إعدادات الربط وأعد تشغيل المساعد.</p>
+<p lang="en">Connect talks to the editor locally. Your AI client may require internet access and send project metadata and tool results to its provider. Optional previews include the entire editor window. Remove <code>HORIX_PREVIEW</code> from the client configuration and restart to disable them.</p>
+<details><summary><span lang="ar">الأدوات مش ظاهرة؟</span><span lang="en">Tools missing?</span></summary>
+<p lang="ar">راجع إصدار Node والمسارات وصيغة JSON أو TOML. لازم تختار برنامج واحد على الأقل. بتظهر أدوات البرامج اللي اخترتها فقط. One وLight وLayout ونسخة الويب خارج نطاق الإصدار ده.</p>
+<p lang="en">Check Node, paths and JSON or TOML syntax. Select at least one app. Only configured tools appear. One, Light, Layout and web editors are unsupported.</p></details>
+<details><summary><span lang="ar">الاتصال فشل أو المهلة خلصت؟</span><span lang="en">Connection failed or timed out?</span></summary>
+<p lang="ar">لو ظهر still starting استنى تحميل المشروع واطلب فحص التايملاين الأول. راجع المشروع قبل تكرار أي أمر. احفظ شغلك واقفل النوافذ المكررة. اتأكد إن البرنامج بيفتح يدويًا وإن المسار للملف التنفيذي أو تطبيق ماك نفسه. راجع أي رسالة مفتوحة واطلب اتصال جديد. نسخة Cut للماك مخصصة لـ Apple Silicon وغير موثّقة من Apple.</p>
+<p lang="en">If you see “still starting”, wait for the project to load and ask to inspect the timeline first. Check the project before retrying. Save and close duplicate windows. Verify that the editor opens manually and the path points to the actual executable or Mac app. Resolve open dialogs and reconnect. Cut for Mac requires Apple Silicon and is not notarized by Apple.</p></details>
+<details><summary><span lang="ar">إزاي أفصل الربط؟</span><span lang="en">How do I disconnect?</span></summary>
+<p lang="ar">احفظ المشروع واقفل المحرّر. احذف قسم horix وإعداداته فقط من كل مساعد ربطته وأعد تشغيله.</p>
+<p lang="en">Save and close the editor. Remove only the horix entry and its settings in each connected client, then restart the client.</p></details>
+</section>
+</main>
+<footer><span dir="ltr">Saber Group · HORIX Connect</span><a href="https://github.com/SaberGD/maro-studio-/releases/tag/horix-connect-v0.2.1">Release · SHA256</a></footer>
+<script>
+const find=id=>document.getElementById(id)
+const english=new URLSearchParams(location.search).get('lang')==='en'
+if(english){
+ document.documentElement.lang='en'
+ document.documentElement.dir='ltr'
+ document.title='HORIX Connect · Local MCP guide | Saber Group'
+ find('lang').textContent='العربية'
+}
+find('lang').onclick=()=>location.search=english?'?lang=ar':'?lang=en'
+function group(key,select){
+ const buttons=document.querySelectorAll('[data-'+key+']')
+ buttons.forEach(btn=>btn.onclick=()=>{
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)))
+  select(btn.dataset[key])
+ })
+}
+group('os',os=>{
+ const mac=os==='mac'
+ find('setup').textContent=mac?'Setup-Mac.command':'Setup-Windows.cmd'
+ find('path').textContent=mac?'/Applications/HORIX Cut.app':'C:\\HORIX\\Cut\\horix-cut.exe'
+ find('config').textContent=mac?'~/.codex/config.toml':'%USERPROFILE%\\.codex\\config.toml'
+})
+if(/Mac/.test(navigator.platform))document.querySelector('[data-os=mac]').click()
+group('client',name=>{
+ for(const id of ['claude','codex','antigravity'])find(id).hidden=id!==name
+ find('json').hidden=name==='codex'
+})
+for(const card of document.querySelectorAll('article')){
+ const btn=document.createElement('button')
+ const label=english?'Copy prompt':'انسخ الأمر'
+ btn.textContent=label
+ btn.setAttribute('aria-live','polite')
+ btn.onclick=async()=>{
+  const p=card.querySelector('p[lang='+document.documentElement.lang+']')
+  try{await navigator.clipboard.writeText(p.textContent);btn.textContent=english?'Copied':'تم النسخ'}
+  catch{window.getSelection().selectAllChildren(p);btn.textContent=english?'Copy selected text':'انسخ النص المحدد'}
+  setTimeout(()=>btn.textContent=label,2500)
+ }
+ card.append(btn)
+}
+find('print').onclick=()=>window.print()
+let closed=[]
+window.onbeforeprint=()=>{closed=Array.from(document.querySelectorAll('details:not([open])'));closed.forEach(d=>d.open=true)}
+window.onafterprint=()=>closed.forEach(d=>d.open=false)
+</script>
+</body></html>

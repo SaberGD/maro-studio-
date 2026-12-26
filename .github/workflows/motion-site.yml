@@ -37,12 +37,12 @@ jobs:
             curl -fsSL --retry 3 "https://horix.si/$f" -o /tmp/asset
             cmp "$f" /tmp/asset
           done
-      - name: Publish only the two landing pages
+      - name: Publish the Connect guide before linking both landing pages
         env:
           HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
           HOSTINGER_USERNAME: ${{ vars.HOSTINGER_USERNAME || 'u570689065' }}
         run: |
-          for page in en.html index.html; do
+          for page in connect.html en.html index.html; do
             file="apps/sg-ps/hosting/download/$page"
             apps/horix-common/upload-file.sh "$file" horix.si "$page"
             curl -fsSL --retry 4 "https://horix.si/$page?v=$GITHUB_SHA" -o /tmp/live

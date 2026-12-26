@@ -92,7 +92,14 @@ for (const app of ["photo", "vectors", "motion", "cut"]) {
     await call("motion_inspect");
   }
   if (app === "cut") {
-    await call("cut_inspect");
+    // The control port starts before the project is ready. Retry reads only.
+    for (let i = 0; i < 30; i++) {
+      const state = await client.callTool({ name: "horix_cut_inspect", arguments: {} });
+      if (!state.isError) break;
+      if (i === 29 || !state.content[0].text.includes("still starting"))
+        throw Error(state.content[0].text);
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
     await call("cut_marker", { name: "Edit", seconds: 1 });
     await call("cut_split", { seconds: 2 });
     const seq = await call("cut_inspect");
