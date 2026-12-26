@@ -146,7 +146,7 @@ jobs:
           gh release create "horix-launcher-v$V" horix-launcher-* SHA256SUMS.txt \
             --repo "${{ github.repository }}" --target "${{ github.sha }}" \
             --title "HORIX Launcher $V" \
-            --notes "HORIX Launcher: install, update and open HORIX Motion, HORIX One, HORIX, Horix Vectors, Horix Layout and Horix Light.
+            --notes "HORIX Launcher: install, update and open HORIX Cut, HORIX Motion, HORIX One, HORIX, Horix Vectors, Horix Layout and Horix Light.
 
           Windows: download horix-launcher-$V-windows-x64-portable.zip, unzip it, and run horix-launcher.exe. On the first run Windows may show \"Windows protected your PC\": click More info > Run anyway.
 

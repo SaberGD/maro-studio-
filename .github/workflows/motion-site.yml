@@ -25,6 +25,13 @@ jobs:
           grep -Fx horix-motion-0.27.0-macos-arm64.dmg /tmp/files
           curl -fsSL --retry 3 https://motion.horix.live/ | grep 'HORIX Motion'
           curl -fsSL --retry 3 https://horix.si/launcher/icons/horix-motion.png -o /tmp/icon
+          gh release view horix-cut-v0.21.1 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' > /tmp/files
+          grep -Fx horix-cut-0.21.1-windows-x64-portable.zip /tmp/files
+          grep -Fx horix-cut-0.21.1-macos-arm64.dmg /tmp/files
+          curl -fsSL --retry 3 https://cut.horix.live/ | grep 'HORIX Cut'
+          curl -fsSL --retry 3 https://horix.si/launcher/icons/horix-cut.png -o /tmp/icon
+          gh release view horix-connect-v0.2.1 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx HORIX-Connect-0.2.1.zip
+          gh release view horix-launcher-v1.0.9 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx horix-launcher-1.0.9-windows-x64-portable.zip
           python3 -I ../../prepare_download.py . "$GITHUB_SHA"
           for f in styles.*.css script.*.js; do
             curl -fsSL --retry 3 "https://horix.si/$f" -o /tmp/asset

@@ -42,6 +42,8 @@ APPS = [
      "https://vectors.horix.live", "horix-vectors-v"),
     ("horix-light", "Horix Light", "Photo library and raw development", [[0x4a, 0x44, 0x40], [0x4a, 0x44, 0x40], [0xd8, 0xd0, 0xc6]],
      "https://light.horix.live", "horix-light-v"),
+    ("horix-cut", "HORIX Cut", "Video editing and sound", [[0xd6, 0x3c, 0x32], [0x14, 0x13, 0x14], [0xea, 0x99, 0x3f]],
+     "https://cut.horix.live", "horix-cut-v"),
     ("horix-motion", "HORIX Motion", "Motion graphics and compositing", [[0xd6, 0x3c, 0x32], [0x14, 0x13, 0x14], [0xea, 0x99, 0x3f]],
      "https://motion.horix.live", "horix-motion-v"),
     ("horix-layout", "Horix Layout", "Page layout and publishing", [[0xf3, 0xef, 0xe8], [0x5a, 0x52, 0x4a], [0xf3, 0xef, 0xe8]],
@@ -256,7 +258,7 @@ SCREENSHOTS_BASE = "https://horix.si/launcher/screenshots"
 
 DETAILS = """const PLATFORMS: &str = "Windows, macOS, web";
 
-pub const DETAILS: [AppDetails; 6] = [
+pub const DETAILS: [AppDetails; 7] = [
     AppDetails {
         id: "horix-one",
         headline: "Vector, Pixel and Layout in one app.",
@@ -332,6 +334,17 @@ pub const DETAILS: [AppDetails; 6] = [
             shot("develop", "Developing a photo"),
         ],
         platforms: PLATFORMS,
+    },
+    AppDetails {
+        id: "horix-cut",
+        headline: "From a rough cut to a finished video.",
+        about: "Organize footage, cut video and mix sound across multiple tracks. Preview by Saber Group based on FilmCraft. Back up your projects before testing.",
+        features: &[
+            feature("Timeline", "Trim and arrange clips on video and audio tracks."),
+            feature("Finishing", "Add transitions, titles, captions and color corrections."),
+        ],
+        shots: &[],
+        platforms: "Windows x64, macOS Apple Silicon, web",
     },
     AppDetails {
         id: "horix-motion",
