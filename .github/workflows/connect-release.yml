@@ -1,9 +1,6 @@
 name: HORIX Connect local MCP
 on:
   workflow_dispatch:
-  push:
-    branches: [horix-cut]
-    paths: ['.github/workflows/connect-release.yml']
 permissions:
   contents: read
 jobs:
@@ -44,4 +41,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c SHA256SUMS.txt
+          if gh release view horix-connect-v0.2.1 --repo "$GITHUB_REPOSITORY" >/dev/null; then exit 0; fi
           gh release create horix-connect-v0.2.1 HORIX-Connect-0.2.1.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false --title "HORIX Connect 0.2.1 · Local MCP" --notes "Local desktop preview for Claude Desktop, Codex and Antigravity. Requires Node.js 22/24. Extract the ZIP, read README.md and run setup. Select only trusted editors. Sharing previews is optional. Tested with upstream Linux engines. Full Windows and Mac acceptance pending."

@@ -1,9 +1,6 @@
 name: HORIX Cut preview
 on:
   workflow_dispatch:
-  push:
-    branches: [horix-cut]
-    paths: ['apps/horix-cut/**', '.github/workflows/horix-cut.yml']
 permissions:
   contents: read
 jobs:

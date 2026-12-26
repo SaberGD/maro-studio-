@@ -1,9 +1,6 @@
 name: HORIX Cut web
 on:
   workflow_dispatch:
-  push:
-    branches: [horix-cut]
-    paths: ['.github/workflows/cut-web.yml']
 permissions:
   contents: read
 jobs:
@@ -53,7 +50,7 @@ jobs:
           name: cut-web
           path: cut.zip
   deploy:
-    if: github.ref_name == github.event.repository.default_branch || github.ref_name == 'horix-cut'
+    if: github.ref_name == github.event.repository.default_branch
     needs: build
     runs-on: ubuntu-latest
     steps:
