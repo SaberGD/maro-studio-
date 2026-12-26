@@ -77,7 +77,9 @@ case "$OS" in
   windows)
     T=x86_64-pc-windows-msvc
     # As HORIX: static C runtime, no symbols, the icon and version info embedded.
-    export CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS="-C target-feature=+crt-static"
+    # Three apps start on the main thread: Windows' 1 MB stack overflowed before the window showed
+    # (macOS and Linux give it 8 MB).
+    export CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS="-C target-feature=+crt-static -C link-arg=/STACK:16777216"
     export CARGO_PROFILE_RELEASE_STRIP=symbols
     export CARGO_PROFILE_RELEASE_DEBUG=0
     export PHOTOCRAFT_REQUIRE_WINRES=1

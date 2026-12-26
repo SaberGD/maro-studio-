@@ -146,7 +146,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        # An Intel Mac: jobs for the arm64 ones were cancelled for want of a machine.
+        os: [windows-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 300
     defaults:
@@ -181,6 +182,10 @@ jobs:
             got="$(powershell -NoProfile -Command "(Get-Item '$W/win/horix-one.exe').VersionInfo.ProductVersion" | tr -d '\r')"
             [ "$got" = "$V" ] || { echo "::error::horix-one.exe reports version '$got', expected $V"; exit 1; }
             "$W/win/horix-one.exe" --version
+            # --version ends before the three apps start: open the window too (in a copy: it writes
+            # its settings beside the exe).
+            mkdir -p "$RUNNER_TEMP/try" && cp -r "$W/win/." "$RUNNER_TEMP/try/"
+            powershell -NoProfile -File apps/horix-one/native/opens.ps1 "$(cygpath -w "$RUNNER_TEMP/try/horix-one.exe")"
           else
             "$W/HORIX One.app/Contents/MacOS/HORIX One" --version
           fi
